@@ -1,11 +1,21 @@
 import "server-only";
 
 import { createClient, type Client } from "@libsql/client";
+import { openDisposableDatabase } from "./local-database.mjs";
 
 let sharedClient: Client | undefined;
 let connecting: Promise<Client> | undefined;
 
 async function connectServerDatabase(): Promise<Client> {
+  const localDatabasePath = process.env.ROSI_LOCAL_DATABASE_PATH;
+  let client: Client;
+
+  if (localDatabasePath) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Disposable local databases are disabled in production.");
+    }
+    client = openDisposableDatabase(localDatabasePath);
+  } else {
   const url = process.env.TURSO_DATABASE_URL;
   const authToken = process.env.TURSO_AUTH_TOKEN;
 
@@ -16,7 +26,9 @@ async function connectServerDatabase(): Promise<Client> {
     throw new Error("The server database URL must use the libsql protocol.");
   }
 
-  const client = createClient({ url, authToken, intMode: "number" });
+    client = createClient({ url, authToken, intMode: "number" });
+  }
+
   try {
     await client.execute("PRAGMA foreign_keys = ON");
     await client.execute("PRAGMA recursive_triggers = ON");

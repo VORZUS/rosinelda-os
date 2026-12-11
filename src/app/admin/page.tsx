@@ -128,9 +128,17 @@ export default function AdminDashboardPage() {
                   icon={<ShoppingBag aria-hidden="true" size={18} />}
                   title="Punto de venta"
                 />
-                <WorkspacePlaceholder
+                <WorkspaceLink
+                  description="Gestiona productos, estados y recetas."
+                  href="/admin/catalog"
                   icon={<Boxes aria-hidden="true" size={18} />}
-                  title="Catálogo e inventario"
+                  title="Catálogo"
+                />
+                <WorkspaceLink
+                  description="Controla existencias, alertas y movimientos."
+                  href="/admin/inventory"
+                  icon={<PackageSearch aria-hidden="true" size={18} />}
+                  title="Inventario"
                 />
               </CardContent>
             </Card>
@@ -166,7 +174,6 @@ export default function AdminDashboardPage() {
     </AppShell>
   );
 }
-
 interface WorkspaceLinkProps {
   description: string;
   href: string;
@@ -202,24 +209,5 @@ function WorkspaceLink({
         size={16}
       />
     </Link>
-  );
-}
-
-interface WorkspacePlaceholderProps {
-  icon: ReactNode;
-  title: string;
-}
-
-function WorkspacePlaceholder({ icon, title }: WorkspacePlaceholderProps) {
-  return (
-    <div
-      aria-disabled="true"
-      className="flex items-center gap-3 rounded-control border border-dashed border-border p-3 text-muted"
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted">
-        {icon}
-      </span>
-      <span className="text-sm font-medium">{title} · próximamente</span>
-    </div>
   );
 }

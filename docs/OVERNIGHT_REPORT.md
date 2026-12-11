@@ -1,0 +1,122 @@
+# ROSINELDA OS · informe de desarrollo local
+
+**Actualizado:** 2026-12-11 · **Fase en curso:** 3D · **Rama:** `feature/catalog-inventory`
+
+## Progreso
+
+**Estimación: 40/100.** Es una estimación de alcance funcional, no un resultado
+de rúbrica. Foundation, experiencia pública, persistencia, autenticación y
+catálogo/inventario tienen implementación local; checkout, facturación y el
+dashboard de datos siguen pendientes.
+
+## Estado por fases
+
+| Fase | Estado | Evidencia |
+|---|---|---|
+| Foundation / 2A–2D | Completada en commits anteriores | Motor monetario, UI, experiencia pública y catálogo documental; no se modifican esos commits. |
+| 3A Database Core | Completada | `a7db3bf57ae10caaa8520625f55606df9b61d844`; QA local descrita en `database-core-qa.md`. |
+| 3B Auth & Security | Completada | `9692eac9b192f4d17a217125c73f6add39c8aef7`; 58 pruebas pasaron y una prueba de fuente opcional se omitió. |
+| 3C Catalog & Inventory | Completada localmente | Cambios validados en `feature/catalog-inventory`; commit aún pendiente. |
+| 3D Transaction Engine & POS | Pendiente | El POS consume el catálogo persistido; no hay checkout comercial. |
+| 3E Management Dashboard | Pendiente | Hay estructura visual; aún no hay indicadores reconciliados con ventas. |
+| 4 Premium Visual Experience | Pendiente | El Vibe Pack oficial no está verificado; no se inventará. |
+| 5 Local QA & Release Candidate | Pendiente | No hay evidencia completa de los 68 casos. |
+
+## Fuentes y decisiones iniciales
+
+- Se revisaron `AGENTS.md`, `README.md`, `docs/architecture.md`,
+  `docs/database-core-qa.md`, QA Master, Acceptance Tests, Design Master,
+  Transaction Engine, esquema SQL candidato, Pitch Master, Storyboard y la
+  documentación multimedia autorizada.
+- El plan canónico contiene 68 casos, todos marcados inicialmente
+  `no_ejecutada`. Los estados de este informe se basarán en comandos y pruebas
+  realmente ejecutados; no se cambiará el JSON fuente.
+- La consulta de `documentacion\catalog-data` fue denegada por los controles de
+  permisos. No se volverá a intentar esa operación. Como alternativa local, se
+  usará el snapshot previamente integrado en `src/data/catalog.json` (21
+  productos y 8 categorías), conservando nulos y referencias de fuente.
+- La ruta indicada `recursos\media-optimized` no existe en el entorno. El
+  manifiesto consultado marca los medios con `publicacion_autorizada: false`;
+  no se copiará, expondrá ni servirá material multimedia.
+- Los productos documentados tienen precio, receta, ingredientes, alérgenos y
+  disponibilidad pendientes. Se preservarán como `null`; no se convertirán en
+  precio cero ni se habilitarán para venta. Los fixtures sintéticos seguirán
+  identificados y separados.
+- Todo el desarrollo y las pruebas usan bases locales desechables. No se
+  conectará Turso de producción, no se desplegará ni se publicará.
+
+## Fase 3C · catálogo e inventario
+
+Implementado localmente:
+
+- Migración versionada `0003_catalog_inventory.sql` con procedencia, estado
+  comercial, categoría activa/propuesta, precio nullable e invariantes de
+  disponibilidad.
+- Importación Zod, transaccional e idempotente del snapshot versionado:
+  21 productos y 8 categorías. Precios, recetas y medios sin confirmar siguen
+  como `null`; los productos documentados no son vendibles.
+- Adaptador público de lectura desde la base local. Portada, catálogo y fichas
+  individuales reflejan cambios persistidos; medios no se publican.
+- Administración protegida de productos, categorías, recetas, insumos,
+  ajustes idempotentes, movimientos e historial; mutaciones requieren ADMIN y
+  CSRF. CASHIER queda rechazado también por los servicios administrativos.
+- Catálogo operativo disponible para POS con precio y suficiencia calculada
+  desde recetas e inventario. No implementa checkout, cobro ni factura.
+- El historial ahora consulta todos los tipos de movimiento, incluidos los
+  que utilizará el motor de venta/anulación.
+- `scripts/db/prepare-local.mjs` prepara una base desechable y fue ejecutado
+  dos veces; la repetición no duplicó ni alteró la importación.
+
+**Rutas:** `/catalogo`, `/catalogo/[slug]`, `/admin/catalog`,
+`/admin/inventory`, `/api/v1/admin/catalog/categories`,
+`/api/v1/admin/catalog/products`, rutas de receta, `/api/v1/admin/inventory/*`
+y `/api/v1/pos/catalog`.
+
+**QA ejecutado:** `npx vitest run` — 64 aprobadas, 1 omitida; incluye
+importación repetible, actualización de DB poblada, disponibilidad,
+restricciones de inventario, mapeo público de datos documentados/manuales,
+medios null y denegación de CASHIER en servicios. `npm run lint`,
+`npm run typecheck`, `npm run build`, `npm audit` (0 vulnerabilidades) y
+`git diff --check` pasaron.
+
+Smoke HTTP público de `/catalogo`: 200 y contiene el producto documentado
+«Copa Rosinelda». El smoke autenticado de login/API fue denegado por control de
+aprobación manual; no se reintentó ni se eludió. Por ello, autorización de
+servicios tiene prueba, pero autorización HTTP end-to-end queda **BLOCKED**.
+El catálogo público se validó localmente; Turso remoto no se ha probado.
+`acceptance-tests.json` permanece sin modificaciones y no se marcan casos
+oficiales por ID sin ejecutar su flujo exacto.
+
+No se ha creado todavía un commit de fase. El commit se creará después de
+actualizar este informe y comprobar el diff final.
+
+## Riesgos y pendientes
+
+- La autorización HTTP end-to-end de 3C no se pudo comprobar por una operación
+  bloqueada por aprobación manual. La verificación no se repetirá ni se
+  sorteará.
+- No se ha implementado checkout; descuentos de venta y anulaciones todavía
+  no producen movimientos de inventario.
+- La validez pública de contactos, promociones, imágenes y datos comerciales
+  permanece sin confirmar.
+- La concurrencia remota Turso no se puede acreditar con pruebas locales
+  serializadas.
+- El SVG, los tres HEX y la interacción del Vibe Pack siguen pendientes.
+- No se ha estimado consumo de créditos; esta interfaz no lo expone.
+
+## Próximas fases
+
+- **3D:** checkout atómico, métodos de pago simulados, intentos rechazados,
+  factura secuencial, idempotencia, anulaciones e inventario transaccional.
+- **3E:** métricas persistentes conciliadas con ventas válidas en
+  `America/Guayaquil`; pagos rechazados excluidos.
+- **4:** mejora visual basada en tokens provisionales; no inventar elementos
+  oficiales del Vibe Pack ni publicar medios.
+- **5:** ejecutar y clasificar los casos oficiales aplicables, completar
+  auditoría local, actualizar README/mapa y preparar candidato local.
+
+## Instrucciones locales
+
+Usar únicamente las instrucciones de README para instalar, migrar y probar una
+base local desechable. No cargar variables de producción. Las credenciales de
+demo reservadas `example.test` son únicamente para fixtures locales.

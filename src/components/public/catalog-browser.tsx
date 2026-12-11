@@ -26,13 +26,23 @@ export function CatalogBrowser({
   const filteredProducts = useMemo(() => {
     return filterCatalogProducts(products, { query, categoryId });
   }, [categoryId, products, query]);
+  const hasPendingCommercialData = products.some(
+    (product) => product.commercialStatus === "pendiente_confirmacion",
+  );
+  const hasProposedCategories = categories.some(
+    (category) => category.status === "propuesta",
+  );
 
   return (
     <div className="space-y-7">
       <StatusNotice>
-        Los nombres están documentados y las categorías son propuestas. Precios,
-        descripciones, ingredientes, disponibilidad y fotografías oficiales
-        siguen pendientes de confirmación o autorización.
+        {hasProposedCategories
+          ? "Algunas categorías siguen como propuestas. "
+          : ""}
+        {hasPendingCommercialData
+          ? "Los datos comerciales marcados como pendientes aún requieren confirmación. "
+          : ""}
+        Las fotografías oficiales requieren autorización para publicarse.
       </StatusNotice>
 
       <div className="grid gap-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">
@@ -59,7 +69,9 @@ export function CatalogBrowser({
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium text-foreground">Categorías propuestas</p>
+          <p className="mb-2 text-sm font-medium text-foreground">
+            {hasProposedCategories ? "Categorías propuestas" : "Categorías"}
+          </p>
           <div
             aria-label="Filtrar por categoría"
             className="flex flex-wrap gap-2"
@@ -91,8 +103,8 @@ export function CatalogBrowser({
       <p aria-live="polite" className="text-sm text-muted">
         {filteredProducts.length}{" "}
         {filteredProducts.length === 1
-          ? "producto identificado"
-          : "productos identificados"}
+          ? "producto en catálogo"
+          : "productos en catálogo"}
       </p>
 
       {filteredProducts.length > 0 ? (

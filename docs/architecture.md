@@ -1,17 +1,52 @@
-# Foundation: arquitectura y criterios
+# ROSINELDA OS: arquitectura y criterios
 
-Este documento describe una arquitectura objetivo, no una afirmación de que los
-módulos ya estén construidos. Se preserva el Next.js App Router existente. El
-esquema SQL definitivo y los contratos deberán aprobarse antes de implementar
-servicios dependientes.
+Este documento conserva los criterios de diseño y añade el mapa implementado
+localmente. El Vibe Pack oficial y los datos comerciales no confirmados siguen
+sin tratarse como valores reales.
 
-## Estado inicial
+## Mapa implementado en la rama de catálogo/inventario
 
-El repositorio contiene el esqueleto de Next.js 16, React 19, TypeScript y
-Tailwind CSS. La aplicación tiene únicamente la ruta inicial, layout y estilos
-de `src/app/`; no existen todavía API Route Handlers, autenticación, modelos,
-migraciones, seed ni pruebas de dominio. El catálogo, los precios y las
-operaciones comerciales no deben simularse como integración terminada.
+- `src/app/`: páginas públicas (`/`, `/catalogo`, `/catalogo/[slug]`), páginas
+  protegidas (`/admin`, `/admin/catalog`, `/admin/inventory`, `/admin/users`,
+  `/pos`) y API Route Handlers bajo `/api/v1`.
+- `src/components/admin/`: UI de gestión de categorías, productos, recetas e
+  inventario. `src/components/pos/` consume el catálogo vendible.
+- `src/server/auth/`: sesiones, roles y CSRF existentes; los endpoints nuevos
+  vuelven a comprobar ADMIN en el servidor.
+- `src/server/db/client.ts`: libSQL exclusivo de servidor. Usa
+  `ROSI_LOCAL_DATABASE_PATH` solo fuera de `production`; de otro modo exige la
+  configuración remota del servidor.
+- `src/server/catalog/`: importador documentado, repositorio público que lee
+  catálogo persistido y servicios para CRUD, recetas, ajustes de inventario y
+  disponibilidad POS.
+- `src/lib/catalog/`: contratos Zod, filtrado y shape público compartido.
+- `db/migrations/0001_database_core.sql` y `0002_auth_security.sql`: núcleo y
+  autenticación; `0003_catalog_inventory.sql`: estados/procedencia de catálogo,
+  precio nullable y restricciones de venta.
+- `scripts/db/prepare-local.mjs`: migraciones + seed sintético + importación
+  idempotente del snapshot versionado. No lee rutas externas ni credenciales.
+- `tests/integration/catalog-inventory.test.ts`: importación, migración desde
+  0002 poblada, CRUD, inventario, idempotencia y disponibilidad.
+
+La migración 0003 reconstruye `products`; el ejecutor reconoce el marcador
+`-- migration: foreign_keys_off`, suspende FK antes de la transacción, verifica
+`foreign_key_check` y las vuelve a habilitar antes de terminar. Las mutaciones
+del catálogo no habilitan la venta hasta confirmar precio, categoría, receta y
+stock. El POS consulta exclusivamente productos `sellable` y calcula
+disponibilidad desde los componentes de receta.
+
+El catálogo público obtiene productos y categorías de la base; el contenido
+general de historia/contacto continúa desde el snapshot y sujeto a sus
+confirmaciones. Las imágenes permanecen fuera del repositorio y no se sirven.
+Checkout, pagos, facturación, dashboard persistente y promociones aún no se
+implementan en esta fase.
+
+## Estado antes de la fase 3C
+
+El commit base `9692eac9b192f4d17a217125c73f6add39c8aef7` ya contenía
+Next.js 16, App Router, UI, experiencia pública, persistencia local,
+migraciones SQL y autenticación/roles. La fase 3C añade la capa anterior; no
+convierte las funciones pendientes en módulos ya aceptados.
 
 ## Estructura objetivo
 

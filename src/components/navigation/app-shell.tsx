@@ -13,12 +13,11 @@ import {
   Warehouse,
   X,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/components/ui/cn";
 
-type ActivePage = "dashboard" | "pos";
+type ActivePage = "dashboard" | "pos" | "catalog" | "inventory" | "users";
 
 const navigation = [
   {
@@ -33,13 +32,25 @@ const navigation = [
     page: "pos",
     Icon: ShoppingCart,
   },
+  {
+    label: "Catálogo",
+    href: "/admin/catalog",
+    page: "catalog",
+    Icon: Package,
+  },
+  {
+    label: "Inventario",
+    href: "/admin/inventory",
+    page: "inventory",
+    Icon: Warehouse,
+  },
+  {
+    label: "Usuarios",
+    href: "/admin/users",
+    page: "users",
+    Icon: Users,
+  },
 ] as const;
-
-const futureSections: { label: string; Icon: LucideIcon }[] = [
-  { label: "Catálogo", Icon: Package },
-  { label: "Inventario", Icon: Warehouse },
-  { label: "Usuarios", Icon: Users },
-];
 
 interface AppShellProps {
   active: ActivePage;
@@ -158,20 +169,9 @@ export function AppShell({ active, children }: AppShellProps) {
 
             <div>
               <p className="mb-2 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted">
-                Próximamente
+                Gestión
               </p>
               <ul className="space-y-1">
-                {futureSections.map(({ label, Icon }) => (
-                  <li key={label}>
-                    <span
-                      aria-disabled="true"
-                      className="flex min-h-11 cursor-not-allowed items-center gap-3 rounded-control px-3 text-sm font-medium text-muted/65"
-                    >
-                      <Icon aria-hidden="true" size={18} />
-                      {label}
-                    </span>
-                  </li>
-                ))}
                 <li>
                   <span
                     aria-disabled="true"
@@ -186,7 +186,7 @@ export function AppShell({ active, children }: AppShellProps) {
           </nav>
 
           <p className="border-t border-border pt-4 text-xs leading-5 text-muted">
-            Prototipo visual
+            Datos persistentes locales
             <br />
             Sin datos comerciales conectados
           </p>
@@ -214,10 +214,16 @@ export function AppShell({ active, children }: AppShellProps) {
               </button>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">
-                  {active === "dashboard" ? "Resumen" : "Punto de venta"}
+                  {{
+                    dashboard: "Resumen",
+                    pos: "Punto de venta",
+                    catalog: "Catálogo",
+                    inventory: "Inventario",
+                    users: "Usuarios",
+                  }[active]}
                 </p>
                 <p className="hidden text-xs text-muted sm:block">
-                  Espacio de trabajo · Vista de estructura
+                  Gestión local · sin conexión a producción
                 </p>
               </div>
             </div>
@@ -226,7 +232,7 @@ export function AppShell({ active, children }: AppShellProps) {
                 aria-hidden="true"
                 className="size-1.5 rounded-full bg-accent"
               />
-              Prototipo
+              Local
             </span>
           </header>
 

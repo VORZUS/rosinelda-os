@@ -44,7 +44,14 @@ async function loadMigrations(directory) {
       ...sql.matchAll(/^\s*CREATE\s+TRIGGER\s+([A-Za-z_][A-Za-z0-9_]*)/gim),
     ].map((match) => match[1]);
 
-    migrations.push({ version, filename, sql, checksum, triggers });
+    migrations.push({
+      version,
+      filename,
+      sql,
+      checksum,
+      triggers,
+      disableForeignKeys: /^\s*-- migration: foreign_keys_off\s*$/m.test(sql),
+    });
   }
   return migrations;
 }
@@ -110,8 +117,20 @@ export async function runMigrations(
   for (const migration of migrations) {
     if (appliedVersions.has(migration.version)) continue;
 
-    const transaction = await client.transaction("write");
+    if (migration.disableForeignKeys) {
+      await client.execute("PRAGMA foreign_keys = OFF");
+      const state = await client.execute("PRAGMA foreign_keys");
+      if (Number(state.rows[0]?.foreign_keys) !== 0) {
+        throw new Error(
+          `Could not suspend foreign key checks for ${migration.filename}.`,
+        );
+      }
+    }
+
+    let transaction;
+    let failure;
     try {
+      transaction = await client.transaction("write");
       await transaction.executeMultiple(migration.sql);
       await transaction.execute({
         sql: `
@@ -136,16 +155,36 @@ export async function runMigrations(
       await transaction.commit();
       newlyApplied.push(migration.version);
     } catch (error) {
-      try {
-        await transaction.rollback();
-      } catch (rollbackError) {
-        throw new AggregateError(
-          [error, rollbackError],
-          `Migration ${migration.filename} failed and rollback also failed.`,
-        );
+      failure = error;
+      if (transaction) {
+        try {
+          await transaction.rollback();
+        } catch (rollbackError) {
+          failure = new AggregateError(
+            [error, rollbackError],
+            `Migration ${migration.filename} failed and rollback also failed.`,
+          );
+        }
       }
-      throw error;
     }
+
+    if (migration.disableForeignKeys) {
+      try {
+        await client.execute("PRAGMA foreign_keys = ON");
+        const state = await client.execute("PRAGMA foreign_keys");
+        if (Number(state.rows[0]?.foreign_keys) !== 1) {
+          throw new Error("Foreign key enforcement could not be restored.");
+        }
+      } catch (restoreError) {
+        failure = failure
+          ? new AggregateError(
+              [failure, restoreError],
+              `Migration ${migration.filename} failed to restore foreign keys.`,
+            )
+          : restoreError;
+      }
+    }
+    if (failure) throw failure;
   }
 
   await verifyRequiredTriggers(client, migrations);

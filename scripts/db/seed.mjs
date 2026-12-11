@@ -135,15 +135,15 @@ function canonicalRows(rows) {
 async function verifyExistingSeed(transaction) {
   const expectedRows = [
     {
-      sql: "SELECT id, login_identifier, role, active FROM users ORDER BY id",
+      sql: "SELECT id, login_identifier, role, active FROM users WHERE id IN ('admin-qa', 'cajero-a', 'cajero-b') ORDER BY id",
       expected: users.map(({ id, login, role }) => [id, login, role, 1]),
     },
     {
-      sql: "SELECT id, slug, name FROM categories ORDER BY id",
+      sql: "SELECT id, slug, name FROM categories WHERE id IN ('qa-copas', 'qa-conos', 'qa-toppings', 'qa-bebidas', 'qa-sabores') ORDER BY id",
       expected: categories.map(({ id, slug, name }) => [id, slug, name]),
     },
     {
-      sql: "SELECT id, sku, name, unit, low_stock_milli FROM inventory_items ORDER BY id",
+      sql: "SELECT id, sku, name, unit, low_stock_milli FROM inventory_items WHERE id IN ('I-BASE', 'I-TOP') ORDER BY id",
       expected: inventoryItems.map(({ id, sku, name, unit, minimumMilli }) => [
         id,
         sku,
@@ -153,7 +153,7 @@ async function verifyExistingSeed(transaction) {
       ]),
     },
     {
-      sql: "SELECT id, sku, name, category_id, price_cents FROM products ORDER BY id",
+      sql: "SELECT id, sku, name, category_id, price_cents FROM products WHERE id IN ('P-COPA', 'P-CONO', 'P-TOP', 'P-BEB', 'P-SAB', 'P-INACTIVO') ORDER BY id",
       expected: products.map(({ id, sku, name, categoryId, priceCents }) => [
         id,
         sku,
@@ -163,7 +163,7 @@ async function verifyExistingSeed(transaction) {
       ]),
     },
     {
-      sql: "SELECT product_id, inventory_item_id, quantity_milli FROM recipe_components ORDER BY product_id, inventory_item_id",
+      sql: "SELECT product_id, inventory_item_id, quantity_milli FROM recipe_components WHERE product_id IN ('P-COPA', 'P-CONO', 'P-TOP', 'P-BEB', 'P-SAB', 'P-INACTIVO') ORDER BY product_id, inventory_item_id",
       expected: products
         .flatMap((product) =>
           product.recipe.map((component) => [
@@ -177,7 +177,7 @@ async function verifyExistingSeed(transaction) {
         ),
     },
     {
-      sql: "SELECT inventory_item_id, kind, delta_milli, adjustment_key FROM inventory_movements WHERE kind = 'OPENING' ORDER BY inventory_item_id",
+      sql: "SELECT inventory_item_id, kind, delta_milli, adjustment_key FROM inventory_movements WHERE adjustment_key IN ('demo-seed-opening-I-BASE', 'demo-seed-opening-I-TOP') ORDER BY inventory_item_id",
       expected: inventoryItems.map((item) => [
         item.id,
         "OPENING",
@@ -336,7 +336,11 @@ export async function seedDemoData(client) {
 
       if (product.sellable) {
         await transaction.execute({
-          sql: "UPDATE products SET sellable = 1 WHERE id = ?",
+          sql: `
+            UPDATE products
+            SET catalog_state = 'ACTIVE', sellable = 1
+            WHERE id = ?
+          `,
           args: [product.id],
         });
       }

@@ -14,6 +14,7 @@ export const CatalogProductSchema = z
       "documentada",
       "historica",
       "demostracion",
+      "manual",
     ]),
     categoryStatus: z.enum(["propuesta", "aprobada"]),
     commercialStatus: z.enum([
@@ -39,12 +40,12 @@ export const CatalogProductSchema = z
         .object({
           status: z.literal("historica"),
           date: z.iso.date(),
-          sourceIds: z.array(sourceIdSchema).min(1),
+          sourceIds: z.array(sourceIdSchema),
           summary: z.string().min(1),
         })
         .strict(),
     ),
-    sourceIds: z.array(sourceIdSchema).min(1),
+    sourceIds: z.array(sourceIdSchema),
   })
   .strict();
 
@@ -55,7 +56,7 @@ export const CatalogCategorySchema = z
     status: z.enum(["propuesta", "aprobada"]),
     order: z.number().int().positive(),
     productIds: z.array(z.string().min(1)).min(1),
-    sourceIds: z.array(sourceIdSchema).min(1),
+    sourceIds: z.array(sourceIdSchema),
   })
   .strict();
 
@@ -136,8 +137,8 @@ const CatalogSourceMetadataSchema = z
 export const CatalogDataSchema = z
   .object({
     source: CatalogSourceMetadataSchema,
-    products: z.array(CatalogProductSchema).min(1),
-    categories: z.array(CatalogCategorySchema).min(1),
+    products: z.array(CatalogProductSchema),
+    categories: z.array(CatalogCategorySchema),
     contact: CatalogContactSchema,
     history: CatalogHistorySchema,
   })
@@ -159,6 +160,17 @@ export const CatalogDataSchema = z
       }
       productIds.add(product.id);
 
+      if (
+        product.identificationStatus !== "manual" &&
+        product.sourceIds.length === 0
+      ) {
+        context.addIssue({
+          code: "custom",
+          message: "Non-manual products require at least one source reference.",
+          path: ["products", product.id, "sourceIds"],
+        });
+      }
+
       if (productSlugs.has(product.slug)) {
         context.addIssue({
           code: "custom",
@@ -168,7 +180,10 @@ export const CatalogDataSchema = z
       }
       productSlugs.add(product.slug);
 
-      if (product.id !== product.slug) {
+      if (
+        product.identificationStatus !== "manual" &&
+        product.id !== product.slug
+      ) {
         context.addIssue({
           code: "custom",
           message: "Product slug must match its stable ID.",

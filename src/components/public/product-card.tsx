@@ -15,6 +15,12 @@ export function ProductCard({
     product.commercialStatus === "pendiente_confirmacion"
       ? "pendiente de confirmación"
       : "confirmada";
+  const statusLabel =
+    product.commercialStatus === "pendiente_confirmacion"
+      ? "En revisión"
+      : product.identificationStatus === "manual"
+        ? "Dato manual"
+        : "Confirmado";
 
   return (
     <article className="group min-w-0">
@@ -43,7 +49,7 @@ export function ProductCard({
             </p>
           </div>
           <span className="mt-1 inline-flex shrink-0 rounded-full border border-accent/20 bg-accent-soft px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-foreground">
-            En revisión
+            {statusLabel}
           </span>
         </div>
       </Link>

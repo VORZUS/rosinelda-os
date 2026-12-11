@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,25 +8,40 @@ import { StatusNotice } from "@/components/public/status-notice";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
-import { catalogRepository } from "@/lib/catalog/repository";
+import { databaseCatalogRepository } from "@/server/catalog/repository";
 
-export async function generateStaticParams() {
-  const catalog = await catalogRepository.getCatalogSnapshot();
-
-  return catalog.products.map(({ slug }) => ({ slug }));
-}
-
-export default async function ProductPage({
+export default function ProductPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  return (
+    <Suspense
+      fallback={
+        <PublicFrame>
+          <p aria-live="polite" className="mx-auto max-w-7xl px-4 py-16 text-sm text-muted" role="status">
+            Cargando ficha…
+          </p>
+        </PublicFrame>
+      }
+    >
+      <ProductPageContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductPageContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  await connection();
   const { slug } = await params;
-  const product = await catalogRepository.getProductBySlug(slug);
+  const product = await databaseCatalogRepository.getProductBySlug(slug);
 
   if (!product) notFound();
 
-  const catalog = await catalogRepository.getCatalogSnapshot();
+  const catalog = await databaseCatalogRepository.getCatalogSnapshot();
   const category = catalog.categories.find(
     (item) => item.id === product.categoryId,
   );

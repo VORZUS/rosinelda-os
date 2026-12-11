@@ -1,17 +1,36 @@
+import { Suspense } from "react";
 import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { publicSiteConfig } from "@/config/public-site";
-import { catalogRepository } from "@/lib/catalog/repository";
 import { PublicContactSection } from "@/components/public/contact-section";
 import { StatusNotice } from "@/components/public/status-notice";
 import { ProductGrid } from "@/components/public/product-grid";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
+import { databaseCatalogRepository } from "@/server/catalog/repository";
 
-export default async function PublicHomePage() {
-  const catalog = await catalogRepository.getCatalogSnapshot();
+export default function PublicHomePage() {
+  return (
+    <Suspense
+      fallback={
+        <PublicFrame>
+          <p aria-live="polite" className="mx-auto max-w-7xl px-4 py-16 text-sm text-muted" role="status">
+            Cargando contenido público…
+          </p>
+        </PublicFrame>
+      }
+    >
+      <PublicHomeContent />
+    </Suspense>
+  );
+}
+
+async function PublicHomeContent() {
+  await connection();
+  const catalog = await databaseCatalogRepository.getCatalogSnapshot();
 
   return (
     <PublicFrame>
@@ -148,12 +167,12 @@ export default async function PublicHomePage() {
                   className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
                   id="catalogo-title"
                 >
-                  Catálogo identificado
+                  Catálogo conectado
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-                  {catalog.products.length} productos identificados y{" "}
-                  {catalog.categories.length} categorías propuestas. Los datos
-                  comerciales siguen pendientes de confirmación.
+                  {catalog.products.length} productos y{" "}
+                  {catalog.categories.length} categorías visibles en el catálogo
+                  persistido. La información pendiente se identifica en cada ficha.
                 </p>
               </div>
               <Link
@@ -167,8 +186,9 @@ export default async function PublicHomePage() {
           </FadeIn>
           <FadeIn delay={0.08}>
             <StatusNotice>
-              Nombres documentados; categorías propuestas. Precios, recetas,
-              disponibilidad y fotografías oficiales no están publicados.
+              Los nombres documentados se distinguen de los datos ingresados
+              manualmente. Las fotografías oficiales siguen bloqueadas hasta
+              recibir autorización.
             </StatusNotice>
           </FadeIn>
           <FadeIn delay={0.12}>
