@@ -1,0 +1,158 @@
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const defaultMigrationsDirectory = fileURLToPath(
+  new URL("../../db/migrations/", import.meta.url),
+);
+
+export async function configureAndVerifyPragmas(client) {
+  await client.execute("PRAGMA foreign_keys = ON");
+  await client.execute("PRAGMA recursive_triggers = ON");
+
+  const foreignKeys = await client.execute("PRAGMA foreign_keys");
+  const recursiveTriggers = await client.execute("PRAGMA recursive_triggers");
+
+  if (Number(foreignKeys.rows[0]?.foreign_keys) !== 1) {
+    throw new Error("SQLite foreign key enforcement is not enabled.");
+  }
+  if (Number(recursiveTriggers.rows[0]?.recursive_triggers) !== 1) {
+    throw new Error("SQLite recursive triggers are not enabled.");
+  }
+}
+
+async function loadMigrations(directory) {
+  const files = (await readdir(directory))
+    .filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/.test(name))
+    .sort();
+
+  if (files.length === 0) {
+    throw new Error("No versioned SQL migrations were found.");
+  }
+
+  const migrations = [];
+  for (const [index, filename] of files.entries()) {
+    const version = Number(filename.slice(0, 4));
+    if (version !== index + 1) {
+      throw new Error("Migration versions must be unique and contiguous from 0001.");
+    }
+
+    const sql = await readFile(join(directory, filename), "utf8");
+    const checksum = createHash("sha256").update(sql).digest("hex");
+    const triggers = [
+      ...sql.matchAll(/^\s*CREATE\s+TRIGGER\s+([A-Za-z_][A-Za-z0-9_]*)/gim),
+    ].map((match) => match[1]);
+
+    migrations.push({ version, filename, sql, checksum, triggers });
+  }
+  return migrations;
+}
+
+async function verifyAppliedMigrations(client, migrations) {
+  const result = await client.execute(
+    "SELECT version, filename, checksum FROM schema_migrations ORDER BY version",
+  );
+  const byVersion = new Map(migrations.map((migration) => [migration.version, migration]));
+
+  for (const row of result.rows) {
+    const migration = byVersion.get(Number(row.version));
+    if (
+      !migration ||
+      row.filename !== migration.filename ||
+      row.checksum !== migration.checksum
+    ) {
+      throw new Error(
+        `Migration history drift detected at version ${String(row.version)}.`,
+      );
+    }
+  }
+}
+
+async function verifyRequiredTriggers(client, migrations) {
+  const expected = new Set(migrations.flatMap((migration) => migration.triggers));
+  const result = await client.execute(
+    "SELECT name FROM sqlite_schema WHERE type = 'trigger'",
+  );
+  const installed = new Set(result.rows.map((row) => String(row.name)));
+  const missing = [...expected].filter((name) => !installed.has(name));
+
+  if (missing.length > 0) {
+    throw new Error(`Required database triggers are missing: ${missing.join(", ")}.`);
+  }
+}
+
+export async function runMigrations(
+  client,
+  directory = defaultMigrationsDirectory,
+) {
+  await configureAndVerifyPragmas(client);
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      version INTEGER PRIMARY KEY CHECK (version > 0),
+      filename TEXT NOT NULL UNIQUE,
+      checksum TEXT NOT NULL
+        CHECK (length(checksum) = 64 AND checksum NOT GLOB '*[^0-9a-f]*'),
+      applied_at INTEGER NOT NULL CHECK (applied_at >= 0)
+    ) STRICT
+  `);
+
+  const migrations = await loadMigrations(directory);
+  await verifyAppliedMigrations(client, migrations);
+  const appliedResult = await client.execute(
+    "SELECT version FROM schema_migrations ORDER BY version",
+  );
+  const appliedVersions = new Set(
+    appliedResult.rows.map((row) => Number(row.version)),
+  );
+  const newlyApplied = [];
+
+  for (const migration of migrations) {
+    if (appliedVersions.has(migration.version)) continue;
+
+    const transaction = await client.transaction("write");
+    try {
+      await transaction.executeMultiple(migration.sql);
+      await transaction.execute({
+        sql: `
+          INSERT INTO schema_migrations (version, filename, checksum, applied_at)
+          VALUES (?, ?, ?, ?)
+        `,
+        args: [
+          migration.version,
+          migration.filename,
+          migration.checksum,
+          Date.now(),
+        ],
+      });
+
+      const violations = await transaction.execute("PRAGMA foreign_key_check");
+      if (violations.rows.length > 0) {
+        throw new Error(
+          `Foreign key violations appeared while applying ${migration.filename}.`,
+        );
+      }
+
+      await transaction.commit();
+      newlyApplied.push(migration.version);
+    } catch (error) {
+      try {
+        await transaction.rollback();
+      } catch (rollbackError) {
+        throw new AggregateError(
+          [error, rollbackError],
+          `Migration ${migration.filename} failed and rollback also failed.`,
+        );
+      }
+      throw error;
+    }
+  }
+
+  await verifyRequiredTriggers(client, migrations);
+  const finalForeignKeyCheck = await client.execute("PRAGMA foreign_key_check");
+  if (finalForeignKeyCheck.rows.length > 0) {
+    throw new Error("The database contains foreign key violations.");
+  }
+
+  return newlyApplied;
+}
