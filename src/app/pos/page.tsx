@@ -8,11 +8,11 @@ export default function PointOfSalePage() {
       <div className="mx-auto max-w-7xl space-y-7">
         <FadeIn>
           <div>
-            <p className="text-sm font-medium text-primary">Operaciones</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">Operaciones · caja</p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
               Punto de venta
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+            <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
               Pedido, cobro simulado y comprobantes desde el catálogo persistido.
               Los importes se recalculan y validan en el servidor.
             </p>

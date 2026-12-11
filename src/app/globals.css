@@ -1,31 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  /* Provisional UI tokens; these are not official Vibe Pack colors or fonts. */
-  --background: #fff7ed;
-  --surface: #ffffff;
-  --surface-muted: #fbf3eb;
-  --foreground: #252029;
-  --muted: #615667;
-  --border: #e7dccf;
-  --primary: #20334b;
-  --primary-hover: #17283d;
-  --primary-foreground: #ffffff;
-  --accent: #8c184f;
-  --accent-soft: #f8e9f0;
-  --danger: #9d2639;
-  --danger-soft: #fff1f0;
-  --success: #176247;
-  --success-soft: #edf7f0;
-  --caution: #795500;
-  --caution-soft: #fff4d7;
-  --focus: #8c184f;
-  --font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  --font-ros-editorial: Georgia, Cambria, "Times New Roman", serif;
+  /* Organizer-confirmed VibeThon palette, 2026-12-11. */
+  --ros-brown: #61340E;
+  --ros-brown-light: #875C38;
+  --ros-beige: #D9C090;
+  --ros-red: #BB1F34;
+  --ros-yellow: #FBD356;
+  --ros-sky: #7DCBE3;
+  --ros-white: #FFFFFF;
+  --background: var(--ros-white);
+  --surface: var(--ros-white);
+  --surface-muted: var(--ros-beige);
+  --foreground: var(--ros-brown);
+  --muted: var(--ros-brown-light);
+  --border: var(--ros-brown-light);
+  --primary: var(--ros-brown);
+  --primary-hover: var(--ros-brown-light);
+  --primary-foreground: var(--ros-white);
+  --accent: var(--ros-red);
+  --accent-soft: var(--ros-yellow);
+  --danger: var(--ros-red);
+  --danger-soft: var(--ros-white);
+  --success: var(--ros-brown);
+  --success-soft: var(--ros-beige);
+  --caution: var(--ros-brown);
+  --caution-soft: var(--ros-yellow);
+  --info: var(--ros-brown);
+  --info-soft: var(--ros-sky);
+  --warning: var(--caution);
+  --warning-soft: var(--caution-soft);
+  --focus: var(--ros-red);
+  --font-ui: "Open Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-ros-editorial: var(--font-ui);
   --radius-card-token: 1.125rem;
   --radius-control-token: 0.75rem;
-  --shadow-card-token: 0 8px 28px rgb(26 47 37 / 5%);
+  --shadow-card-token: 0 12px 32px rgb(97 52 14 / 9%);
 }
 
 @theme inline {
@@ -44,6 +54,10 @@
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-caution: var(--caution);
   --color-caution-soft: var(--caution-soft);
   --color-focus: var(--focus);
@@ -77,8 +91,8 @@ textarea {
 }
 
 ::selection {
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--ros-yellow);
+  color: var(--ros-brown);
 }
 
 dialog {
@@ -86,7 +100,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(23 35 29 / 42%);
+  background: rgb(97 52 14 / 42%);
   backdrop-filter: blur(3px);
 }
 

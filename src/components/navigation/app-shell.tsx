@@ -9,7 +9,6 @@ import {
   Megaphone,
   Menu,
   Package,
-  PanelLeft,
   ShoppingCart,
   SlidersHorizontal,
   Users,
@@ -119,27 +118,24 @@ export function AppShell({ active, children }: AppShellProps) {
       <div className="mx-auto flex min-h-screen max-w-[1680px]">
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-50 h-screen w-[min(18rem,88vw)] shrink-0 flex-col border-r border-border bg-surface px-4 py-5 lg:sticky lg:top-0 lg:flex lg:w-64 lg:px-5",
+            "fixed inset-y-0 left-0 z-50 h-screen w-[min(18rem,88vw)] shrink-0 flex-col border-r-2 border-primary bg-surface px-4 py-5 lg:sticky lg:top-0 lg:flex lg:w-64 lg:px-5",
             mobileNavOpen ? "flex" : "hidden",
           )}
           id="primary-navigation"
         >
           <div className="mb-9 flex items-center justify-between gap-3">
             <Link
-              aria-label="ROSINELDA OS, ir al resumen"
-              className="flex min-w-0 items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+              aria-label="La Rosinelda Manager, ir al resumen"
+              className="flex min-w-0 items-center gap-3 rounded-control border-l-4 border-accent pl-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
               href="/admin"
               onClick={() => setMobileNavOpen(false)}
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <PanelLeft aria-hidden="true" size={20} />
-              </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-bold tracking-wide text-foreground">
-                  ROSINELDA OS
+                <span className="block truncate text-lg font-extrabold tracking-[-0.04em] text-primary">
+                  La Rosinelda
                 </span>
-                <span className="mt-0.5 block text-xs text-muted">
-                  Interfaz provisional
+                <span className="mt-1 block text-[0.65rem] font-bold uppercase tracking-[0.2em] text-muted">
+                  Manager · local
                 </span>
               </span>
             </Link>
@@ -214,7 +210,7 @@ export function AppShell({ active, children }: AppShellProps) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b-2 border-border bg-background px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 aria-controls="primary-navigation"
@@ -251,10 +247,10 @@ export function AppShell({ active, children }: AppShellProps) {
                 </p>
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-accent/20 bg-accent-soft px-3 py-1.5 text-xs font-medium text-foreground">
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary bg-info-soft px-3 py-1.5 text-xs font-bold text-primary">
               <span
                 aria-hidden="true"
-                className="size-1.5 rounded-full bg-accent"
+                className="size-2 rounded-full bg-accent"
               />
               Local
             </span>

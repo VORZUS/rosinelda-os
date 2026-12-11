@@ -3,24 +3,24 @@ import Link from "next/link";
 import { SignInForm } from "@/components/auth/sign-in-form";
 
 export const metadata = {
-  title: "Iniciar sesión · ROSINELDA OS",
+  title: "Iniciar sesión · La Rosinelda",
 };
 
 export default function SignInPage() {
   return (
-    <main className="min-h-screen bg-background px-4 py-10 sm:px-6 sm:py-16">
-      <div className="mx-auto grid min-h-[min(760px,calc(100vh-5rem))] max-w-6xl items-center gap-8 lg:grid-cols-[1fr_0.9fr]">
+    <main className="min-h-screen bg-surface-muted px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto grid min-h-[min(760px,calc(100vh-4rem))] max-w-6xl items-center gap-6 lg:grid-cols-[1fr_0.9fr]">
         <section className="mx-auto w-full max-w-xl">
-          <p className="text-sm font-semibold tracking-wide text-primary">
-            ROSINELDA OS
+          <p className="inline-flex rounded-full border border-primary bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            Operaciones · acceso protegido
           </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
             Iniciar sesión
           </h1>
-          <p className="mt-2 max-w-md text-sm leading-6 text-muted">
+          <p className="mt-2 max-w-md text-base leading-7 text-muted">
             Ingresa con tu usuario autorizado para continuar.
           </p>
-          <div className="mt-8 rounded-card border border-border bg-surface p-5 shadow-card sm:p-8">
+          <div className="mt-7 rounded-card border-2 border-primary bg-surface p-5 shadow-card sm:p-8">
             <SignInForm />
           </div>
           <Link
@@ -33,13 +33,13 @@ export default function SignInPage() {
 
         <aside
           aria-label="Información de acceso"
-          className="hidden rounded-card border border-border bg-surface-muted p-8 lg:block"
+          className="hidden min-h-80 rounded-card border-2 border-primary bg-primary p-8 text-primary-foreground lg:flex lg:flex-col lg:justify-end"
         >
-          <p className="text-sm font-medium text-primary">Acceso protegido</p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
+          <p className="w-fit rounded-full bg-caution-soft px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-primary">La Rosinelda</p>
+          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-primary-foreground">
             Tu sesión se valida en el servidor.
           </h2>
-          <p className="mt-3 text-sm leading-6 text-muted">
+          <p className="mt-3 text-sm leading-6 text-primary-foreground/85">
             Los permisos dependen del rol activo de tu cuenta y se vuelven a
             comprobar al acceder a cada área protegida.
           </p>

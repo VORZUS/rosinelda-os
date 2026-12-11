@@ -537,7 +537,7 @@ export function PosCatalog() {
         </div>
       ) : null}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)]">
-        <Card>
+        <Card className="overflow-hidden border-t-4 border-t-primary">
           <CardHeader className="gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <CardTitle>Productos habilitados para venta</CardTitle>
@@ -577,12 +577,12 @@ export function PosCatalog() {
               <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
                 {filteredProducts.map((product) => (
                   <li key={product.id}>
-                    <article className="flex h-full flex-col rounded-card border border-border bg-background p-4">
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted">{product.categoryName}</p>
-                      <h3 className="mt-2 text-base font-semibold text-foreground">{product.name}</h3>
+                    <article className="flex h-full flex-col rounded-card border border-border bg-surface p-4 transition-colors hover:bg-surface-muted/50 sm:p-5">
+                      <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-accent">{product.categoryName}</p>
+                      <h3 className="mt-2 text-lg font-bold text-primary">{product.name}</h3>
                       <p className="mt-1 text-xs text-muted">{product.sku}</p>
                       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-                        <p className="text-lg font-semibold tabular-nums text-foreground">{formatPrice(product.priceCents)}</p>
+                        <p className="text-xl font-extrabold tabular-nums text-primary">{formatPrice(product.priceCents)}</p>
                         {product.commercialStatus === "DEMONSTRATION" ? (
                           <span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">Demostración</span>
                         ) : null}
@@ -607,9 +607,9 @@ export function PosCatalog() {
           </CardContent>
         </Card>
 
-        <Card className="xl:sticky xl:top-24 xl:self-start">
-          <CardHeader>
-            <CardTitle>Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
+        <Card className="overflow-hidden border-t-4 border-t-accent xl:sticky xl:top-24 xl:self-start">
+          <CardHeader className="bg-caution-soft/60">
+            <CardTitle className="text-lg">Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             {cartLines.length === 0 ? (
@@ -757,7 +757,7 @@ export function PosCatalog() {
                   <dt className="text-muted">IVA ({(vatRateBps / 100).toFixed(2)}%)</dt>
                   <dd className="tabular-nums">{formatPrice(preview.calculation.taxCents)}</dd>
                 </div>
-                <div className="flex justify-between gap-4 border-t border-border pt-3 text-base font-bold">
+                <div className="flex items-center justify-between gap-4 rounded-control bg-primary px-4 py-3 text-lg font-extrabold text-primary-foreground">
                   <dt>Total</dt>
                   <dd className="tabular-nums">{formatPrice(preview.calculation.totalCents)}</dd>
                 </div>

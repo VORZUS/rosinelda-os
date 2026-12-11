@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { publicSiteConfig } from "@/config/public-site";
 import { PublicContactSection } from "@/components/public/contact-section";
 import { StatusNotice } from "@/components/public/status-notice";
 import { ProductGrid } from "@/components/public/product-grid";
@@ -77,24 +76,25 @@ async function PublicHomeContent() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, "\\u003c") }}
         type="application/ld+json"
       />
-      <section className="relative isolate overflow-hidden bg-background text-foreground">
+      <section className="relative isolate overflow-hidden bg-surface text-foreground">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-32 -top-40 size-[34rem] rounded-full border border-primary/10"
+          className="pointer-events-none absolute right-12 top-2 hidden size-[30rem] rounded-full border-[3px] border-primary/20 lg:block"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-20 size-[26rem] rounded-full border border-accent/15"
+          className="pointer-events-none absolute right-0 top-14 hidden size-[23rem] rounded-full border-2 border-info/50 lg:block"
         />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-24">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-20">
           <FadeIn className="relative z-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-surface px-3 py-1.5 text-xs font-semibold tracking-wide text-primary">
-              <Sparkles aria-hidden="true" className="text-accent" size={14} />
-              Ibarra · desde 1988
+            <p className="inline-flex items-center gap-2 rounded-full bg-caution-soft px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+              <Sparkles aria-hidden="true" className="text-accent" size={15} />
+              Hecho en Ibarra · desde 1988
             </p>
-            <h1 className="mt-6 max-w-2xl font-editorial text-5xl font-medium leading-[1.02] tracking-tight text-primary sm:text-6xl lg:text-7xl">
-              {publicSiteConfig.slogan}
+            <h1 className="mt-6 max-w-2xl font-editorial text-5xl font-extrabold leading-[1.02] tracking-[-0.055em] text-primary sm:text-6xl lg:text-7xl">
+              De la paila a la copa
             </h1>
+            <span aria-hidden="true" className="mt-6 block h-2 w-28 rounded-full bg-accent" />
             <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
               La historia de La Rosinelda en {catalog.history.city} está documentada desde{" "}
               {catalog.history.openingYear}. Explora los nombres identificados
@@ -102,14 +102,14 @@ async function PublicHomeContent() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-semibold text-white transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-6 text-sm font-extrabold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none"
                 href="/catalogo"
               >
-                Explorar catálogo en revisión
+                Ver catálogo
                 <ArrowRight aria-hidden="true" size={17} />
               </Link>
               <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-control border border-primary/20 px-5 text-sm font-semibold text-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="inline-flex min-h-12 items-center justify-center rounded-control border-2 border-primary px-5 text-sm font-bold text-primary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 href="#historia"
               >
                 Conocer la historia
@@ -122,15 +122,17 @@ async function PublicHomeContent() {
           </FadeIn>
 
           <FadeIn className="relative mx-auto w-full max-w-xl" delay={0.08}>
-            <div aria-hidden="true" className="absolute -left-5 top-8 size-24 rounded-full border border-accent/20" />
-            <ProductPhoto
-              alt="Espacio reservado para fotografía oficial de La Rosinelda"
-              className="aspect-[5/4] border border-border bg-surface shadow-card"
-              imageUrl={null}
-              sizes="(max-width: 1024px) 90vw, 42vw"
-            />
-            <div className="absolute -bottom-4 left-4 right-4 rounded-control border border-border bg-surface px-4 py-3 text-xs leading-5 text-muted shadow-card sm:left-8 sm:right-8">
-              Área visual preparada para medios oficiales autorizados.
+            <div className="relative rounded-[2rem] bg-info-soft p-4 sm:p-7">
+              <div aria-hidden="true" className="absolute -right-3 -top-3 size-16 rounded-full border-[5px] border-caution-soft sm:-right-5 sm:-top-5 sm:size-24" />
+              <ProductPhoto
+                alt="Espacio reservado para fotografía autorizada de La Rosinelda"
+                className="aspect-[5/4] rounded-[1.5rem] border-2 border-primary bg-surface shadow-card"
+                imageUrl={null}
+                sizes="(max-width: 1024px) 90vw, 42vw"
+              />
+              <div className="absolute bottom-8 left-8 rounded-control border-2 border-primary bg-caution-soft px-4 py-3 text-xs font-bold leading-5 text-primary shadow-card sm:bottom-11 sm:left-11">
+                El placer de saborear · Ibarra
+              </div>
             </div>
           </FadeIn>
         </div>

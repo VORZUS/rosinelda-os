@@ -23,24 +23,24 @@ export function ProductCard({
         : "Confirmado";
 
   return (
-    <article className="group min-w-0">
+    <article className="group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
       <Link
         aria-label={`Ver ficha de ${product.name}; información en revisión`}
-        className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+          className="block rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
         href={`/catalogo/${product.slug}`}
       >
         <ProductPhoto
           alt={`Fotografía oficial pendiente para ${product.name}`}
-          className="aspect-[4/3] transition-transform duration-300 group-hover:scale-[1.01] motion-reduce:transform-none"
+            className="aspect-[4/3] border border-border"
           imageUrl={product.imageUrl}
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
         />
         <div className="flex items-start justify-between gap-3 pt-4">
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
               {category.name} · categoría {category.status}
             </p>
-            <h3 className="mt-1.5 truncate text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+            <h3 className="mt-1.5 truncate text-lg font-bold tracking-tight text-primary transition-colors group-hover:text-accent">
               {product.name}
             </h3>
             <p className="mt-1 text-xs text-muted">
@@ -48,7 +48,7 @@ export function ProductCard({
               {commercialStatus}
             </p>
           </div>
-          <span className="mt-1 inline-flex shrink-0 rounded-full border border-accent/20 bg-accent-soft px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-foreground">
+          <span className="mt-1 inline-flex shrink-0 rounded-full border border-primary bg-caution-soft px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-primary">
             {statusLabel}
           </span>
         </div>

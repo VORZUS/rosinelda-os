@@ -37,7 +37,7 @@ export function PublicHeader() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b-2 border-primary bg-surface">
       <div className="relative mx-auto flex min-h-[4.75rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           aria-label={`${publicSiteConfig.businessName}, inicio`}
@@ -45,20 +45,20 @@ export function PublicHeader() {
           href="/"
           onClick={() => setMenuOpen(false)}
         >
-          <span className="text-xl font-semibold tracking-tight text-primary sm:text-2xl">
-            La Rosinelda
-          </span>
-          <span className="hidden border-l border-border pl-3 text-xs leading-4 text-muted sm:block">
-            Diseño
-            <br />
-            provisional
+          <span className="flex flex-col leading-tight">
+            <span className="text-xl font-extrabold tracking-[-0.04em] text-primary sm:text-2xl">
+              La Rosinelda
+            </span>
+            <span className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">
+              Ibarra · desde 1988
+            </span>
           </span>
         </Link>
 
         <nav
           aria-label="Navegación principal"
           className={cn(
-            "absolute left-0 right-0 top-full flex-col gap-1 border-b border-border bg-surface px-4 py-4 shadow-card md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none",
+            "absolute left-0 right-0 top-full flex-col gap-1 border-b-2 border-primary bg-surface px-4 py-4 md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0",
             menuOpen ? "flex" : "hidden",
           )}
           id="public-navigation"
@@ -66,7 +66,7 @@ export function PublicHeader() {
         >
           {navigation.map(({ href, label }) => (
             <Link
-              className="flex min-h-11 items-center rounded-control px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               href={href}
               key={label}
               onClick={() => setMenuOpen(false)}
@@ -75,7 +75,7 @@ export function PublicHeader() {
             </Link>
           ))}
           <Link
-            className="mt-2 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:ml-2 md:mt-0"
+            className="mt-2 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:ml-2 md:mt-0"
             href="/catalogo"
             onClick={() => setMenuOpen(false)}
           >

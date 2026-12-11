@@ -100,8 +100,8 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
     <div className="mx-auto max-w-7xl space-y-7">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <p className="text-sm font-medium text-primary">ROSINELDA MANAGER · datos persistidos</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground">Resumen comercial</h1>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">Manager · datos persistidos</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-primary">Resumen comercial</h1>
           <p className="mt-2 text-sm text-muted">Ventas facturadas e inventario · zona horaria America/Guayaquil</p>
         </div>
         <form className="flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-3" onSubmit={(event) => { event.preventDefault(); void load(); }}>
@@ -116,10 +116,10 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
 
       {data ? <>
         <section aria-label="Indicadores del periodo" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric icon={<ShoppingBag aria-hidden="true" size={19} />} label="Ventas del periodo" value={String(data.salesCount)} detail={`${data.voidCount} factura${data.voidCount === 1 ? "" : "s"} anulada${data.voidCount === 1 ? "" : "s"}`} />
-          <Metric icon={<Banknote aria-hidden="true" size={19} />} label="Ingresos netos" value={money(data.revenueCents)} detail="Excluye facturas anuladas y pagos rechazados" />
-          <Metric icon={<FileText aria-hidden="true" size={19} />} label="Facturas emitidas" value={String(data.invoiceCount)} detail="Conteo persistido en el periodo" />
-          <Metric icon={<AlertTriangle aria-hidden="true" size={19} />} label="Alertas de inventario" value={String(data.inventoryAlerts.length)} detail="Existencia igual o inferior al mínimo configurado" />
+          <Metric tone="yellow" icon={<ShoppingBag aria-hidden="true" size={19} />} label="Ventas del periodo" value={String(data.salesCount)} detail={`${data.voidCount} factura${data.voidCount === 1 ? "" : "s"} anulada${data.voidCount === 1 ? "" : "s"}`} />
+          <Metric tone="sky" icon={<Banknote aria-hidden="true" size={19} />} label="Ingresos netos" value={money(data.revenueCents)} detail="Excluye facturas anuladas y pagos rechazados" />
+          <Metric tone="beige" icon={<FileText aria-hidden="true" size={19} />} label="Facturas emitidas" value={String(data.invoiceCount)} detail="Conteo persistido en el periodo" />
+          <Metric tone="red" icon={<AlertTriangle aria-hidden="true" size={19} />} label="Alertas de inventario" value={String(data.inventoryAlerts.length)} detail="Existencia igual o inferior al mínimo configurado" />
         </section>
 
         <div className="grid gap-5 xl:grid-cols-2">
@@ -172,8 +172,14 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
   );
 }
 
-function Metric({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string; detail: string }) {
-  return <Card><CardContent className="flex min-h-36 items-start justify-between gap-4 pt-5"><div className="min-w-0"><p className="text-sm font-medium text-muted">{label}</p><p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-foreground">{value}</p><p className="mt-1 text-xs leading-5 text-muted">{detail}</p></div><span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary">{icon}</span></CardContent></Card>;
+function Metric({ icon, label, value, detail, tone }: { icon: React.ReactNode; label: string; value: string; detail: string; tone: "yellow" | "sky" | "beige" | "red" }) {
+  const tones = {
+    yellow: "border-t-caution bg-caution-soft text-primary",
+    sky: "border-t-info bg-info-soft text-primary",
+    beige: "border-t-primary bg-surface-muted text-primary",
+    red: "border-t-accent bg-accent text-white",
+  };
+  return <Card className={`overflow-hidden border-t-4 ${tones[tone].split(" ")[0]}`}><CardContent className="flex min-h-36 items-start justify-between gap-4 pt-5"><div className="min-w-0"><p className="text-sm font-bold text-muted">{label}</p><p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums text-foreground">{value}</p><p className="mt-1 text-xs leading-5 text-muted">{detail}</p></div><span className={`flex size-11 shrink-0 items-center justify-center rounded-control ${tones[tone].split(" ").slice(1).join(" ")}`}>{icon}</span></CardContent></Card>;
 }
 
 function QuietEmpty({ children }: { children: React.ReactNode }) {
