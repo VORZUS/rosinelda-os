@@ -77,5 +77,10 @@ No se leyó ningún secreto real. No hubo despliegue, publicación, push, cambio
 ## Checkpoints locales
 
 - Implementación y regresiones: `ca6ba8d` (`fix: harden transaction recovery and admin sessions`).
-- Documentación, matriz M12 y CSV de latencia: se guardan en un commit local independiente; su hash se entrega al finalizar la sesión.
+- Hardening del render de sesión y aserción determinista: `6067f07` (`fix: defer session gates to request time`). Next dev había señalado `Date.now()` durante la prerenderización de los límites POS/Manager; ahora llaman `connection()` antes de la autorización, y el build de producción vuelve a pasar. La repetición de la suite detectó una aserción de snapshots ordenados por UUID; se cambió a comparación de conjunto ordenado, porque el orden de dos IDs aleatorios no es parte del criterio. Suite final: 100 aprobadas, 1 omitida.
+- Documentación, matriz M12 y CSV de latencia: `53e50cc` (`docs: record mission 12 hardening evidence`). Este informe final se actualiza en un checkpoint documental posterior que se incluye en los hashes del cierre.
 - La matriz canónica `../documentacion/acceptance-tests.json` vive fuera del repositorio Git de `aplicacion`; se actualizó localmente por autorización del propietario. Su resumen versionado sí forma parte de este checkpoint documental.
+
+## Límite de la revisión de interfaz
+
+El flujo comercial completo y las vistas autenticadas de POS/Manager se comprobaron antes de la interrupción. Durante una comprobación extra del acceso anónimo, el usuario detuvo Computer Use con Escape; no se hicieron más acciones de navegador después de esa señal. Queda sin confirmación visual final la navegación del navegador desde `/admin` y `/pos` hacia login. Sí se comprobó por HTTP que los endpoints privados devuelven 401 con sesión ausente, que los HTML solicitados no incluyen datos de la factura QA y que una cookie tras logout devuelve 401. Next dev registró la transición de `NEXT_REDIRECT` al producir la ruta protegida; el build optimizado pasa y no se observó exposición de datos. No se ocultó ese límite.
