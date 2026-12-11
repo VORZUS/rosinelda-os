@@ -4,7 +4,7 @@
 
 ## Progreso
 
-**Estimación: 93/100.** Es una estimación de alcance local, no un resultado de
+**Estimación: 94/100.** Es una estimación de alcance local, no un resultado de
 rúbrica ni autorización para desplegar. Las fases 3D, 3E y 4 están comprometidas
 localmente. La fase 5 tiene 37 casos PASS, 10 BLOCKED y 21 NOT RUN; el cierre
 requiere evidencia restante y materiales oficiales.
@@ -19,7 +19,7 @@ requiere evidencia restante y materiales oficiales.
 | 3C Catalog & Inventory | Completada localmente | `d6ece41e867e3eaf3178ba117cd9d0506d82ce1d` en `feature/catalog-inventory`. |
 | 3D Transaction Engine & POS | Completada localmente | `98b608d`; fixture F-VENTA, reintento, factura, anulación, rollback e idempotencia probados en SQLite local. |
 | 3E Management Dashboard | Completada localmente | `0279263`; resumen persistido, conciliación, rango Guayaquil, anuncios y promociones; integración local. |
-| 4 Premium Visual Experience | Completada localmente | `ad3e431`; portada editorial, tokens provisionales, SEO y revisión responsive pública. |
+| 4 Premium Visual Experience | Completada localmente; identidad M11 parcial | `ad3e431` aportó portada editorial y SEO; los tokens M07 fueron sustituidos por la paleta oficial disponible en esta misión. |
 | 5 Local QA & Release Candidate | En curso | Matriz de 68 casos en este informe; 37 PASS, 10 BLOCKED, 21 NOT RUN. |
 
 ## Fuentes y decisiones iniciales
@@ -251,3 +251,29 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 - Ejecución: desde `aplicacion`, crear `.env.local` a partir de `.env.example` con una base SQLite local desechable; ejecutar `npm install`, `npm run db:migrate`, `npm run dev`. Ver README para datos demo y comandos de pruebas.
 - Verificaciones de release: Vitest 80 aprobadas, 1 omitida; lint/typecheck/build correctos; `git diff --check` correcto. `npm audit` bloqueado por falta de acceso al endpoint. No se declara probado Turso remoto.
 - Pendiente antes de desplegar: ejecutar los 21 casos NOT RUN y desbloquear los 10 BLOCKED cuando se autoricen materiales/datos o exista aprobación de navegador; sustituir tokens cuando se entregue Vibe Pack oficial; confirmar dominio e información comercial; auditoría HTTP autenticada y CSRF en navegador; revisar POS/Manager responsive y accesibilidad; habilitar auditoría npm con red; revisión independiente del RC. El Vibe Pack permanece pendiente.
+
+## Misión 11 · integración de identidad oficial y revisión local
+
+**Estado: paleta oficial aplicada localmente; integración total bloqueada por archivos ausentes.** La actualización del organizador confirma que la paleta indicada por el propietario es oficial. Los siete HEX exactos están aplicados como tokens compartidos y sustituyen las propuestas cromáticas históricas de la fase 4. La tipografía solicita Open Sans sin distribuir el OTF comercial; los componentes públicos, POS, Manager y acceso usan el sistema de tokens. El detalle de decisiones y contraste está en `docs/BRAND_INTEGRATION.md`.
+
+- No existe `<workspace>\recursos\vibe-pack` en este entorno. El SVG y la guía visual no están disponibles para lectura, comprobación de seguridad o publicación local. No se integró un logotipo alternativo ni se copió Myriad Pro. El propietario indicó que restaurará la carpeta y enviará AUD-01…07; se continuará cuando esos materiales aparezcan.
+- Navegador local: EXPERIENCE en escritorio (1366 px) y catálogo en móvil (390 px); no hubo desbordamiento horizontal en catálogo. El filtro por categoría cambió a 8 productos. Se verificó la etiqueta de placeholder en vez de servir fotografía sin autorización. La página del POS redirige al acceso protegido.
+- Se intentó una sola sesión con el fixture local documentado; el servidor devolvió «No se pudo validar la solicitud» pese a responder `GET /api/v1/auth/csrf` con 200. No se eludió el flujo. Revisión visual autenticada de POS y Manager queda BLOCKED; esta observación tampoco demuestra una falla definitiva de credenciales o autorización.
+- La matriz de 68 casos de aceptación no contiene IDs `AUD-*`; no se atribuyen ni inventan sus criterios. Los resultados específicos de esta misión se clasifican en la matriz complementaria siguiente; los estados canónicos de los 68 casos no cambian por una revisión superficial.
+
+| Comprobación M11 | Estado | Evidencia / límite |
+|---|---|---|
+| Siete tokens HEX oficiales exactos | PASS | Prueba `tests/unit/brand-tokens.test.ts`. |
+| Contraste de combinaciones de texto usadas | PASS | Prueba unitaria: ratios AA seleccionados; no sustituye auditoría integral. |
+| EXPERIENCE pública escritorio y catálogo responsive a 390 px | PASS | Navegador local; sin overflow horizontal; filtro funcional. |
+| Integración y seguridad del SVG oficial | BLOCKED | El SVG no está en la ruta autorizada. |
+| Inspección de la guía visual y cierre de AUD-01…07 | BLOCKED | PDF y criterios AUD no disponibles al momento de esta revisión. |
+| Inicio de sesión para revisar POS/Manager visualmente | BLOCKED | Respuesta de validación de solicitud; se conservó la protección. |
+| Uso de Myriad Pro bajo licencia web | NOT RUN | Se usa Open Sans; licencia web de Myriad no confirmada. |
+| Auditoría completa de teclado, lector y árbol accesible | NOT RUN | Pruebas automáticas de contraste no implican auditoría de accesibilidad completa. |
+| Autorización de foto para concurso y comercio permanente | BLOCKED | No se recibió evidencia de alcance; solo placeholder. |
+
+- Verificación M11: `npx vitest run` — 82 PASS, 1 omitida; `npm run lint` — sin errores ni avisos tras documentar el uso de fuente en el layout común; `npm run typecheck`, `npm run build` (33 rutas) y `git diff --check` — PASS. `npm audit` no se repitió; el intento de la fase 3D quedó bloqueado por acceso de red al endpoint npm.
+- Commits locales de M11: `0863ecc` (`feat: apply official Rosinelda brand tokens`) contiene la implementación y regresión de tokens. Documentación e informe se guardan en un commit local independiente. `documentacion/DESIGN_MASTER.md` está fuera del repositorio Git de `aplicacion`; se actualizó localmente pero no puede incluirse en ese commit.
+- Estado: no se publicó ni desplegó; no se conectó a producción ni se modificó el JSON fuente de los 68 casos. No se incorporaron medios comerciales.
+- Siguiente paso: restaurar los materiales a la ruta autorizada y compartir criterios AUD para analizarlos y cerrar las tareas. Luego integrar el SVG después de inspección, revisar POS/Manager con acceso local válido, completar auditorías accesibles, reclasificar solo los casos con evidencia y solicitar auditoría independiente antes de cualquier entrega.

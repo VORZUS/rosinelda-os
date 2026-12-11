@@ -12,9 +12,11 @@ dashboard persistente y gestión de anuncios/promociones. Las ventas son
 exclusivamente simuladas. La conexión a Turso de producción no forma parte de
 estas instrucciones.
 
-La experiencia pública usa tokens y tipografía provisionales inspirados en
-«De la paila a la copa». Los datos comerciales, el dominio canónico, las
-fotografías y el Vibe Pack siguen pendientes de confirmación/autorización.
+La interfaz ya usa la paleta oficial indicada por el organizador para la Misión
+11 y Open Sans con fallback sans del sistema. El SVG y la guía oficial no están
+presentes en la ruta autorizada local `recursos/vibe-pack`; no se incorporó un
+logo alternativo ni la fuente comercial Myriad Pro. El concepto «De la paila a
+la copa» se conserva.
 
 ## Stack y comandos
 
@@ -32,6 +34,13 @@ contiene nombres vacíos, no credenciales. No compartas archivos `.env*` reales.
 `NEXT_PUBLIC_SITE_URL` es una URL pública, no un secreto; complétala solo cuando
 el dominio canónico esté confirmado. En local, metadata y sitemap usan
 `http://localhost:3000`.
+
+### Identidad oficial (Misión 11)
+
+El detalle de tokens, contrastes, licencias, alcance de medios y archivos
+pendientes está en [`docs/BRAND_INTEGRATION.md`](docs/BRAND_INTEGRATION.md).
+Google Fonts entrega Open Sans al navegador cuando hay conexión; si no, se usa
+la pila de sistema. El OTF Myriad Pro no se distribuye.
 
 ### Ejecutar con base local desechable (PowerShell)
 

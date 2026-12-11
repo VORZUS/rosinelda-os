@@ -60,10 +60,13 @@ disponibilidad desde los componentes de receta.
 El catálogo público obtiene productos y categorías de la base; el contenido
 general de historia/contacto continúa desde el snapshot y sujeto a sus
 confirmaciones. Las imágenes permanecen fuera del repositorio y no se sirven.
-Los tokens CSS de crema, navy, mora y estado son provisionales; el Vibe Pack no
-se infiere ni se reemplaza con la paleta del manual comercial. `FadeIn` mantiene
-un estado inicial igual entre SSR y cliente; `MotionConfig` aplica la preferencia
-de movimiento reducido sin desajustar hidratación.
+Los tokens CSS usan los siete HEX oficiales confirmados en la Misión 11;
+reemplazan la propuesta de crema, navy y mora de la Misión 07. El concepto «De la
+paila a la copa» permanece como dirección de EXPERIENCE. Los datos de la
+integración oficial y sus archivos pendientes constan en
+`docs/BRAND_INTEGRATION.md`. `FadeIn` mantiene un estado inicial igual entre
+SSR y cliente; `MotionConfig` aplica la preferencia de movimiento reducido sin
+desajustar hidratación.
 El POS relee precios, recetas e IVA dentro de la transacción de escritura.
 Los rechazos simulados persisten sin factura ni descuento de stock; la
 aprobación, número secuencial y consumo de receta se confirman juntos. La
