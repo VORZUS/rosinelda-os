@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -13,6 +14,32 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { databaseCatalogRepository } from "@/server/catalog/repository";
 import { createServerDatabaseClient } from "@/server/db/client";
 import { getPublicContent } from "@/server/dashboard/public-content";
+
+export const metadata: Metadata = {
+  title: "Heladería artesanal en Ibarra",
+  description: "Conoce la historia documentada de La Rosinelda, explora el catálogo e infórmate sobre promociones vigentes.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "La Rosinelda · De la paila a la copa",
+    description: "Historia, catálogo y promociones vigentes de La Rosinelda en Ibarra.",
+    url: "/",
+  },
+};
+
+const localBusinessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "IceCreamShop",
+  name: "La Rosinelda",
+  description: "Heladería, cafetería y frutería en Ibarra, con historia documentada desde 1988.",
+  foundingDate: "1988",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Ibarra",
+    addressRegion: "Imbabura",
+    addressCountry: "EC",
+  },
+  areaServed: "Ibarra, Imbabura, Ecuador",
+};
 
 export default function PublicHomePage() {
   return (
@@ -46,59 +73,63 @@ async function PublicHomeContent() {
 
   return (
     <PublicFrame>
-      <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
+      <script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, "\\u003c") }}
+        type="application/ld+json"
+      />
+      <section className="relative isolate overflow-hidden bg-background text-foreground">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-32 -top-40 size-[34rem] rounded-full border border-white/10"
+          className="pointer-events-none absolute -right-32 -top-40 size-[34rem] rounded-full border border-primary/10"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-20 size-[26rem] rounded-full border border-white/10"
+          className="pointer-events-none absolute -right-12 -top-20 size-[26rem] rounded-full border border-accent/15"
         />
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-24">
           <FadeIn className="relative z-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium tracking-wide text-white/90">
-              <Sparkles aria-hidden="true" size={14} />
-              Historia artesanal desde 1988
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-surface px-3 py-1.5 text-xs font-semibold tracking-wide text-primary">
+              <Sparkles aria-hidden="true" className="text-accent" size={14} />
+              Ibarra · desde 1988
             </p>
-            <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 max-w-2xl font-editorial text-5xl font-medium leading-[1.02] tracking-tight text-primary sm:text-6xl lg:text-7xl">
               {publicSiteConfig.slogan}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
               La historia de La Rosinelda en {catalog.history.city} está documentada desde{" "}
               {catalog.history.openingYear}. Explora los nombres identificados
               mientras la información comercial se confirma.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-surface px-5 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-semibold text-white transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 href="/catalogo"
               >
                 Explorar catálogo en revisión
                 <ArrowRight aria-hidden="true" size={17} />
               </Link>
               <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-control border border-white/25 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-12 items-center justify-center rounded-control border border-primary/20 px-5 text-sm font-semibold text-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 href="#historia"
               >
                 Conocer la historia
               </Link>
             </div>
-            <p className="mt-5 text-xs leading-5 text-white/70">
+            <p className="mt-5 text-xs leading-5 text-muted">
               Categorías propuestas. La publicación de precios, datos de
               contacto y medios está pendiente de autorización.
             </p>
           </FadeIn>
 
           <FadeIn className="relative mx-auto w-full max-w-xl" delay={0.08}>
-            <div className="absolute -left-5 top-8 h-24 w-24 rounded-full bg-accent/25 blur-2xl" />
+            <div aria-hidden="true" className="absolute -left-5 top-8 size-24 rounded-full border border-accent/20" />
             <ProductPhoto
               alt="Espacio reservado para fotografía oficial de La Rosinelda"
-              className="aspect-[5/4] border border-white/15 bg-white/5 shadow-2xl"
+              className="aspect-[5/4] border border-border bg-surface shadow-card"
               imageUrl={null}
               sizes="(max-width: 1024px) 90vw, 42vw"
             />
-            <div className="absolute -bottom-4 left-4 right-4 rounded-control border border-white/15 bg-primary/90 px-4 py-3 text-xs leading-5 text-white/80 shadow-card backdrop-blur sm:left-8 sm:right-8">
+            <div className="absolute -bottom-4 left-4 right-4 rounded-control border border-border bg-surface px-4 py-3 text-xs leading-5 text-muted shadow-card sm:left-8 sm:right-8">
               Área visual preparada para medios oficiales autorizados.
             </div>
           </FadeIn>

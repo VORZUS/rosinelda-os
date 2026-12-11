@@ -12,6 +12,10 @@ dashboard persistente y gestión de anuncios/promociones. Las ventas son
 exclusivamente simuladas. La conexión a Turso de producción no forma parte de
 estas instrucciones.
 
+La experiencia pública usa tokens y tipografía provisionales inspirados en
+«De la paila a la copa». Los datos comerciales, el dominio canónico, las
+fotografías y el Vibe Pack siguen pendientes de confirmación/autorización.
+
 ## Stack y comandos
 
 - Next.js App Router, React, TypeScript y Tailwind CSS.
@@ -25,6 +29,9 @@ estas instrucciones.
 
 Configura las variables exclusivamente en el entorno servidor. `.env.example`
 contiene nombres vacíos, no credenciales. No compartas archivos `.env*` reales.
+`NEXT_PUBLIC_SITE_URL` es una URL pública, no un secreto; complétala solo cuando
+el dominio canónico esté confirmado. En local, metadata y sitemap usan
+`http://localhost:3000`.
 
 ### Ejecutar con base local desechable (PowerShell)
 

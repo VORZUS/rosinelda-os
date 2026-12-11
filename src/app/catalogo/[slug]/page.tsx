@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -9,6 +10,25 @@ import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
 import { databaseCatalogRepository } from "@/server/catalog/repository";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  await connection();
+  const { slug } = await params;
+  const product = await databaseCatalogRepository.getProductBySlug(slug);
+  if (!product) return { title: "Producto no encontrado", robots: { index: false } };
+  const description = product.description ??
+    `Consulta la información disponible de ${product.name} en el catálogo de La Rosinelda. Los datos comerciales pendientes se identifican en la ficha.`;
+  return {
+    title: `${product.name} · catálogo`,
+    description,
+    alternates: { canonical: `/catalogo/${encodeURIComponent(product.slug)}` },
+    openGraph: { title: `${product.name} · La Rosinelda`, description, url: `/catalogo/${encodeURIComponent(product.slug)}` },
+  };
+}
 
 export default function ProductPage({
   params,

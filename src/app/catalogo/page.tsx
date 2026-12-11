@@ -1,10 +1,18 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { CatalogBrowser } from "@/components/public/catalog-browser";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
 import { databaseCatalogRepository } from "@/server/catalog/repository";
+
+export const metadata: Metadata = {
+  title: "Catálogo",
+  description: "Explora las categorías y productos identificados en el catálogo público de La Rosinelda, Ibarra.",
+  alternates: { canonical: "/catalogo" },
+  openGraph: { title: "Catálogo · La Rosinelda", url: "/catalogo" },
+};
 
 export default function CatalogPage() {
   return (

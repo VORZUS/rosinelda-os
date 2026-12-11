@@ -20,7 +20,7 @@ export function FadeIn({
     <motion.div
       animate={{ opacity: 1, y: 0 }}
       className={className}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 8 }}
       transition={{
         duration: shouldReduceMotion ? 0 : 0.24,
         delay: shouldReduceMotion ? 0 : delay,

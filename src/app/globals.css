@@ -2,24 +2,27 @@
 
 :root {
   /* Provisional UI tokens; these are not official Vibe Pack colors or fonts. */
-  --background: #f4f6f3;
+  --background: #fff7ed;
   --surface: #ffffff;
-  --surface-muted: #f8faf8;
-  --foreground: #202b26;
-  --muted: #66736c;
-  --border: #e1e7e2;
-  --primary: #315c4d;
-  --primary-hover: #264a3e;
+  --surface-muted: #fbf3eb;
+  --foreground: #252029;
+  --muted: #615667;
+  --border: #e7dccf;
+  --primary: #20334b;
+  --primary-hover: #17283d;
   --primary-foreground: #ffffff;
-  --accent: #bd7953;
-  --accent-soft: #f8eee8;
-  --danger: #a53d39;
+  --accent: #8c184f;
+  --accent-soft: #f8e9f0;
+  --danger: #9d2639;
   --danger-soft: #fff1f0;
-  --success: #2e6d50;
+  --success: #176247;
   --success-soft: #edf7f0;
-  --focus: #315c4d;
+  --caution: #795500;
+  --caution-soft: #fff4d7;
+  --focus: #8c184f;
   --font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
+  --font-ros-editorial: Georgia, Cambria, "Times New Roman", serif;
   --radius-card-token: 1.125rem;
   --radius-control-token: 0.75rem;
   --shadow-card-token: 0 8px 28px rgb(26 47 37 / 5%);
@@ -41,8 +44,11 @@
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
   --color-focus: var(--focus);
   --font-sans: var(--font-ui);
+  --font-editorial: var(--font-ros-editorial);
   --radius-card: var(--radius-card-token);
   --radius-control: var(--radius-control-token);
   --shadow-card: var(--shadow-card-token);

@@ -28,6 +28,11 @@ sin tratarse como valores reales.
   y aplican reintentos idempotentes limitados.
 - `src/server/dashboard/`: resumen conciliado mediante transacción de lectura,
   conversión de rangos de fecha `America/Guayaquil` y contenido público activo.
+- `src/app/layout.tsx`, `sitemap.ts`, `robots.ts`: metadatos en español,
+  Open Graph sin imagen, canonical desde `NEXT_PUBLIC_SITE_URL`, sitemap de
+  catálogo público, exclusión de rutas operativas y `IceCreamShop` JSON-LD con
+  datos documentados. La variable usa localhost solo en entorno local hasta
+  que el dominio público se confirme.
 - `src/app/api/v1/dashboard`: métricas de ADMIN; `src/app/api/v1/admin/promotions`
   y `/api/v1/admin/public-content`: edición ADMIN con CSRF. Se usan las tablas
   `promotions`, `site_pages` y `site_page_blocks` existentes en el núcleo.
@@ -55,6 +60,10 @@ disponibilidad desde los componentes de receta.
 El catálogo público obtiene productos y categorías de la base; el contenido
 general de historia/contacto continúa desde el snapshot y sujeto a sus
 confirmaciones. Las imágenes permanecen fuera del repositorio y no se sirven.
+Los tokens CSS de crema, navy, mora y estado son provisionales; el Vibe Pack no
+se infiere ni se reemplaza con la paleta del manual comercial. `FadeIn` mantiene
+un estado inicial igual entre SSR y cliente; `MotionConfig` aplica la preferencia
+de movimiento reducido sin desajustar hidratación.
 El POS relee precios, recetas e IVA dentro de la transacción de escritura.
 Los rechazos simulados persisten sin factura ni descuento de stock; la
 aprobación, número secuencial y consumo de receta se confirman juntos. La
