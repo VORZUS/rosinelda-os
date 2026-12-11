@@ -1,11 +1,11 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 
-import type { PublicContactInformation } from "@/config/public-site";
+import type { CatalogContact } from "@/lib/catalog/schema";
 import { EmptyState } from "@/components/ui/feedback";
 
 interface PublicContactSectionProps {
-  contact: PublicContactInformation;
+  contact: CatalogContact;
 }
 
 interface ContactEntry {
@@ -19,40 +19,49 @@ export function PublicContactSection({
   contact,
 }: PublicContactSectionProps) {
   const entries: ContactEntry[] = [];
+  const authorized = contact.publicationAuthorized === true;
 
-  if (contact.address) {
+  if (
+    authorized &&
+    contact.location.address &&
+    contact.location.operationalStatus === "confirmada"
+  ) {
     entries.push({
       icon: <MapPin aria-hidden="true" size={19} />,
       label: "Ubicación",
-      value: contact.address,
+      value: contact.location.address,
     });
   }
 
-  if (contact.phone) {
-    entries.push({
-      icon: <Phone aria-hidden="true" size={19} />,
-      label: "Teléfono",
-      value: contact.phone,
-      href: `tel:${contact.phone}`,
-    });
-  }
+  if (authorized) {
+    for (const channel of contact.channels) {
+      if (
+        !channel.value ||
+        channel.operationalValidity !== "confirmada"
+      ) {
+        continue;
+      }
 
-  if (contact.email) {
-    entries.push({
-      icon: <Mail aria-hidden="true" size={19} />,
-      label: "Correo",
-      value: contact.email,
-      href: `mailto:${contact.email}`,
-    });
-  }
+      const isPhone = channel.type.startsWith("telefono");
+      const isEmail = channel.type === "correo";
 
-  if (contact.mapUrl) {
-    entries.push({
-      icon: <MapPin aria-hidden="true" size={19} />,
-      label: "Mapa",
-      value: "Abrir ubicación configurada",
-      href: contact.mapUrl,
-    });
+      entries.push({
+        icon: isPhone ? (
+          <Phone aria-hidden="true" size={19} />
+        ) : isEmail ? (
+          <Mail aria-hidden="true" size={19} />
+        ) : (
+          <MapPin aria-hidden="true" size={19} />
+        ),
+        label: channel.type.replaceAll("_", " "),
+        value: channel.value,
+        href: isPhone
+          ? `tel:${channel.value}`
+          : isEmail
+            ? `mailto:${channel.value}`
+            : undefined,
+      });
+    }
   }
 
   return (
@@ -71,17 +80,26 @@ export function PublicContactSection({
             Ubicación y contacto
           </h2>
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
-            La información de contacto se mostrará cuando sea confirmada y
-            configurada por el negocio.
+            {authorized
+              ? "Solo se muestran datos con autorización y vigencia operativa confirmadas."
+              : "La ubicación y los canales documentados siguen pendientes de confirmar en vigencia operativa y autorización de publicación. No mostramos sus valores."}
           </p>
         </div>
 
         <div className="rounded-card border border-border bg-background p-3 sm:p-5">
           {entries.length === 0 ? (
             <EmptyState
-              description="No se han configurado una dirección, un teléfono o un correo. No se muestran datos de contacto de ejemplo."
+              description={
+                authorized
+                  ? "No hay datos autorizados y vigentes para mostrar."
+                  : "La información permanece oculta hasta confirmar su vigencia operativa y autorizar su publicación."
+              }
               icon={<MapPin aria-hidden="true" size={21} />}
-              title="Información pendiente de confirmar"
+              title={
+                authorized
+                  ? "No hay información publicada"
+                  : "Información pendiente de confirmar"
+              }
             />
           ) : (
             <ul className="divide-y divide-border">

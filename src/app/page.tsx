@@ -2,15 +2,17 @@ import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { publicSiteConfig } from "@/config/public-site";
+import { catalogRepository } from "@/lib/catalog/repository";
 import { PublicContactSection } from "@/components/public/contact-section";
-import { DemoNotice } from "@/components/public/demo-notice";
+import { StatusNotice } from "@/components/public/status-notice";
 import { ProductGrid } from "@/components/public/product-grid";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
-import { demoProducts } from "@/data/demo-products";
 
-export default function PublicHomePage() {
+export default async function PublicHomePage() {
+  const catalog = await catalogRepository.getCatalogSnapshot();
+
   return (
     <PublicFrame>
       <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
@@ -32,16 +34,16 @@ export default function PublicHomePage() {
               {publicSiteConfig.slogan}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
-              La Rosinelda tiene una historia artesanal que comienza en 1988.
-              Explora esta presentación visual y un catálogo identificado como
-              demostración.
+              La historia de La Rosinelda en {catalog.history.city} está documentada desde{" "}
+              {catalog.history.openingYear}. Explora los nombres identificados
+              mientras la información comercial se confirma.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-surface px-5 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 href="/catalogo"
               >
-                Explorar productos de demostración
+                Explorar catálogo en revisión
                 <ArrowRight aria-hidden="true" size={17} />
               </Link>
               <Link
@@ -52,8 +54,8 @@ export default function PublicHomePage() {
               </Link>
             </div>
             <p className="mt-5 text-xs leading-5 text-white/70">
-              Diseño, categorías e imágenes provisionales; no representan una
-              publicación comercial definitiva.
+              Categorías propuestas. La publicación de precios, datos de
+              contacto y medios está pendiente de autorización.
             </p>
           </FadeIn>
 
@@ -86,7 +88,7 @@ export default function PublicHomePage() {
               aria-label="Desde 1988"
               className="mt-4 text-6xl font-semibold tracking-tight text-primary sm:text-7xl"
             >
-              1988
+              {catalog.history.openingYear}
             </p>
           </FadeIn>
           <FadeIn delay={0.05}>
@@ -97,11 +99,35 @@ export default function PublicHomePage() {
               Una historia que se cuenta con cuidado.
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
-              Desde 1988, La Rosinelda construye una historia artesanal. Esta
-              sección presenta ese punto de partida sin añadir detalles no
-              confirmados; el relato completo se incorporará cuando sea validado
-              por el negocio.
+              La operación en {catalog.history.city} está documentada desde{" "}
+              {catalog.history.openingYear}. Las referencias históricas se
+              muestran como tales y no se presentan como información vigente.
             </p>
+            <ol className="mt-8 grid gap-3 sm:grid-cols-2">
+              {catalog.history.milestones.map((milestone) => (
+                <li
+                  className="rounded-card border border-border bg-surface p-4"
+                  key={milestone.id}
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                    {milestone.status === "historica"
+                      ? "Referencia histórica"
+                      : "Información documentada"}
+                    {milestone.year
+                      ? ` · ${milestone.year}`
+                      : milestone.date
+                        ? ` · ${milestone.date}`
+                        : ""}
+                  </p>
+                  <h3 className="mt-2 text-sm font-semibold text-foreground">
+                    {milestone.title}
+                  </h3>
+                  <p className="mt-1 text-sm leading-6 text-muted">
+                    {milestone.summary}
+                  </p>
+                </li>
+              ))}
+            </ol>
           </FadeIn>
         </div>
       </section>
@@ -122,36 +148,39 @@ export default function PublicHomePage() {
                   className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
                   id="catalogo-title"
                 >
-                  Descubre el catálogo
+                  Catálogo identificado
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-                  Nombres de referencia para demostrar la experiencia de
-                  catálogo; carta, categorías y detalles oficiales pendientes.
+                  {catalog.products.length} productos identificados y{" "}
+                  {catalog.categories.length} categorías propuestas. Los datos
+                  comerciales siguen pendientes de confirmación.
                 </p>
               </div>
               <Link
                 className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-3 text-sm font-semibold text-primary transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
                 href="/catalogo"
               >
-                Ver catálogo de demostración
+                Ver catálogo
                 <ArrowUpRight aria-hidden="true" size={16} />
               </Link>
             </div>
           </FadeIn>
           <FadeIn delay={0.08}>
-            <DemoNotice>
-              Elementos demostrativos basados en nombres de referencia. No se
-              muestran precios, ingredientes, promociones ni fotografías sin
-              validar.
-            </DemoNotice>
+            <StatusNotice>
+              Nombres documentados; categorías propuestas. Precios, recetas,
+              disponibilidad y fotografías oficiales no están publicados.
+            </StatusNotice>
           </FadeIn>
           <FadeIn delay={0.12}>
-            <ProductGrid products={demoProducts.slice(0, 3)} />
+            <ProductGrid
+              categories={catalog.categories}
+              products={catalog.products.slice(0, 3)}
+            />
           </FadeIn>
         </div>
       </section>
 
-      <PublicContactSection contact={publicSiteConfig.contact} />
+      <PublicContactSection contact={catalog.contact} />
     </PublicFrame>
   );
 }

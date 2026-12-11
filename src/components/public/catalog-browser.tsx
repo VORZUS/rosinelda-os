@@ -6,43 +6,34 @@ import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/form";
-import type { PublicCatalogItem } from "@/lib/contracts/public";
+import { filterCatalogProducts } from "@/lib/catalog/search";
+import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/schema";
 
-import { DemoNotice } from "./demo-notice";
+import { StatusNotice } from "./status-notice";
 import { ProductGrid } from "./product-grid";
 
 interface CatalogBrowserProps {
-  products: readonly PublicCatalogItem[];
+  products: readonly CatalogProduct[];
+  categories: readonly CatalogCategory[];
 }
 
-export function CatalogBrowser({ products }: CatalogBrowserProps) {
+export function CatalogBrowser({
+  products,
+  categories,
+}: CatalogBrowserProps) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-
-  const categories = useMemo(
-    () => [...new Set(products.map((product) => product.category))],
-    [products],
-  );
+  const [categoryId, setCategoryId] = useState<string | null>(null);
   const filteredProducts = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("es");
-
-    return products.filter((product) => {
-      const matchesCategory =
-        category === "all" || product.category === category;
-      const matchesQuery =
-        normalizedQuery.length === 0 ||
-        product.name.toLocaleLowerCase("es").includes(normalizedQuery);
-
-      return matchesCategory && matchesQuery;
-    });
-  }, [category, products, query]);
+    return filterCatalogProducts(products, { query, categoryId });
+  }, [categoryId, products, query]);
 
   return (
     <div className="space-y-7">
-      <DemoNotice>
-        Nombres y categorías de demostración; no son una carta oficial ni
-        exhaustiva. Precios, descripciones e ingredientes no están publicados.
-      </DemoNotice>
+      <StatusNotice>
+        Los nombres están documentados y las categorías son propuestas. Precios,
+        descripciones, ingredientes, disponibilidad y fotografías oficiales
+        siguen pendientes de confirmación o autorización.
+      </StatusNotice>
 
       <div className="grid gap-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">
         <div>
@@ -68,31 +59,29 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-medium text-foreground">
-            Categorías de demostración
-          </p>
+          <p className="mb-2 text-sm font-medium text-foreground">Categorías propuestas</p>
           <div
             aria-label="Filtrar por categoría"
             className="flex flex-wrap gap-2"
             role="group"
           >
             <Button
-              aria-pressed={category === "all"}
-              onClick={() => setCategory("all")}
+              aria-pressed={categoryId === null}
+              onClick={() => setCategoryId(null)}
               size="sm"
-              variant={category === "all" ? "primary" : "outline"}
+              variant={categoryId === null ? "primary" : "outline"}
             >
               Todas
             </Button>
-            {categories.map((item) => (
+            {categories.map((category) => (
               <Button
-                aria-pressed={category === item}
-                key={item}
-                onClick={() => setCategory(item)}
+                aria-pressed={categoryId === category.id}
+                key={category.id}
+                onClick={() => setCategoryId(category.id)}
                 size="sm"
-                variant={category === item ? "primary" : "outline"}
+                variant={categoryId === category.id ? "primary" : "outline"}
               >
-                {item}
+                {category.name}
               </Button>
             ))}
           </div>
@@ -102,18 +91,18 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
       <p aria-live="polite" className="text-sm text-muted">
         {filteredProducts.length}{" "}
         {filteredProducts.length === 1
-          ? "producto de demostración"
-          : "productos de demostración"}
+          ? "producto identificado"
+          : "productos identificados"}
       </p>
 
       {filteredProducts.length > 0 ? (
-        <ProductGrid products={filteredProducts} />
+        <ProductGrid categories={categories} products={filteredProducts} />
       ) : (
         <EmptyState
           className="min-h-64 rounded-card border border-dashed border-border bg-surface"
           description="Prueba con otro término o cambia la categoría."
           icon={<Search aria-hidden="true" size={22} />}
-          title="No hay resultados"
+          title="No hay coincidencias"
         />
       )}
     </div>

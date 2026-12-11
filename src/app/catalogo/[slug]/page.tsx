@@ -2,25 +2,39 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { DemoNotice } from "@/components/public/demo-notice";
+import { StatusNotice } from "@/components/public/status-notice";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
-import { demoProducts } from "@/data/demo-products";
+import { catalogRepository } from "@/lib/catalog/repository";
 
-export function generateStaticParams() {
-  return demoProducts.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  const catalog = await catalogRepository.getCatalogSnapshot();
+
+  return catalog.products.map(({ slug }) => ({ slug }));
 }
 
-export default async function DemoProductPage({
+export default async function ProductPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = demoProducts.find((item) => item.slug === slug);
+  const product = await catalogRepository.getProductBySlug(slug);
 
   if (!product) notFound();
+
+  const catalog = await catalogRepository.getCatalogSnapshot();
+  const category = catalog.categories.find(
+    (item) => item.id === product.categoryId,
+  );
+
+  if (!category) notFound();
+
+  const commercialStatus =
+    product.commercialStatus === "pendiente_confirmacion"
+      ? "pendiente de confirmación"
+      : "confirmada";
 
   return (
     <PublicFrame>
@@ -45,28 +59,83 @@ export default async function DemoProductPage({
           <FadeIn className="space-y-6" delay={0.06}>
             <div>
               <p className="text-sm font-medium text-primary">
-                {product.category} · categoría de demostración
+                {category.name} · categoría {category.status}
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 {product.name}
               </h1>
             </div>
 
-            <DemoNotice>
-              Ficha de demostración. La descripción, ingredientes y precio no
-              están confirmados y por eso no se muestran.
-            </DemoNotice>
+            <StatusNotice>
+              Identificación {product.identificationStatus}; categoría{" "}
+              {category.status}. La información comercial permanece{" "}
+              {commercialStatus}.
+            </StatusNotice>
 
-            <p className="text-sm leading-6 text-muted">
-              Esta página está preparada para recibir la ficha y los medios
-              oficiales desde el catálogo real.
-            </p>
+            <dl className="grid gap-3 rounded-card border border-border bg-surface p-5 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="font-medium text-muted">Precio</dt>
+                <dd className="mt-1 text-foreground">
+                  {product.priceCents === null
+                    ? "Pendiente de confirmación"
+                    : `${product.priceCents} centavos USD`}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">Disponibilidad</dt>
+                <dd className="mt-1 text-foreground">
+                  {product.availability === null
+                    ? "Pendiente de confirmación"
+                    : product.availability
+                      ? "Disponible"
+                      : "No disponible"}
+                </dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="font-medium text-muted">Descripción</dt>
+                <dd className="mt-1 text-foreground">
+                  {product.description ??
+                    "Descripción vigente pendiente de confirmación."}
+                </dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="font-medium text-muted">Ingredientes</dt>
+                <dd className="mt-1 text-foreground">
+                  {product.ingredients?.join(", ") ??
+                    "Información pendiente de confirmación."}
+                </dd>
+              </div>
+            </dl>
+
+            {product.historicalReferences.length > 0 ? (
+              <section
+                aria-labelledby="historical-references-title"
+                className="rounded-card border border-border p-5"
+              >
+                <h2
+                  className="text-sm font-semibold text-foreground"
+                  id="historical-references-title"
+                >
+                  Referencias históricas · no vigentes
+                </h2>
+                <ul className="mt-3 space-y-3">
+                  {product.historicalReferences.map((reference) => (
+                    <li
+                      className="text-sm leading-6 text-muted"
+                      key={`${reference.date}-${reference.sourceIds.join("-")}`}
+                    >
+                      {reference.date}: {reference.summary}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             <Link
               className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               href="/catalogo"
             >
-              Explorar otros productos
+              Volver al catálogo
             </Link>
           </FadeIn>
         </div>

@@ -1,7 +1,7 @@
-export interface PublicCatalogItem {
-  id: string;
-  slug: string;
-  name: string;
-  category: string;
-  imageUrl: string | null;
-}
+export type {
+  CatalogCategory,
+  CatalogContact,
+  CatalogData,
+  CatalogHistory,
+  CatalogProduct,
+} from "@/lib/catalog/schema";
