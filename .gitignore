@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,26 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local and private project resources; only authorized optimized derivatives belong in public/
+/recursos/
+/documentacion/
+/resources/
+/assets/originales/
+/assets/originals/
+/public/originales/
+/public/originals/
+**/._*
+
+# Unoptimized source media and unlicensed font files
+*.psd
+*.indd
+*.raw
+*.cr2
+*.nef
+*.arw
+*.dng
+*.otf
+*.ttf
+*.woff
+*.woff2
