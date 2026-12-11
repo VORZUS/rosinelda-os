@@ -42,9 +42,8 @@ function validateSource<S extends z.ZodType>(
   return result.data;
 }
 
-if (sourceDirectory) {
-  describe("authorized catalog source documents", () => {
-    it("validates all four JSON files and their product/category references", () => {
+describe.skipIf(!sourceDirectory)("authorized catalog source documents", () => {
+  it("validates all four JSON files and their product/category references", () => {
       const catalog = validateSource(
         SourceCatalogFileSchema,
         readJson("catalogo.json"),
@@ -92,6 +91,5 @@ if (sourceDirectory) {
       expect(normalizedCatalog.history.milestones.map(({ id }) => id)).toEqual(
         documents.history.hitos.map(({ id }) => id),
       );
-    });
   });
-}
+});

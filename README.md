@@ -6,24 +6,39 @@ POS y administración. ROSINELDA OS es un nombre provisional.
 
 ## Estado
 
-La fase Foundation conserva el proyecto Next.js existente y define arquitectura,
-contratos y criterios de aceptación. Los módulos comerciales, la autenticación,
-la base de datos y las integraciones aún no están implementados. No se conectan
-servicios externos ni se publican datos o recursos en esta fase.
+La aplicación cuenta con Foundation visual, experiencia pública preparada con
+datos documentados, núcleo de base de datos local y autenticación en desarrollo.
+Las operaciones comerciales y la conexión a Turso de producción aún no están
+implementadas ni autorizadas.
 
 ## Stack y comandos
 
 - Next.js App Router, React, TypeScript y Tailwind CSS.
 - npm para dependencias.
-- Turso/libSQL y Drizzle ORM están previstos para la persistencia; todavía no hay
-  conexión ni migraciones.
+- Turso/libSQL, Drizzle ORM y migraciones SQL versionadas para persistencia.
 - `npm run dev`: servidor local.
 - `npm run lint`: ESLint.
 - `npm run typecheck`: comprobación TypeScript.
 - `npm run build`: compilación de producción.
+- `npx vitest run`: pruebas automatizadas.
 
 Configura las variables exclusivamente en el entorno servidor. `.env.example`
 contiene nombres vacíos, no credenciales. No compartas archivos `.env*` reales.
+
+## Acceso ficticio de demostración
+
+El seed local crea solo identidades reservadas para pruebas:
+
+| Rol | Usuario ficticio | Contraseña ficticia |
+|---|---|---|
+| ADMIN | `admin@example.test` | `RosineldaDemoOnly-2026!` |
+| CASHIER | `cajero-a@example.test` | `RosineldaDemoOnly-2026!` |
+| CASHIER | `cajero-b@example.test` | `RosineldaDemoOnly-2026!` |
+
+Estas credenciales son exclusivamente para bases locales desechables o QA
+aislada; no son cuentas reales y nunca deben usarse en producción. La primera
+siembra hashea la contraseña con scrypt; volver a ejecutar el seed no cambia
+contraseñas existentes.
 
 ## Diseño y alcance
 

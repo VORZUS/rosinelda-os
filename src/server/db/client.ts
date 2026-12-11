@@ -2,7 +2,10 @@ import "server-only";
 
 import { createClient, type Client } from "@libsql/client";
 
-export async function createServerDatabaseClient(): Promise<Client> {
+let sharedClient: Client | undefined;
+let connecting: Promise<Client> | undefined;
+
+async function connectServerDatabase(): Promise<Client> {
   const url = process.env.TURSO_DATABASE_URL;
   const authToken = process.env.TURSO_AUTH_TOKEN;
 
@@ -32,5 +35,18 @@ export async function createServerDatabaseClient(): Promise<Client> {
   } catch (error) {
     client.close();
     throw error;
+  }
+}
+
+export async function createServerDatabaseClient(): Promise<Client> {
+  if (sharedClient) return sharedClient;
+  if (connecting) return connecting;
+
+  connecting = connectServerDatabase();
+  try {
+    sharedClient = await connecting;
+    return sharedClient;
+  } finally {
+    connecting = undefined;
   }
 }

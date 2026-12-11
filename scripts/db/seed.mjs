@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
+import { hashPasswordSync } from "../../src/server/auth/password-hash.mjs";
 
 const seedTimestamp = Date.UTC(2026, 11, 11, 15, 0, 0);
-const unusablePasswordHash = "seed-only-invalid-hash-not-for-authentication";
+const demoPasswordHash = hashPasswordSync("RosineldaDemoOnly-2026!");
 
 const users = [
   {
@@ -250,7 +251,7 @@ export async function seedDemoData(client) {
         args: [
           user.id,
           user.login,
-          unusablePasswordHash,
+          demoPasswordHash,
           user.role,
           seedTimestamp,
         ],
