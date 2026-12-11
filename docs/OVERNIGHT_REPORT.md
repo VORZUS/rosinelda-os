@@ -16,7 +16,7 @@ dashboard de datos siguen pendientes.
 | Foundation / 2A–2D | Completada en commits anteriores | Motor monetario, UI, experiencia pública y catálogo documental; no se modifican esos commits. |
 | 3A Database Core | Completada | `a7db3bf57ae10caaa8520625f55606df9b61d844`; QA local descrita en `database-core-qa.md`. |
 | 3B Auth & Security | Completada | `9692eac9b192f4d17a217125c73f6add39c8aef7`; 58 pruebas pasaron y una prueba de fuente opcional se omitió. |
-| 3C Catalog & Inventory | Completada localmente | Cambios validados en `feature/catalog-inventory`; commit aún pendiente. |
+| 3C Catalog & Inventory | Completada localmente | `d6ece41e867e3eaf3178ba117cd9d0506d82ce1d` en `feature/catalog-inventory`. |
 | 3D Transaction Engine & POS | Pendiente | El POS consume el catálogo persistido; no hay checkout comercial. |
 | 3E Management Dashboard | Pendiente | Hay estructura visual; aún no hay indicadores reconciliados con ventas. |
 | 4 Premium Visual Experience | Pendiente | El Vibe Pack oficial no está verificado; no se inventará. |
@@ -87,8 +87,59 @@ El catálogo público se validó localmente; Turso remoto no se ha probado.
 `acceptance-tests.json` permanece sin modificaciones y no se marcan casos
 oficiales por ID sin ejecutar su flujo exacto.
 
-No se ha creado todavía un commit de fase. El commit se creará después de
-actualizar este informe y comprobar el diff final.
+El checkpoint local de 3C es
+`d6ece41e867e3eaf3178ba117cd9d0506d82ce1d`
+(`feat: implement catalog and inventory management`). Árbol limpio tras el
+commit. No se publicó ni fusionó la rama.
+
+**Archivos incluidos (44):**
+
+```text
+.env.example
+AGENTS.md
+README.md
+db/migrations/0003_catalog_inventory.sql
+docs/OVERNIGHT_REPORT.md
+docs/architecture.md
+scripts/db/local-database.mjs
+scripts/db/migrator.mjs
+scripts/db/prepare-local.mjs
+scripts/db/seed.mjs
+src/app/admin/catalog/page.tsx
+src/app/admin/inventory/page.tsx
+src/app/admin/page.tsx
+src/app/api/v1/admin/catalog/categories/[id]/route.ts
+src/app/api/v1/admin/catalog/categories/route.ts
+src/app/api/v1/admin/catalog/products/[id]/recipe/route.ts
+src/app/api/v1/admin/catalog/products/[id]/route.ts
+src/app/api/v1/admin/catalog/products/route.ts
+src/app/api/v1/admin/inventory/items/[id]/movements/route.ts
+src/app/api/v1/admin/inventory/items/[id]/route.ts
+src/app/api/v1/admin/inventory/items/route.ts
+src/app/api/v1/pos/catalog/route.ts
+src/app/catalogo/[slug]/page.tsx
+src/app/catalogo/page.tsx
+src/app/page.tsx
+src/app/pos/page.tsx
+src/components/admin/catalog-management.tsx
+src/components/admin/inventory-management.tsx
+src/components/navigation/app-shell.tsx
+src/components/pos/pos-catalog.tsx
+src/components/public/catalog-browser.tsx
+src/components/public/product-card.tsx
+src/lib/catalog/schema.ts
+src/server/catalog/contracts.ts
+src/server/catalog/http.ts
+src/server/catalog/import.d.mts
+src/server/catalog/import.mjs
+src/server/catalog/import.ts
+src/server/catalog/management.ts
+src/server/catalog/repository.ts
+src/server/db/client.ts
+src/server/db/local-database.d.mts
+src/server/db/local-database.mjs
+tests/integration/catalog-inventory.test.ts
+```
 
 ## Riesgos y pendientes
 
