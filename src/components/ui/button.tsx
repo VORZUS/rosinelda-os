@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 
 import { cn } from "./cn";
 
@@ -23,6 +23,7 @@ const sizes = {
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: keyof typeof variants;
   size?: keyof typeof sizes;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({
@@ -30,6 +31,7 @@ export function Button({
   variant = "primary",
   size = "md",
   type = "button",
+  ref,
   ...props
 }: ButtonProps) {
   return (
@@ -40,6 +42,7 @@ export function Button({
         sizes[size],
         className,
       )}
+      ref={ref}
       type={type}
       {...props}
     />
