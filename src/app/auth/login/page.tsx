@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 
 export const metadata = {
   title: "Iniciar sesión · La Rosinelda",
@@ -11,6 +12,10 @@ export default function SignInPage() {
     <main className="min-h-screen bg-surface-muted px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto grid min-h-[min(760px,calc(100vh-4rem))] max-w-6xl items-center gap-6 lg:grid-cols-[1fr_0.9fr]">
         <section className="mx-auto w-full max-w-xl">
+          <div className="mb-5 flex items-center gap-3">
+            <RosineldaLogo alt="La Rosinelda" className="h-14 w-14 object-contain" priority />
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Ibarra · desde 1988</p>
+          </div>
           <p className="inline-flex rounded-full border border-primary bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-primary">
             Operaciones · acceso protegido
           </p>
@@ -35,6 +40,7 @@ export default function SignInPage() {
           aria-label="Información de acceso"
           className="hidden min-h-80 rounded-card border-2 border-primary bg-primary p-8 text-primary-foreground lg:flex lg:flex-col lg:justify-end"
         >
+          <RosineldaLogo alt="" className="mb-auto h-20 w-20 object-contain" priority />
           <p className="w-fit rounded-full bg-caution-soft px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-primary">La Rosinelda</p>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-primary-foreground">
             Tu sesión se valida en el servidor.

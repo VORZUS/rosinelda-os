@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
   Minus,
   Plus,
   Printer,
@@ -511,8 +512,17 @@ export function PosCatalog() {
 
   const activeCartCount = cartLines.reduce((sum, line) => sum + line.quantity, 0);
 
+  function reviewOrder() {
+    const orderPanel = document.getElementById("pos-order-panel");
+    orderPanel?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
+    orderPanel?.querySelector("h2")?.focus({ preventScroll: true });
+  }
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
       {pageError ? (
         <p aria-live="assertive" className="rounded-control border border-danger/30 bg-danger/5 p-3 text-sm text-danger" role="alert">
           {pageError}
@@ -607,9 +617,9 @@ export function PosCatalog() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-t-4 border-t-accent xl:sticky xl:top-24 xl:self-start">
+        <Card className="scroll-mt-24 overflow-hidden border-t-4 border-t-accent xl:sticky xl:top-24 xl:self-start" id="pos-order-panel">
           <CardHeader className="bg-caution-soft/60">
-            <CardTitle className="text-lg">Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
+            <CardTitle className="text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" id="pos-order-title" tabIndex={-1}>Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             {cartLines.length === 0 ? (
@@ -868,6 +878,23 @@ export function PosCatalog() {
       <p className="text-xs leading-5 text-muted">
         La caja opera con precios persistidos y métodos simulados. No ingreses información bancaria ni datos personales reales.
       </p>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-primary bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-card lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div aria-live="polite" className="min-w-0">
+            <p className="truncate text-xs font-semibold text-muted">
+              Pedido · {activeCartCount} {activeCartCount === 1 ? "producto" : "productos"}
+            </p>
+            <p className="text-lg font-extrabold tabular-nums text-primary">
+              {preview.error ? "—" : formatPrice(preview.calculation?.totalCents ?? 0)}
+            </p>
+          </div>
+          <Button className="shrink-0" onClick={reviewOrder}>
+            <ArrowDown aria-hidden="true" size={16} />
+            Revisar pedido
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { Button } from "@/components/ui/button";
 import { publicSiteConfig } from "@/config/public-site";
+import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 
 const navigation = [
   { label: "Inicio", href: "/" },
@@ -45,6 +46,7 @@ export function PublicHeader() {
           href="/"
           onClick={() => setMenuOpen(false)}
         >
+          <RosineldaLogo alt="" className="h-12 w-12 shrink-0 object-contain" priority />
           <span className="flex flex-col leading-tight">
             <span className="text-xl font-extrabold tracking-[-0.04em] text-primary sm:text-2xl">
               La Rosinelda

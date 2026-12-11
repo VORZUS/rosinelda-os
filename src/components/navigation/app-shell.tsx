@@ -18,6 +18,7 @@ import {
 import type { ReactNode } from "react";
 
 import { cn } from "@/components/ui/cn";
+import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 
 type ActivePage = "dashboard" | "pos" | "catalog" | "inventory" | "users" | "settings" | "invoices" | "publicContent";
 
@@ -130,6 +131,7 @@ export function AppShell({ active, children }: AppShellProps) {
               href="/admin"
               onClick={() => setMobileNavOpen(false)}
             >
+              <RosineldaLogo alt="" className="h-11 w-11 shrink-0 object-contain" priority />
               <span className="min-w-0">
                 <span className="block truncate text-lg font-extrabold tracking-[-0.04em] text-primary">
                   La Rosinelda
@@ -230,17 +232,20 @@ export function AppShell({ active, children }: AppShellProps) {
                 )}
               </button>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
-                  {{
-                    dashboard: "Resumen",
-                    pos: "Punto de venta",
-                    catalog: "Catálogo",
-                    inventory: "Inventario",
-                    users: "Usuarios",
-                    settings: "Configuración",
-                    invoices: "Facturas",
-                    publicContent: "Contenido web",
-                  }[active]}
+                <p className="flex min-w-0 items-center gap-2 truncate text-sm font-semibold text-foreground">
+                  <RosineldaLogo alt="" className="h-8 w-8 shrink-0 object-contain lg:hidden" />
+                  <span className="truncate">
+                    {{
+                      dashboard: "Resumen",
+                      pos: "Punto de venta",
+                      catalog: "Catálogo",
+                      inventory: "Inventario",
+                      users: "Usuarios",
+                      settings: "Configuración",
+                      invoices: "Facturas",
+                      publicContent: "Contenido web",
+                    }[active]}
+                  </span>
                 </p>
                 <p className="hidden text-xs text-muted sm:block">
                   Gestión local · sin conexión a producción
