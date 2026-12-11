@@ -11,6 +11,8 @@ import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
 import { databaseCatalogRepository } from "@/server/catalog/repository";
+import { createServerDatabaseClient } from "@/server/db/client";
+import { getPublicContent } from "@/server/dashboard/public-content";
 
 export default function PublicHomePage() {
   return (
@@ -30,7 +32,17 @@ export default function PublicHomePage() {
 
 async function PublicHomeContent() {
   await connection();
-  const catalog = await databaseCatalogRepository.getCatalogSnapshot();
+  const [catalog, publicContent] = await Promise.all([
+    databaseCatalogRepository.getCatalogSnapshot(),
+    (async () => {
+      try {
+        const client = await createServerDatabaseClient();
+        return await getPublicContent(client);
+      } catch {
+        return { announcement: null, promotions: [] };
+      }
+    })(),
+  ]);
 
   return (
     <PublicFrame>
@@ -92,6 +104,33 @@ async function PublicHomeContent() {
           </FadeIn>
         </div>
       </section>
+
+      {publicContent.announcement ? (
+        <section aria-labelledby="announcement-title" className="border-b border-border bg-surface">
+          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Anuncio</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight" id="announcement-title">{publicContent.announcement.title}</h2>
+            <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-7 text-muted">{publicContent.announcement.body}</p>
+          </div>
+        </section>
+      ) : null}
+
+      {publicContent.promotions.length ? (
+        <section aria-labelledby="promotions-title" className="border-b border-border bg-background">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Vigentes</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight" id="promotions-title">Promociones</h2>
+            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {publicContent.promotions.map((promotion) => (
+                <article className="rounded-card border border-border bg-surface p-5" key={promotion.id}>
+                  <h3 className="font-semibold">{promotion.title}</h3>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">{promotion.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section
         aria-labelledby="historia-title"

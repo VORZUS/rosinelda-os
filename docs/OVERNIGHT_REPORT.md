@@ -187,3 +187,20 @@ demo reservadas `example.test` son únicamente para fixtures locales.
 ## Estado posterior a 3D
 
 El dashboard todavía es visual y no tiene API persistente. No hay administración persistente de promociones o contenido público. Estos requisitos pasan a 3E/4; ninguna métrica se considera conectada todavía.
+
+## Fase 3E · dashboard y contenido público
+
+**Estado verificado localmente: implementación funcional en base de datos desechable.** El dashboard ya no muestra indicadores ficticios. El resumen y el historial consultan la base persistida con un rango de fechas comercial en `America/Guayaquil` (máximo 366 días); los cobros rechazados no aparecen porque no generan factura. Una factura anulada se mantiene en el historial, incrementa el contador de anulaciones y se excluye de ingresos, métodos de pago y productos vendidos. Las alertas reflejan el stock actual frente al mínimo guardado.
+
+- Implementada la ruta ADMIN `GET /api/v1/dashboard` con lecturas dentro de una transacción de lectura; `/admin` incluye ventas vigentes, facturas emitidas, ingresos netos, métodos de pago, productos más vendidos, alertas e historial filtrado.
+- Implementada gestión ADMIN con CSRF en `/admin/public-content`: anuncios persistidos en `site_pages`/`site_page_blocks`, y promociones con borrador/publicación manual en la tabla `promotions` existente. La portada muestra solo el anuncio publicado y promociones cuya ventana de vigencia incluye el instante actual. No se copiaron medios ni se añadieron precios o datos comerciales.
+- Verificación: `npx vitest run` — 79 aprobadas, 1 omitida; `npm run lint` — pasó; `npm run typecheck` — pasó; `npm run build` — pasó (31 rutas); `git diff --check` — pasó.
+- La prueba de integración concilia el escenario de rechazo, aprobación en efectivo por 575 centavos, anulación, estado de factura y publicación programada. Los rangos de fecha comercial también tienen prueba.
+- Rutas nuevas: `/admin`, `/admin/public-content`, `GET /api/v1/dashboard`, `GET/POST /api/v1/admin/promotions`, `PUT /api/v1/admin/promotions/{id}`, `GET/PUT /api/v1/admin/public-content`, `GET /api/v1/promotions`.
+- Riesgos: npm audit sigue sin respuesta del endpoint de advisories de npm por restricción de red. No se probó autorización HTTP en navegador; el smoke autenticado previo fue bloqueado por una aprobación manual y no se reintentó. La concurrencia Turso remota sigue sin probar. Sin datos iniciales de promociones/anuncios, sus estados vacíos son intencionales.
+- Avance estimado: 90%. Completadas: Foundation y fases 3D–3E. Pendientes: fase 4 (experiencia visual integral), fase 5 (QA de 68 casos y candidato RC). Vibe Pack oficial pendiente; no se inventaron sus elementos.
+- Ejecución local: seguir las instrucciones de este README para crear una base local desechable; `npm run dev` levanta la app en `http://localhost:3000`.
+
+## Estado posterior a 3E
+
+El resumen del dashboard concilia ventas vigentes y anulaciones sobre una sola instantánea local. El esquema base ya incluía tablas `promotions` y `site_pages`; no fue necesaria una migración nueva. El siguiente checkpoint integra 3E localmente y conserva 3D en el commit anterior.

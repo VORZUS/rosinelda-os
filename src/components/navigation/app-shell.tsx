@@ -6,6 +6,7 @@ import {
   Boxes,
   LayoutDashboard,
   FileText,
+  Megaphone,
   Menu,
   Package,
   PanelLeft,
@@ -19,7 +20,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/components/ui/cn";
 
-type ActivePage = "dashboard" | "pos" | "catalog" | "inventory" | "users" | "settings" | "invoices";
+type ActivePage = "dashboard" | "pos" | "catalog" | "inventory" | "users" | "settings" | "invoices" | "publicContent";
 
 const navigation = [
   {
@@ -63,6 +64,12 @@ const navigation = [
     href: "/invoices",
     page: "invoices",
     Icon: FileText,
+  },
+  {
+    label: "Contenido web",
+    href: "/admin/public-content",
+    page: "publicContent",
+    Icon: Megaphone,
   },
 ] as const;
 
@@ -236,6 +243,7 @@ export function AppShell({ active, children }: AppShellProps) {
                     users: "Usuarios",
                     settings: "Configuración",
                     invoices: "Facturas",
+                    publicContent: "Contenido web",
                   }[active]}
                 </p>
                 <p className="hidden text-xs text-muted sm:block">

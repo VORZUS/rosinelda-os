@@ -8,7 +8,8 @@ sin tratarse como valores reales.
 
 - `src/app/`: páginas públicas (`/`, `/catalogo`, `/catalogo/[slug]`), páginas
   protegidas (`/admin`, `/admin/catalog`, `/admin/inventory`, `/admin/settings`,
-  `/admin/users`, `/pos`, `/invoices`, `/invoices/[invoiceId]`) y API Route
+  `/admin/users`, `/admin/public-content`, `/pos`, `/invoices`,
+  `/invoices/[invoiceId]`) y API Route
   Handlers bajo `/api/v1`.
 - `src/components/admin/`: UI de gestión de categorías, productos, recetas,
   inventario e IVA. `src/components/pos/` implementa carrito, checkout,
@@ -25,6 +26,11 @@ sin tratarse como valores reales.
   factura secuencial, consulta paginada y configuración IVA. Todas las
   mutaciones ejecutan transacción `write`, revalidan sesión/rol dentro de ella
   y aplican reintentos idempotentes limitados.
+- `src/server/dashboard/`: resumen conciliado mediante transacción de lectura,
+  conversión de rangos de fecha `America/Guayaquil` y contenido público activo.
+- `src/app/api/v1/dashboard`: métricas de ADMIN; `src/app/api/v1/admin/promotions`
+  y `/api/v1/admin/public-content`: edición ADMIN con CSRF. Se usan las tablas
+  `promotions`, `site_pages` y `site_page_blocks` existentes en el núcleo.
 - `src/lib/catalog/`: contratos Zod, filtrado y shape público compartido.
 - `db/migrations/0001_database_core.sql` y `0002_auth_security.sql`: núcleo y
   autenticación; `0003_catalog_inventory.sql`: estados/procedencia de catálogo,
@@ -36,6 +42,8 @@ sin tratarse como valores reales.
 - `tests/integration/transaction-engine.test.ts`: checkout, rechazo y reintento,
   importes, secuencia, auditoría de IVA, stock, reverso, sesión, idempotencia,
   concurrencia local entre escritores y recuperación de confirmación incierta.
+- `tests/integration/dashboard.test.ts`: conciliación tras rechazo, aprobación
+  y anulación, conversión de fecha comercial, y filtros de publicación/vigencia.
 
 La migración 0003 reconstruye `products`; el ejecutor reconoce el marcador
 `-- migration: foreign_keys_off`, suspende FK antes de la transacción, verifica
@@ -63,7 +71,9 @@ Rutas nuevas de la fase 3D: `POST /api/v1/checkout`,
 `WRITE_UNAVAILABLE` de `OUTCOME_UNKNOWN`; el cliente conserva la misma clave
 idempotente durante un reintento incierto.
 
-El dashboard persistente y las promociones aún no están implementados.
+El dashboard persistente y la gestión de promociones y anuncio de portada están
+implementados localmente. La persona administradora debe ingresar texto
+verificado; no se generan ofertas ni datos comerciales automáticamente.
 
 ## Estado antes de la fase 3C
 

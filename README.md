@@ -7,9 +7,10 @@ POS y administración. ROSINELDA OS es un nombre provisional.
 ## Estado
 
 La aplicación cuenta con Foundation visual, autenticación, catálogo público,
-gestión local de catálogo e inventario, checkout y facturación simulados. El
-dashboard persistente conectado a ventas sigue pendiente. La conexión a Turso
-de producción no forma parte de estas instrucciones.
+gestión local de catálogo e inventario, checkout y facturación simulados,
+dashboard persistente y gestión de anuncios/promociones. Las ventas son
+exclusivamente simuladas. La conexión a Turso de producción no forma parte de
+estas instrucciones.
 
 ## Stack y comandos
 
@@ -68,8 +69,9 @@ Consulta [la arquitectura propuesta, los contratos y los casos de aceptación](d
 Incluye el diseño preliminar de datos y los límites que deben respetarse al
 implementar los ocho módulos obligatorios.
 
-Rutas funcionales locales: `/admin/catalog`, `/admin/inventory`,
-`/admin/settings` (IVA), `/pos`, `/invoices` y `/invoices/[invoiceId]`.
+Rutas funcionales locales: `/admin` (dashboard), `/admin/catalog`,
+`/admin/inventory`, `/admin/settings` (IVA), `/admin/public-content`, `/pos`,
+`/invoices` y `/invoices/[invoiceId]`.
 El catálogo público `/catalogo`, la portada y el POS consumen datos
 persistidos; el POS solo consulta artículos con precio, categoría activa,
 receta y stock. El servidor calcula nuevamente precios, descuento, IVA y total.
@@ -84,6 +86,13 @@ transferencia `SIM-OK0001` (aprobación si la referencia sigue disponible) o
 `SIM-NO0001` (rechazo). El efectivo se expresa en centavos enteros por API.
 El catálogo de demostración no es la carta comercial real. Los intentos
 rechazados se guardan y no descuentan inventario.
+
+El dashboard filtra por fecha comercial de `America/Guayaquil`, consulta
+facturas y pagos aprobados, excluye anulaciones de ingresos y productos
+vendidos, y muestra el estado de anulaciones por separado. Las alertas usan el
+stock actual frente al mínimo persistido. Promociones y anuncio público se
+guardan en `promotions`, `site_pages` y `site_page_blocks`; solo se muestran
+contenidos publicados y vigentes.
 
 No usar precios, recetas, stock, horarios, contacto ni colores del Vibe Pack como
 datos reales hasta que una fuente oficial los confirme. Los datos comerciales de
