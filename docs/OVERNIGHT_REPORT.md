@@ -6,7 +6,7 @@
 
 **Estimación: 93/100.** Es una estimación de alcance local, no un resultado de
 rúbrica ni autorización para desplegar. Las fases 3D, 3E y 4 están comprometidas
-localmente. La fase 5 tiene 37 casos PASS, 5 BLOCKED y 26 NOT RUN; el cierre
+localmente. La fase 5 tiene 37 casos PASS, 10 BLOCKED y 21 NOT RUN; el cierre
 requiere evidencia restante y materiales oficiales.
 
 ## Estado por fases
@@ -20,7 +20,7 @@ requiere evidencia restante y materiales oficiales.
 | 3D Transaction Engine & POS | Completada localmente | `98b608d`; fixture F-VENTA, reintento, factura, anulación, rollback e idempotencia probados en SQLite local. |
 | 3E Management Dashboard | Completada localmente | `0279263`; resumen persistido, conciliación, rango Guayaquil, anuncios y promociones; integración local. |
 | 4 Premium Visual Experience | Completada localmente | `ad3e431`; portada editorial, tokens provisionales, SEO y revisión responsive pública. |
-| 5 Local QA & Release Candidate | En curso | Matriz de 68 casos en este informe; 37 PASS, 5 BLOCKED, 26 NOT RUN. |
+| 5 Local QA & Release Candidate | En curso | Matriz de 68 casos en este informe; 37 PASS, 10 BLOCKED, 21 NOT RUN. |
 
 ## Fuentes y decisiones iniciales
 
@@ -218,13 +218,12 @@ El resumen del dashboard concilia ventas vigentes y anulaciones sobre una sola i
 
 ## Fase 5 · matriz local de aceptación
 
-Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`. `PASS` significa que existe una prueba automatizada local o evidencia directa que cubre el criterio principal del caso; no certifica Turso remoto ni un ciclo completo con actores humanos. `BLOCKED` indica que el artefacto oficial requerido no existe en el repositorio disponible. `NOT RUN` indica que no se obtuvo evidencia equivalente suficiente. No hubo casos `FAIL` en las verificaciones ejecutadas. Conteo: 37 PASS, 5 BLOCKED, 26 NOT RUN, 0 FAIL.
+Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`. `PASS` significa que existe una prueba automatizada local o evidencia directa que cubre el criterio principal del caso; no certifica Turso remoto ni un ciclo completo con actores humanos. `BLOCKED` indica que faltan medios/contactos aprobados, materiales oficiales o autorización de navegador. `NOT RUN` indica que no se obtuvo evidencia equivalente suficiente. No hubo casos `FAIL` en las verificaciones ejecutadas. Conteo: 37 PASS, 10 BLOCKED, 21 NOT RUN, 0 FAIL.
 
 | Caso | Estado | Caso | Estado | Caso | Estado | Caso | Estado |
 |---|---|---|---|---|---|---|---|
-| Caso | Estado | Caso | Estado | Caso | Estado | Caso | Estado |
 |---|---|---|---|---|---|---|---|
-| CAT-01 | NOT RUN | CAT-02 | NOT RUN | CAT-03 | NOT RUN | CAT-04 | NOT RUN |
+| CAT-01 | BLOCKED | CAT-02 | NOT RUN | CAT-03 | NOT RUN | CAT-04 | NOT RUN |
 | CAT-05 | PASS | CAT-06 | PASS | POS-01 | PASS | POS-02 | PASS |
 | POS-03 | NOT RUN | POS-04 | PASS | MON-01 | PASS | MON-02 | PASS |
 | MON-03 | NOT RUN | PAG-01 | PASS | PAG-02 | PASS | PAG-03 | PASS |
@@ -232,23 +231,23 @@ Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`.
 | FAC-03 | PASS | FAC-04 | NOT RUN | INV-01 | PASS | INV-02 | PASS |
 | INV-03 | PASS | INV-04 | NOT RUN | DASH-01 | PASS | DASH-02 | NOT RUN |
 | DASH-03 | PASS | DASH-04 | NOT RUN | ROL-01 | PASS | ROL-02 | PASS |
-| ROL-03 | PASS | WEB-01 | NOT RUN | WEB-02 | PASS | WEB-03 | NOT RUN |
+| ROL-03 | PASS | WEB-01 | BLOCKED | WEB-02 | PASS | WEB-03 | BLOCKED |
 | SEC-01 | PASS | SEC-02 | PASS | SEC-03 | NOT RUN | SEC-04 | PASS |
 | SEC-05 | NOT RUN | SEC-06 | PASS | CON-01 | PASS | CON-02 | PASS |
 | CON-03 | PASS | CON-04 | PASS | CON-05 | PASS | CON-06 | PASS |
-| CON-07 | PASS | UX-01 | NOT RUN | UX-02 | NOT RUN | UX-03 | NOT RUN |
+| CON-07 | PASS | UX-01 | BLOCKED | UX-02 | NOT RUN | UX-03 | BLOCKED |
 | UX-04 | NOT RUN | UX-05 | BLOCKED | A11Y-01 | NOT RUN | A11Y-02 | NOT RUN |
 | A11Y-03 | NOT RUN | A11Y-04 | NOT RUN | PERF-01 | NOT RUN | PERF-02 | NOT RUN |
 | PERF-03 | NOT RUN | PERF-04 | NOT RUN | ADM-01 | BLOCKED | ADM-02 | BLOCKED |
 | ADM-03 | PASS | ADM-04 | PASS | ADM-05 | BLOCKED | ADM-06 | BLOCKED |
 
-Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.test.ts`, `tests/unit/catalog-source.test.ts`, `tests/integration/transaction-engine.test.ts`, `tests/integration/database-core.test.ts`, `tests/integration/auth-security.test.ts`, `tests/integration/catalog-inventory.test.ts` y `tests/integration/dashboard.test.ts`. Las pruebas paralelas de concurrencia usan SQLite/libSQL local únicamente. `DASH-02` permanece NOT RUN: la nueva regresión cubre inclusión/exclusión en medianoche Guayaquil, pero no reproduce los dos importes exactos de F-CORTE. Los casos ADM-01/02/05/06 y UX-05 requieren material o especificación oficial no disponible (elegibilidad, Vibe Pack, pitch/enlaces, inscripción y flujo exacto). ADM-03/04 se limita a repositorio/documentación y stack/oráculos locales; no valida entrega externa. `INV-04` y WEB-03 permanecen sin PASS: falta evidencia de alerta visible en dashboard y entrega selectiva HTTP de medios autorizados. `PAG-04` pasa con tarjeta simulada, conciliación en panel y aserción de campos de pago sin datos de tarjeta.
+Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.test.ts`, `tests/unit/catalog-source.test.ts`, `tests/integration/transaction-engine.test.ts`, `tests/integration/database-core.test.ts`, `tests/integration/auth-security.test.ts`, `tests/integration/catalog-inventory.test.ts` y `tests/integration/dashboard.test.ts`. Las pruebas paralelas de concurrencia usan SQLite/libSQL local únicamente. `DASH-02` permanece NOT RUN: la nueva regresión cubre inclusión/exclusión en medianoche Guayaquil, pero no reproduce los dos importes exactos de F-CORTE. ADM-01/02/05/06 y UX-05 requieren material oficial no disponible (elegibilidad, Vibe Pack, pitch/enlaces, inscripción y flujo exacto). CAT-01 y WEB-03 requieren medios ficticios autorizados y un sandbox de entrega selectiva que no están disponibles. WEB-01 requiere datos de contacto aprobados que faltan. UX-01/03 requieren revisión autenticada de POS/Manager; el smoke de navegador autenticado fue bloqueado por aprobación manual y no se reintentó. ADM-03/04 se limita a repositorio/documentación y stack/oráculos locales; no valida entrega externa. `INV-04` permanece sin PASS: falta evidencia de alerta visible en dashboard. `PAG-04` pasa con tarjeta simulada, conciliación en panel y aserción de campos de pago sin datos de tarjeta.
 
 ## Release candidate local
 
-- Commits locales: `98b608d` (3D), `0279263` (3E) y `ad3e431` (4). Se añadirá un checkpoint de QA independiente al cerrar esta ronda de regresiones.
+- Commits locales: `98b608d` (3D), `0279263` (3E), `ad3e431` (4) y `1bc235c` (regresión/QA).
 - Rutas locales: `/`, `/catalogo`, `/catalogo/[slug]`, `/pos`, `/admin`, `/admin/public-content`, `/invoices`, `/invoices/[invoiceId]`; APIs detalladas en `docs/architecture.md`.
-- Estado de repositorio al corte de fase 4: solo cambios locales; sin push, despliegue, migraciones remotas, medios publicados o credenciales reales.
+- Estado del repositorio: rama local limpia tras `1bc235c`; sin push, despliegue, migraciones remotas, medios publicados o credenciales reales.
 - Ejecución: desde `aplicacion`, crear `.env.local` a partir de `.env.example` con una base SQLite local desechable; ejecutar `npm install`, `npm run db:migrate`, `npm run dev`. Ver README para datos demo y comandos de pruebas.
 - Verificaciones de release: Vitest 80 aprobadas, 1 omitida; lint/typecheck/build correctos; `git diff --check` correcto. `npm audit` bloqueado por falta de acceso al endpoint. No se declara probado Turso remoto.
-- Pendiente antes de desplegar: ejecutar los 26 casos NOT RUN y desbloquear los 5 BLOCKED cuando estén los materiales oficiales; sustituir tokens cuando se entregue Vibe Pack oficial; confirmar dominio e información comercial; auditoría HTTP autenticada y CSRF en navegador; revisar POS/Manager responsive y accesibilidad; habilitar auditoría npm con red; revisión independiente del RC. El Vibe Pack permanece pendiente.
+- Pendiente antes de desplegar: ejecutar los 21 casos NOT RUN y desbloquear los 10 BLOCKED cuando se autoricen materiales/datos o exista aprobación de navegador; sustituir tokens cuando se entregue Vibe Pack oficial; confirmar dominio e información comercial; auditoría HTTP autenticada y CSRF en navegador; revisar POS/Manager responsive y accesibilidad; habilitar auditoría npm con red; revisión independiente del RC. El Vibe Pack permanece pendiente.
