@@ -1,0 +1,81 @@
+# Misión 12 — release hardening local
+
+Fecha: 2026-12-11 (America/Bogota). Alcance: correcciones AUD-01…07, regresiones locales, flujo comercial en navegador y revisión final. Todo el flujo usó una SQLite desechable, catálogo/stock sintéticos y cuentas ficticias. No hubo tráfico a Turso, Vercel, pasarelas, SRI ni servicios de pago.
+
+## Hallazgos AUD
+
+| ID | Estado | Causa confirmada | Corrección | Archivos principales | Pruebas y resultado |
+|---|---|---|---|---|---|
+| AUD-01 | PASS | La clave de operación local no demostraba que la persona autenticada que recuperaba una respuesta incierta fuera quien inició la venta. | Se vincula la operación pendiente con `ownerUserId`; antes de rehidratarla se consulta la sesión actual. Ante identidad distinta o sesión desconocida, se bloquea el cobro y se conserva la entrada incierta para recuperación legítima. | `src/components/pos/pos-catalog.tsx`, `src/lib/pos/operation-guard.ts`, `tests/unit/pos-operation-guard.test.ts` | La regresión del helper acepta al propietario y rechaza otro usuario o `null`; Vitest completo pasó. |
+| AUD-02 | PASS | El POS podía cambiar el carrito visible tras un rechazo, aunque el servidor reintenta la venta persistida con sus importes originales. | Se congela cantidad y descuento para venta rechazada, se muestran sus snapshots históricos y se diferencia el reintento de la creación de una venta nueva. Una operación incierta bloquea el abandono silencioso. | `src/components/pos/pos-catalog.tsx`, `src/lib/pos/operation-guard.ts`, `tests/unit/pos-operation-guard.test.ts`, `tests/integration/transaction-engine.test.ts` | Prueba unitaria de congelación/importes históricos; integración de rechazo y reintento; navegador rechazó tarjeta y aceptó efectivo en la misma venta. |
+| AUD-03 | PASS | El checkout verificaba el precio, pero no que la tasa IVA mostrada siguiera vigente al confirmar. | `expectedVatBps` forma parte del contrato y la huella idempotente. La transacción exige reconfirmación si cambia el IVA para una venta nueva. La búsqueda de idempotencia de una venta existente conserva primero sus snapshots históricos. | `src/server/transactions/contracts.ts`, `src/server/transactions/engine.ts`, `src/components/pos/pos-catalog.tsx`, `tests/integration/transaction-engine.test.ts` | Integración: IVA cambiado rechaza la venta nueva, tasa vigente crea la venta y replay conserva factura/importes originales después de un cambio. |
+| AUD-04 | PASS | El dashboard formateaba seis dígitos mientras POS, historial y detalle mostraban nueve. | Se centralizó el formato visible como serie-año-secuencial de nueve dígitos. No se alteró `sequence_number` persistido ni la clave de factura. | `src/lib/invoices/format-invoice-number.ts`, `src/server/dashboard/summary.ts`, `src/components/pos/pos-catalog.tsx`, `src/components/pos/invoice-history.tsx`, `src/components/pos/invoice-detail.tsx`, `tests/unit/invoice-number.test.ts` | Regresión unitaria confirma `ROS-2026-000001001`; prueba del dashboard y flujo de navegador confirma `R-2026-000001001` en POS/historial/detalle. |
+| AUD-05 | PASS | El ranking agrupaba `product_id` junto con el nombre histórico, creando entradas separadas si el producto se renombraba. | La agregación usa el identificador estable; la etiqueta visible usa el snapshot más reciente disponible. Los snapshots de líneas de factura permanecen inmutables. | `src/server/dashboard/summary.ts`, `tests/integration/dashboard.test.ts` | Integración vende antes y después del cambio de nombre; mantiene una sola fila con la suma de cantidades y comprueba que ambos snapshots históricos se conservan. |
+| AUD-06 | PASS | Algunos mutadores administrativos revalidaban el rol, pero no de forma uniforme dentro de la misma transacción ni la vigencia/estado actual de usuario y sesión. | `assertCurrentTransactionRole` lee sesión no revocada/no vencida, usuario activo y rol permitido dentro de la transacción que muta. Catálogo y usuarios comparten la guarda. | `src/server/auth/transaction-authorization.ts`, `src/server/catalog/management.ts`, `src/server/auth/users.ts`, `tests/integration/admin-transaction-session.test.ts`, `tests/integration/catalog-inventory.test.ts`, `tests/integration/auth-security.test.ts` | Regresiones niegan catálogo y usuarios con sesión expirada, revocada o usuario desactivado. Suite completa pasada. |
+| AUD-07 | PASS | Multiplicar el texto decimal del porcentaje por 100 puede incorporar imprecisión binaria antes de redondear a puntos base. | Se valida y convierte el texto decimal directamente a puntos base enteros; se rechazan formato, precisión y límites inválidos. | `src/lib/money/discount-percent.ts`, `src/components/pos/pos-catalog.tsx`, `tests/unit/discount-percent.test.ts` | Casos de dos decimales (0.29, 7.30), 0 y 100 exactos; inválidos vacíos, negativos, >100, tres decimales, texto y notación exponencial. |
+
+### Archivos de regresión por AUD
+
+- `tests/unit/pos-operation-guard.test.ts`
+- `tests/unit/discount-percent.test.ts`
+- `tests/unit/invoice-number.test.ts`
+- `tests/integration/transaction-engine.test.ts`
+- `tests/integration/dashboard.test.ts`
+- `tests/integration/admin-transaction-session.test.ts`
+- `tests/integration/catalog-inventory.test.ts`
+- `tests/integration/auth-security.test.ts`
+
+## Flujo de navegador autorizado
+
+Se ejecutó Chrome local contra `http://localhost:3000`, app en desarrollo, con SQLite desechable creada en `%LOCALAPPDATA%\Temp` y semillas sintéticas. Entraron cuentas ficticias `CASHIER` y `ADMIN`; la contraseña demo no se guarda en evidencia.
+
+1. El cajero agregó dos `Copa QA Azul` de USD 3,00. La UI mostró subtotal 600 centavos, descuento 100, base 500, IVA 75 (15 %) y total 575.
+2. El primer intento con tarjeta simulada fue rechazado. Antes del reintento, la SQLite mostró una venta pendiente, cero movimientos `SALE` y existencias originales: base 5, topping 10.
+3. Se reintentó con efectivo en la misma venta, recibió 1.000 centavos y el POS mostró vuelto de 425. El comprobante mostró `R-2026-000001001`, total USD 5,75 y método `CASH`.
+4. La persistencia mostró exactamente una factura, pagos `CARD/REJECTED` y `CASH/APPROVED`, ambos por 575 centavos; receta descontó 2 unidades de cada insumo. No se repitieron factura ni movimientos.
+5. El dashboard autenticado mostró 1 venta, ingresos netos USD 5,75, pago efectivo y el artículo vendido. Inventario mostró 3 unidades base (mínimo 4) y 8 toppings.
+6. ADMIN anuló la factura con motivo. El detalle pasó a `Anulada`, con la misma numeración e importes históricos; dashboard pasó a 0 ventas/ USD 0,00 netos y 1 factura anulada. Inventario volvió a 5 y 10.
+7. Lectura de SQLite tras anular: 1 fila de factura, 1 anulación, 2 pagos y exactamente 2 movimientos `SALE` (-2 cada uno) más 2 `VOID_RETURN` (+2 cada uno). No hubo movimientos duplicados.
+
+También se comprobó que una lectura de dashboard con cookie de sesión ya cerrada devuelve `401 UNAUTHENTICATED`. No se forzó una respuesta de red perdida en navegador: sus protecciones se verifican con regresión automatizada de idempotencia y guardas de identidad.
+
+## Revisión de seguridad y sesiones
+
+- HTTP local sin sesión: `GET /api/v1/dashboard` y `/api/v1/invoices` devolvieron 401 sin datos. `/catalogo` y `/api/v1/promotions` devolvieron 200. La respuesta HTML de `/admin` solo entregó la carcasa protegida y no incluyó la factura, total ni `customer_ref` del fixture.
+- Sesión: login ficticio 200, lectura autorizada 200, logout 200 y reuso de la cookie anterior 401.
+- Regresión de sesión transaccional incluye sesión vencida, revocada y usuario inactivo; pruebas de auth cubren cookies, CSRF del mismo origen, roles, rechazo genérico y límite de intentos.
+- Revisión de alcance de esta misión no acredita tráfico de red de todas las pantallas ni inyección de fallos HTTP. SEC-03/04/05/06 conservan NOT RUN en la matriz cuando el criterio completo no quedó cubierto.
+- No se ejecutó `npm audit`: el acceso al registro/red no está autorizado en esta sesión. No se declara audit aprobado ni inexistencia de advisories.
+- Las pruebas SQLite serializadas no acreditan concurrencia remota Turso. La única prueba concurrente de escritura sigue limitada a SQLite local.
+
+## Accesibilidad y rendimiento
+
+- Tokens oficiales en `src/app/globals.css`: texto marrón `#61340E` sobre blanco 10,47:1; marrón claro `#875C38` sobre blanco 5,80:1; texto blanco sobre botón marrón 10,47:1 y marrón claro 5,80:1; rojo `#BB1F34` sobre blanco 6,25:1; texto marrón sobre beige 5,93:1, amarillo 7,26:1 y celeste 5,75:1. Cálculos WCAG para las combinaciones token asignadas; no se afirma una auditoría visual/gris integral.
+- El árbol accesible del navegador mostró textos de estado como “Pago rechazado”, “Anulada” y “Factura anulada y movimientos de inventario revertidos”; la captura no acredita uso de lector de pantalla. Reflujo exacto de 320 px, medición de objetivos táctiles, flujo solo teclado, lectura por screen reader y movimiento reducido quedan sin prueba completa en M12.
+- PERF-02: 30 lecturas autenticadas por endpoint con máximo 3 concurrentes en el servidor local de desarrollo; catálogo POS p95 33,661 ms y dashboard p95 73,016 ms; todos 200. CSV: `docs/qa/perf02-local.csv`. Son mediciones locales de este perfil, no percentiles de campo ni una medición del build de producción.
+- PERF-01/03/04 siguen NOT RUN: no se capturaron LCP/CLS, 20 interacciones visuales ni red/medios simulados. No se fabricaron resultados.
+
+## Matriz y decisión de release
+
+La matriz canónica de 68 casos se actualizó en `../documentacion/acceptance-tests.json`; el resumen versionado está en [`ACCEPTANCE_MATRIX_M12.md`](./ACCEPTANCE_MATRIX_M12.md). Clasificación: **36 PASS, 10 BLOCKED, 22 NOT RUN, 0 FAIL**. De los casos P0, 35 PASS y 15 continúan abiertos (10 BLOCKED, 5 NOT RUN). PASS es evidencia local/automatizada del criterio indicado, no certificación externa.
+
+La matriz deja 22 casos sin evidencia suficiente y 10 bloqueados por dependencias/alcances aprobados pendientes. Este trabajo no autoriza publicación o despliegue, y no recomienda declarar completa la auditoría independiente. El pack gráfico oficial permanece integrado desde M11; Myriad Pro no se distribuye y Open Sans es la alternativa autorizada. La interacción oficial no aclarada sigue documentada como pendiente.
+
+## Verificaciones finales
+
+| Verificación | Resultado |
+|---|---|
+| `npm exec vitest -- run` | PASS — 12 archivos pasaron, 1 omitido; 100 pruebas aprobadas, 1 omitida. |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm run build` | PASS — Next.js generó 33 rutas. |
+| `git diff --check` | PASS — sin errores; Git avisó conversión LF→CRLF en dos archivos. |
+| `npm audit` | NOT RUN — red/registro no autorizado. |
+
+No se leyó ningún secreto real. No hubo despliegue, publicación, push, cambio remoto, migración remota, Turso de producción ni archivo multimedia comercial.
+
+## Checkpoints locales
+
+- Implementación y regresiones: `ca6ba8d` (`fix: harden transaction recovery and admin sessions`).
+- Documentación, matriz M12 y CSV de latencia: se guardan en un commit local independiente; su hash se entrega al finalizar la sesión.
+- La matriz canónica `../documentacion/acceptance-tests.json` vive fuera del repositorio Git de `aplicacion`; se actualizó localmente por autorización del propietario. Su resumen versionado sí forma parte de este checkpoint documental.

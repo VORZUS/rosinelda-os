@@ -1,0 +1,93 @@
+# Matriz de aceptación — cierre local M12
+
+Actualizada el 2026-12-11. Fuente de estado: `../documentacion/acceptance-tests.json` (68 casos). Un `PASS` requiere evidencia automatizada o de navegador indicada por los informes y el archivo de prueba asociado; no implica un entorno externo ni aprobación del torneo. `BLOCKED` refleja una dependencia o alcance aprobado aún ausente. `NOT RUN` significa que la evidencia disponible no cubre el criterio completo. No hubo `FAIL`.
+
+| ID | Caso | Prioridad | Estado | Evidencia / límite |
+|---|---|---:|---|---|
+| CAT-01 | Alta de artículo válido | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| CAT-02 | Edición de precio y propagación | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| CAT-03 | Desactivar sin destruir historia | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| CAT-04 | Cinco familias y validación administrativa | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| CAT-05 | Desconocidos en Catalog Data | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| POS-01 | Centavos, descuento y total | P0 | PASS | En navegador local: subtotal 600, descuento 100, base 500, IVA 75, total 575 centavos; persistido en una factura. |
+| POS-02 | Cantidades y descuento inválidos | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| POS-03 | Cambiar cantidad o quitar línea | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| POS-04 | Precio cambiado con carrito abierto | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| MON-01 | Regla de redondeo en empates | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| MON-02 | IVA configurable y no retroactivo | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| PAG-01 | Cobro en efectivo con vuelto | P0 | PASS | En navegador local: pago en efectivo de 575 centavos con recibido 1000 y vuelto 425. |
+| PAG-02 | Efectivo insuficiente | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| PAG-03 | Tarjeta rechazada y nuevo intento | P0 | PASS | En navegador: tarjeta rechazada sin movimientos de venta; reintento en efectivo en la misma venta; una factura. |
+| PAG-04 | Tarjeta aprobada sin datos reales | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| PAG-05 | Transferencia con referencia | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| FAC-01 | Emisión y consulta de factura | P0 | PASS | Consulta en historial y detalle de una factura R-2026-000001001 con snapshots, impuestos y pago CASH. |
+| FAC-02 | Anulación exige motivo | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| FAC-03 | Anulación válida y stock restaurado | P0 | PASS | Anulación como ADMIN con motivo; el navegador confirma estado Anulada y la base dese-chable muestra restitución exacta. |
+| FAC-04 | Cliente demo y preservación histórica | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| INV-01 | Ingreso y stock mínimo | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| INV-02 | Descuento por receta multicomponente | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| INV-03 | Falta de insumo bloquea compra | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| INV-04 | Alerta bajo mínimo y reposición | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| DASH-01 | Ventas y total por medio | P0 | PASS | Dashboard antes de anular mostró 1 venta, ingresos netos USD 5,75 y pago efectivo; después excluyó la factura anulada. |
+| DASH-02 | Corte del día en Guayaquil | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| DASH-03 | Intentos rechazados y anulación | P0 | PASS | Intento CARD/REJECTED excluido de ingresos; dashboard posterior mostró 1 anulada, 0 ventas e ingresos netos USD 0,00. |
+| DASH-04 | Vacío, sin falsos números | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| ROL-01 | Permisos del administrador | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| ROL-02 | Cajero vende y consulta | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| ROL-03 | Cajero no puede escribir en servidor | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| WEB-01 | Catálogo y contactos sin login | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| WEB-02 | Promoción actualizada y expiración | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| WEB-03 | Medio privado servido selectivamente | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| SEC-01 | Visitante fuera de área de gestión | P0 | PASS | HTTP local sin sesión: dashboard/facturas 401; catálogo público y promociones 200; HTML /admin sin datos de la factura QA. |
+| SEC-02 | Sesión vencida y cierre de sesión | P0 | PASS | HTTP local: sesión autorizada 200, cierre 200, solicitud con cookie anterior 401 UNAUTHENTICATED. |
+| SEC-03 | Datos de objeto y alcance | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| SEC-04 | Credenciales y error controlado | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| SEC-05 | Sin conexión a servicios no permitidos | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| SEC-06 | Entrada inválida y límite de autenticación | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| CON-01 | Doble confirmación del mismo intento | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| CON-02 | Dos cajeros y la última porción | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| CON-03 | Dos ventas válidas sin numeración repetida | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| CON-04 | Anular dos veces en paralelo | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| CON-05 | Fallo transaccional controlado | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| CON-06 | Respuesta perdida tras confirmación | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| UX-01 | Móvil 360×800 y 390×844 | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| UX-02 | Tablet 768×1024 y orientación horizontal | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| UX-03 | Escritorio, caja y administración | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| UX-04 | Carga, error y reintento | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| A11Y-01 | Flujo completo con teclado | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| A11Y-02 | Contraste y estados sin depender de color | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| A11Y-03 | Lectura de formularios y mensajes | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| A11Y-04 | Reflujo, objetivos táctiles y movimiento | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| PERF-01 | Portada móvil y catálogo con caché fría | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| PERF-02 | Latencia API bajo carga pequeña aislada | P1 | PASS | 30 lecturas por ruta, hasta 3 concurrentes; 200/200, p95 catálogo 33,661 ms y dashboard 73,016 ms; perfil dev local. CSV en docs/qa/perf02-local.csv. |
+| PERF-03 | Interacciones de caja y estabilidad visual | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| PERF-04 | Medios por demanda y manejo de cuota | P2 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| ADM-01 | Elegibilidad y entrega oficial | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| ADM-02 | Vibe Pack exacto e interacción | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| ADM-03 | Repo, README y commits | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| ADM-04 | Stack y oráculos aislados | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| ADM-05 | Pitch y enlaces de entrega | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| ADM-06 | Ocho módulos e inscripción sin suposiciones | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+| CAT-06 | Seed de demostración repetible | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| CON-07 | Dos intentos de cobro para un mismo pedido | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
+| MON-03 | Formato local coherente con centavos | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| UX-05 | Flujo obligatorio del Vibe Pack en dos tamaños | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
+
+## Conteo
+
+- PASS: 36
+- BLOCKED: 10
+- NOT RUN: 22
+- FAIL: 0
+
+## Evidencia M12
+
+- Flujo de compra/rechazo/reintento/factura/dashboard/anulación: navegador local con usuarios ficticios y SQLite desechable; pasos y conciliación persistida en [`RELEASE_HARDENING.md`](./RELEASE_HARDENING.md).
+- AUD-01…07: suite de regresión detallada por hallazgo en el informe de hardening; suite completa Vitest M12: 100 aprobadas, 1 omitida.
+- Seguridad HTTP: 401 sin sesión en dashboard/facturas; catálogo y promociones públicos 200; sesión cerrada seguida de cookie obsoleta devuelve 401.
+- PERF-02: 30 lecturas por endpoint, máximo 3 concurrentes, 0 respuestas no-200; [CSV](./qa/perf02-local.csv).
+- `npm audit`: NOT RUN por restricción/autorización de red; no se presenta como aprobado.
+
+## Casos prioritarios pendientes
+
+Los P0 en estado BLOCKED o NOT RUN siguen abiertos para auditoría externa. En particular, se conserva pendiente la trazabilidad completa de red de SEC-05 y varias rutas comerciales/multiactor no se volvieron a ejecutar de extremo a extremo. A11Y-01…04 y PERF-01/03/04 permanecen NOT RUN porque teclado, lector de pantalla, reflujo/tamaño táctil, LCP/CLS, 20 interacciones y medios/red limitada no se midieron con evidencia suficiente en esta misión.
