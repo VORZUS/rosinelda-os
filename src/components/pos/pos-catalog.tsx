@@ -1,11 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Search, ShoppingBag } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Minus,
+  Plus,
+  Printer,
+  Search,
+  ShoppingBag,
+  Trash2,
+} from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/form";
+import { calculateSale, DEFAULT_TAX_RATE_BPS } from "@/lib/money";
+import type { CheckoutResult } from "@/server/transactions/engine";
 
 type PosProduct = {
   id: string;
@@ -19,10 +29,142 @@ type PosProduct = {
   available: boolean;
 };
 
-type ApiResult = {
-  data?: { products?: PosProduct[]; demonstration?: boolean };
-  error?: { message?: string };
+type InvoiceDetail = {
+  invoice: {
+    invoiceId: string;
+    series: string;
+    fiscalYear: number;
+    sequenceNumber: number;
+    issuedAt: string;
+    status: string;
+    customer: { name: string; ref: string | null };
+    currencyCode: string;
+    amounts: {
+      grossCents: number;
+      discountCents: number;
+      taxableCents: number;
+      vatCents: number;
+      totalCents: number;
+    };
+    payment: { method: string; cashChangeCents: number | null };
+    lines: Array<{
+      lineNo: number;
+      sku: string;
+      name: string;
+      quantity: number;
+      unitPriceCents: number;
+      totalCents: number;
+    }>;
+  };
 };
+
+type ApiPayload<T> = { data: T } | { error: { code?: string; message: string } };
+type PaymentMethod = "CASH" | "CARD" | "TRANSFER";
+type CartLine = { product: PosProduct; quantity: number };
+type PendingOperation = {
+  key: string;
+  endpoint: string;
+  body: unknown;
+};
+
+const pendingOperationStorageKey = "rosinelda.pos.pending-operation";
+const openSaleStorageKey = "rosinelda.pos.open-sale";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readStoredJson(key: string) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw === null ? null : JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function storeJson(key: string, value: unknown) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    throw new Error("No se pudo conservar la operación de forma segura; no se enviará el cobro.");
+  }
+}
+
+function removeStoredJson(key: string) {
+  try {
+    sessionStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function readPendingOperation(): PendingOperation | null {
+  const value = readStoredJson(pendingOperationStorageKey);
+  if (
+    !isRecord(value) ||
+    typeof value.key !== "string" ||
+    !/^[a-zA-Z0-9-]{12,128}$/.test(value.key) ||
+    typeof value.endpoint !== "string" ||
+    !(
+      value.endpoint === "/api/v1/checkout" ||
+      /^\/api\/v1\/checkout\/[0-9a-f-]{36}\/payment-attempts$/i.test(value.endpoint)
+    ) ||
+    !isRecord(value.body)
+  ) {
+    return null;
+  }
+  return {
+    key: value.key,
+    endpoint: value.endpoint,
+    body: value.body,
+  };
+}
+
+function isCheckoutResult(value: unknown): value is CheckoutResult {
+  if (
+    !isRecord(value) ||
+    typeof value.saleId !== "string" ||
+    !/^[0-9a-f-]{36}$/i.test(value.saleId) ||
+    !isRecord(value.amounts) ||
+    !isRecord(value.payment)
+  ) {
+    return false;
+  }
+  const amountValues = [
+    value.amounts.grossCents,
+    value.amounts.discountCents,
+    value.amounts.taxableCents,
+    value.amounts.vatCents,
+    value.amounts.totalCents,
+  ];
+  return (
+    amountValues.every((amount) => Number.isSafeInteger(amount)) &&
+    typeof value.amounts.currencyCode === "string" &&
+    (value.payment.status === "APPROVED" || value.payment.status === "REJECTED") &&
+    typeof value.payment.paymentId === "string" &&
+    Number.isSafeInteger(value.payment.attemptNo) &&
+    ["CASH", "CARD", "TRANSFER"].includes(String(value.payment.method)) &&
+    (value.payment.declineCode === null || typeof value.payment.declineCode === "string") &&
+    (value.payment.cashChangeCents === null || Number.isSafeInteger(value.payment.cashChangeCents)) &&
+    (value.invoice === null ||
+      (isRecord(value.invoice) &&
+        typeof value.invoice.invoiceId === "string" &&
+        /^[0-9a-f-]{36}$/i.test(value.invoice.invoiceId) &&
+        typeof value.invoice.series === "string" &&
+        Number.isSafeInteger(value.invoice.fiscalYear) &&
+        Number.isSafeInteger(value.invoice.sequenceNumber) &&
+        typeof value.invoice.issuedAt === "string"))
+  );
+}
+
+function readOpenSale(): CheckoutResult | null {
+  const value = readStoredJson(openSaleStorageKey);
+  return isCheckoutResult(value) && value.payment.status === "REJECTED" && value.invoice === null
+    ? value
+    : null;
+}
 
 function formatPrice(cents: number) {
   return new Intl.NumberFormat("es-EC", {
@@ -31,30 +173,113 @@ function formatPrice(cents: number) {
   }).format(cents / 100);
 }
 
+function parseCents(value: string) {
+  const normalized = value.trim();
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(normalized)) return null;
+  const [whole, fraction = ""] = normalized.split(".");
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+function readCsrfCookie() {
+  const pair = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("rosinelda_csrf="));
+  return pair?.slice("rosinelda_csrf=".length) ?? "";
+}
+
+async function getCsrfToken() {
+  const current = readCsrfCookie();
+  if (current) return current;
+  const response = await fetch("/api/v1/auth/csrf", {
+    cache: "no-store",
+    credentials: "same-origin",
+  });
+  const payload = (await response.json()) as { token?: string };
+  if (!response.ok || typeof payload.token !== "string") {
+    throw new Error("No se pudo preparar la solicitud segura.");
+  }
+  return payload.token;
+}
+
+function apiError(payload: unknown, fallback: string) {
+  if (
+    typeof payload === "object" &&
+    payload !== null &&
+    "error" in payload &&
+    typeof payload.error === "object" &&
+    payload.error !== null &&
+    "message" in payload.error &&
+    typeof payload.error.message === "string"
+  ) {
+    return payload.error.message;
+  }
+  return fallback;
+}
+
+function apiErrorCode(payload: unknown) {
+  if (
+    typeof payload === "object" &&
+    payload !== null &&
+    "error" in payload &&
+    typeof payload.error === "object" &&
+    payload.error !== null &&
+    "code" in payload.error &&
+    typeof payload.error.code === "string"
+  ) {
+    return payload.error.code;
+  }
+  return null;
+}
+
 export function PosCatalog() {
   const [products, setProducts] = useState<PosProduct[]>([]);
+  const [cart, setCart] = useState<Record<string, number>>({});
   const [query, setQuery] = useState("");
+  const [discountPercent, setDiscountPercent] = useState("0");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
+  const [cashReceived, setCashReceived] = useState("");
+  const [cardToken, setCardToken] = useState<"sim_approved" | "sim_rejected">("sim_approved");
+  const [transferRef, setTransferRef] = useState("SIM-OK0001");
+  const [vatRateBps, setVatRateBps] = useState(DEFAULT_TAX_RATE_BPS);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [pageError, setPageError] = useState("");
+  const [saleError, setSaleError] = useState("");
+  const [priceChanged, setPriceChanged] = useState(false);
+  const [activeSale, setActiveSale] = useState<CheckoutResult | null>(null);
+  const [pendingOperation, setPendingOperation] = useState<PendingOperation | null>(null);
+  const [invoiceDetail, setInvoiceDetail] = useState<InvoiceDetail | null>(null);
+  const [receiptError, setReceiptError] = useState("");
+  const checkoutKey = useRef<{ fingerprint: string; key: string } | null>(null);
+  const retryKey = useRef<{ fingerprint: string; key: string } | null>(null);
 
   useEffect(() => {
     let active = true;
+    queueMicrotask(() => {
+      if (active) {
+        setPendingOperation(readPendingOperation());
+        setActiveSale(readOpenSale());
+      }
+    });
     async function loadProducts() {
       try {
         const response = await fetch("/api/v1/pos/catalog", {
           cache: "no-store",
           credentials: "same-origin",
         });
-        const result: unknown = await response.json();
-        if (typeof result !== "object" || result === null) {
-          throw new Error("Respuesta inválida del servidor.");
+        const payload = (await response.json()) as ApiPayload<{
+          products: PosProduct[];
+          vatBps: number;
+        }>;
+        if (!response.ok || !("data" in payload)) {
+          throw new Error(apiError(payload, "No se pudo cargar el catálogo de caja."));
         }
-        const data = (result as ApiResult).data;
-        if (!response.ok || !data?.products) {
-          const error = (result as ApiResult).error?.message;
-          throw new Error(error ?? "No se pudo cargar el catálogo de caja.");
+        if (active) {
+          setProducts(payload.data.products);
+          setVatRateBps(payload.data.vatBps);
         }
-        if (active) setProducts(data.products);
       } catch (error) {
         if (active) {
           setPageError(
@@ -82,6 +307,210 @@ export function PosCatalog() {
     );
   }, [products, query]);
 
+  const cartLines = useMemo(
+    () =>
+      Object.entries(cart)
+        .map(([productId, quantity]) => ({
+          product: products.find((candidate) => candidate.id === productId),
+          quantity,
+        }))
+        .filter((line): line is CartLine => line.product !== undefined)
+        .sort((left, right) => left.product.name.localeCompare(right.product.name, "es")),
+    [cart, products],
+  );
+  const discountRateBps =
+    discountPercent.trim() === "" ? Number.NaN : Number(discountPercent) * 100;
+  const paymentCashCents = parseCents(cashReceived);
+  const preview = useMemo(() => {
+    if (cartLines.length === 0) return { calculation: null, error: "" };
+    try {
+      if (!Number.isSafeInteger(discountRateBps)) {
+        throw new RangeError("El descuento debe tener hasta dos decimales.");
+      }
+      return {
+        calculation: calculateSale({
+          lines: cartLines.map(({ product, quantity }) => ({
+            unitPriceCents: product.priceCents,
+            quantity,
+          })),
+          discountRateBps,
+          taxRateBps: vatRateBps,
+        }),
+        error: "",
+      };
+    } catch (error) {
+      return {
+        calculation: null,
+        error: error instanceof Error ? error.message : "No se pudo calcular el pedido.",
+      };
+    }
+  }, [cartLines, discountRateBps, vatRateBps]);
+
+  function changeQuantity(productId: string, delta: number) {
+    setCart((current) => {
+      const next = { ...current };
+      const quantity = (next[productId] ?? 0) + delta;
+      if (quantity <= 0) delete next[productId];
+      else next[productId] = quantity;
+      return next;
+    });
+    checkoutKey.current = null;
+    setSaleError("");
+  }
+
+  function currentPayment() {
+    if (paymentMethod === "CASH") {
+      if (paymentCashCents === null) {
+        throw new Error("Ingresa el efectivo recibido con hasta dos decimales.");
+      }
+      return { method: "CASH" as const, cashReceivedCents: paymentCashCents };
+    }
+    if (paymentMethod === "CARD") {
+      return { method: "CARD" as const, simulationToken: cardToken };
+    }
+    return { method: "TRANSFER" as const, transferRef };
+  }
+
+  async function fetchInvoice(invoiceId: string) {
+    try {
+      const response = await fetch(`/api/v1/invoices/${encodeURIComponent(invoiceId)}`, {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      const payload = (await response.json()) as ApiPayload<InvoiceDetail>;
+      if (!response.ok || !("data" in payload)) {
+        throw new Error(apiError(payload, "No se pudo cargar la factura."));
+      }
+      setInvoiceDetail(payload.data);
+      setReceiptError("");
+    } catch (error) {
+      setReceiptError(error instanceof Error ? error.message : "No se pudo cargar la factura.");
+    }
+  }
+
+  async function sendOperation(operation: PendingOperation) {
+    const csrf = await getCsrfToken();
+    const response = await fetch(operation.endpoint, {
+      method: "POST",
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: {
+        "content-type": "application/json",
+        "x-csrf-token": csrf,
+        "idempotency-key": operation.key,
+      },
+      body: JSON.stringify(operation.body),
+    });
+    const payload = (await response.json()) as ApiPayload<CheckoutResult>;
+    if (!response.ok || !("data" in payload)) {
+      const code = apiErrorCode(payload);
+      setPriceChanged(code === "PRICE_CHANGED");
+      const resultMayBeUncertain = response.ok || response.status >= 500 || code === "OUTCOME_UNKNOWN";
+      if (!resultMayBeUncertain) {
+        const cleared = removeStoredJson(pendingOperationStorageKey);
+        setPendingOperation(cleared ? null : operation);
+      }
+      throw new Error(apiError(payload, "No se pudo confirmar el resultado del cobro."));
+    }
+
+    const result = payload.data;
+    setPriceChanged(false);
+    setActiveSale(result);
+    if (operation.endpoint === "/api/v1/checkout") checkoutKey.current = null;
+    else retryKey.current = null;
+
+    const cleared = removeStoredJson(pendingOperationStorageKey);
+    setPendingOperation(cleared ? null : operation);
+    if (!cleared) {
+      setSaleError("El cobro respondió, pero no se pudo limpiar el estado temporal. Recupera el mismo resultado antes de iniciar otra venta.");
+    }
+
+    if (result.payment.status === "REJECTED") {
+      try {
+        storeJson(openSaleStorageKey, result);
+      } catch {
+        setSaleError("El pago fue rechazado y la venta quedó guardada. Mantén esta pestaña abierta para reintentar el pago.");
+      }
+    } else {
+      removeStoredJson(openSaleStorageKey);
+    }
+
+    if (result.invoice) {
+      await fetchInvoice(result.invoice.invoiceId);
+      setCart({});
+    }
+  }
+
+  async function submitPayment(isRetry: boolean) {
+    setSaleError("");
+    setReceiptError("");
+    setSubmitting(true);
+    try {
+      if (pendingOperation) {
+        throw new Error("Recupera primero el resultado del cobro pendiente.");
+      }
+      const payment = currentPayment();
+      let endpoint = "/api/v1/checkout";
+      let body: unknown;
+      let key: string;
+      if (isRetry && activeSale) {
+        endpoint = `/api/v1/checkout/${encodeURIComponent(activeSale.saleId)}/payment-attempts`;
+        body = { payment };
+        const fingerprint = JSON.stringify({ saleId: activeSale.saleId, payment });
+        if (retryKey.current?.fingerprint !== fingerprint) {
+          retryKey.current = { fingerprint, key: crypto.randomUUID() };
+        }
+        key = retryKey.current.key;
+      } else {
+        if (cartLines.length === 0) throw new Error("Agrega productos al pedido.");
+        if (!preview.calculation) throw new Error(preview.error || "El pedido no es válido.");
+        body = {
+          items: cartLines.map(({ product, quantity }) => ({
+            productId: product.id,
+            quantity,
+            expectedUnitPriceCents: product.priceCents,
+          })),
+          discountBps: discountRateBps,
+          customer: { kind: "FINAL" },
+          payment,
+        };
+        const fingerprint = JSON.stringify(body);
+        if (checkoutKey.current?.fingerprint !== fingerprint) {
+          checkoutKey.current = { fingerprint, key: crypto.randomUUID() };
+        }
+        key = checkoutKey.current.key;
+      }
+      const operation = { endpoint, body, key };
+      storeJson(pendingOperationStorageKey, operation);
+      setPendingOperation(operation);
+      await sendOperation(operation);
+    } catch (error) {
+      setSaleError(error instanceof Error ? error.message : "No se pudo registrar el pago.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function recoverPendingOperation() {
+    const operation = pendingOperation ?? readPendingOperation();
+    if (!operation) {
+      setPendingOperation(null);
+      return;
+    }
+    setSaleError("");
+    setSubmitting(true);
+    try {
+      setPendingOperation(operation);
+      await sendOperation(operation);
+    } catch (error) {
+      setSaleError(error instanceof Error ? error.message : "No se pudo recuperar el resultado del cobro.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const activeCartCount = cartLines.reduce((sum, line) => sum + line.quantity, 0);
+
   return (
     <div className="space-y-5">
       {pageError ? (
@@ -89,69 +518,355 @@ export function PosCatalog() {
           {pageError}
         </p>
       ) : null}
-      <Card>
-        <CardHeader className="gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <CardTitle>Productos habilitados para venta</CardTitle>
-            <p className="mt-1 text-sm text-muted">
-              Se muestran precios de productos configurados. Las fichas de demostración están identificadas.
-            </p>
-          </div>
-          <div className="w-full sm:max-w-xs">
-            <Label className="sr-only" htmlFor="pos-product-search">Buscar productos</Label>
-            <div className="relative">
-              <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={17} />
-              <Input
-                autoComplete="off"
-                className="pl-10"
-                id="pos-product-search"
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Buscar por nombre o categoría"
-                type="search"
-                value={query}
-              />
+      {pendingOperation ? (
+        <div className="rounded-control border border-warning/40 bg-warning/5 p-4">
+          <p className="text-sm font-semibold text-foreground">
+            Hay un cobro cuyo resultado debe recuperarse antes de iniciar otra venta.
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            La recuperación repetirá exactamente la misma operación con su clave de idempotencia.
+          </p>
+          <Button
+            className="mt-3"
+            disabled={submitting}
+            onClick={() => void recoverPendingOperation()}
+            variant="secondary"
+          >
+            {submitting ? "Consultando…" : "Recuperar resultado del cobro"}
+          </Button>
+        </div>
+      ) : null}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)]">
+        <Card>
+          <CardHeader className="gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <CardTitle>Productos habilitados para venta</CardTitle>
+              <p className="mt-1 text-sm text-muted">
+                Precios y disponibilidad verificados nuevamente por el servidor al cobrar.
+              </p>
             </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <p aria-live="polite" className="py-10 text-sm text-muted" role="status">Cargando catálogo de caja…</p>
-          ) : pageError ? null : filteredProducts.length === 0 ? (
-            <EmptyState
-              className="min-h-64 rounded-control border border-dashed border-border bg-surface-muted/50"
-              description={products.length === 0
-                ? "No hay productos con precio, receta y stock configurados para vender."
-                : "Prueba con otro término de búsqueda."}
-              icon={<ShoppingBag aria-hidden="true" size={22} />}
-              title={products.length === 0 ? "Sin productos vendibles" : "Sin coincidencias"}
-            />
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredProducts.map((product) => (
-                <li key={product.id}>
-                  <article className="h-full rounded-card border border-border bg-background p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted">{product.categoryName}</p>
-                    <h3 className="mt-2 text-base font-semibold text-foreground">{product.name}</h3>
-                    <p className="mt-1 text-xs text-muted">{product.sku}</p>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-lg font-semibold tabular-nums text-foreground">{formatPrice(product.priceCents)}</p>
-                      {product.commercialStatus === "DEMONSTRATION" ? (
-                        <span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">Demostración</span>
-                      ) : null}
+            <div className="w-full sm:max-w-xs">
+              <Label className="sr-only" htmlFor="pos-product-search">Buscar productos</Label>
+              <div className="relative">
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={17} />
+                <Input
+                  autoComplete="off"
+                  className="pl-10"
+                  id="pos-product-search"
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Buscar por nombre o categoría"
+                  type="search"
+                  value={query}
+                />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <p aria-live="polite" className="py-10 text-sm text-muted" role="status">Cargando catálogo de caja…</p>
+            ) : pageError ? null : filteredProducts.length === 0 ? (
+              <EmptyState
+                className="min-h-64 rounded-control border border-dashed border-border bg-surface-muted/50"
+                description={products.length === 0
+                  ? "No hay productos con precio, receta y stock configurados para vender."
+                  : "Prueba con otro término de búsqueda."}
+                icon={<ShoppingBag aria-hidden="true" size={22} />}
+                title={products.length === 0 ? "Sin productos vendibles" : "Sin coincidencias"}
+              />
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+                {filteredProducts.map((product) => (
+                  <li key={product.id}>
+                    <article className="flex h-full flex-col rounded-card border border-border bg-background p-4">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted">{product.categoryName}</p>
+                      <h3 className="mt-2 text-base font-semibold text-foreground">{product.name}</h3>
+                      <p className="mt-1 text-xs text-muted">{product.sku}</p>
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+                        <p className="text-lg font-semibold tabular-nums text-foreground">{formatPrice(product.priceCents)}</p>
+                        {product.commercialStatus === "DEMONSTRATION" ? (
+                          <span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">Demostración</span>
+                        ) : null}
+                      </div>
+                      <p className={`mt-2 text-xs font-medium ${product.available ? "text-success" : "text-danger"}`}>
+                        {product.available ? "Disponible según receta y stock" : "Sin existencias suficientes"}
+                      </p>
+                      <Button
+                        className="mt-4 w-full"
+                        disabled={!product.available || submitting || pendingOperation !== null}
+                        onClick={() => changeQuantity(product.id, 1)}
+                        variant="secondary"
+                      >
+                        <Plus aria-hidden="true" size={16} />
+                        Añadir al pedido
+                      </Button>
+                    </article>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="xl:sticky xl:top-24 xl:self-start">
+          <CardHeader>
+            <CardTitle>Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {cartLines.length === 0 ? (
+              <EmptyState
+                className="min-h-36 rounded-control border border-dashed border-border bg-surface-muted/50"
+                description="Añade productos para comenzar una venta."
+                icon={<ShoppingBag aria-hidden="true" size={20} />}
+                title="Pedido vacío"
+              />
+            ) : (
+              <ul className="space-y-3">
+                {cartLines.map(({ product, quantity }) => (
+                  <li className="flex items-center gap-3 border-b border-border pb-3" key={product.id}>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground">{product.name}</p>
+                      <p className="text-xs text-muted">{formatPrice(product.priceCents)} c/u</p>
                     </div>
-                    <p className={`mt-2 text-xs font-medium ${product.available ? "text-success" : "text-danger"}`}>
-                      {product.available ? "Disponible según receta y stock" : "Sin existencias suficientes"}
-                    </p>
-                  </article>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                    <div aria-label={`Cantidad de ${product.name}`} className="flex items-center gap-1">
+                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={pendingOperation !== null} onClick={() => changeQuantity(product.id, -1)} size="icon" variant="ghost">
+                        <Minus aria-hidden="true" size={15} />
+                      </Button>
+                      <span className="min-w-7 text-center text-sm tabular-nums">{quantity}</span>
+                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={pendingOperation !== null} onClick={() => changeQuantity(product.id, 1)} size="icon" variant="ghost">
+                        <Plus aria-hidden="true" size={15} />
+                      </Button>
+                      <Button aria-label={`Quitar ${product.name} del pedido`} disabled={pendingOperation !== null} onClick={() => setCart((current) => {
+                        const next = { ...current };
+                        delete next[product.id];
+                        return next;
+                      })} size="icon" variant="ghost">
+                        <Trash2 aria-hidden="true" size={15} />
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="space-y-3">
+              <div>
+                <Label htmlFor="pos-discount">Descuento (%)</Label>
+                <Input
+                  id="pos-discount"
+                  inputMode="decimal"
+                  max="100"
+                  min="0"
+                  onChange={(event) => {
+                    setDiscountPercent(event.target.value);
+                    checkoutKey.current = null;
+                  }}
+                  step="0.01"
+                  type="number"
+                  value={discountPercent}
+                />
+              </div>
+              <div>
+                <Label htmlFor="pos-payment-method">Medio de pago</Label>
+                <select
+                  className="mt-1 min-h-11 w-full rounded-control border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                  id="pos-payment-method"
+                  onChange={(event) => {
+                    setPaymentMethod(event.target.value as PaymentMethod);
+                    checkoutKey.current = null;
+                    retryKey.current = null;
+                  }}
+                  value={paymentMethod}
+                >
+                  <option value="CASH">Efectivo</option>
+                  <option value="CARD">Tarjeta simulada</option>
+                  <option value="TRANSFER">Transferencia simulada</option>
+                </select>
+              </div>
+              {paymentMethod === "CASH" ? (
+                <div>
+                  <Label htmlFor="pos-cash-received">Efectivo recibido (USD)</Label>
+                  <Input
+                    autoComplete="off"
+                    id="pos-cash-received"
+                    inputMode="decimal"
+                    onChange={(event) => {
+                      setCashReceived(event.target.value);
+                      checkoutKey.current = null;
+                      retryKey.current = null;
+                    }}
+                    placeholder="0.00"
+                    value={cashReceived}
+                  />
+                </div>
+              ) : null}
+              {paymentMethod === "CARD" ? (
+                <div>
+                  <Label htmlFor="pos-card-simulation">Resultado de simulación</Label>
+                  <select
+                    className="mt-1 min-h-11 w-full rounded-control border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                    id="pos-card-simulation"
+                    onChange={(event) => {
+                      setCardToken(event.target.value as "sim_approved" | "sim_rejected");
+                      checkoutKey.current = null;
+                      retryKey.current = null;
+                    }}
+                    value={cardToken}
+                  >
+                    <option value="sim_approved">Aprobada (simulada)</option>
+                    <option value="sim_rejected">Rechazada (simulada)</option>
+                  </select>
+                </div>
+              ) : null}
+              {paymentMethod === "TRANSFER" ? (
+                <div>
+                  <Label htmlFor="pos-transfer-ref">Referencia ficticia</Label>
+                  <Input
+                    autoComplete="off"
+                    id="pos-transfer-ref"
+                    maxLength={48}
+                    onChange={(event) => {
+                      setTransferRef(event.target.value);
+                      checkoutKey.current = null;
+                      retryKey.current = null;
+                    }}
+                    value={transferRef}
+                  />
+                  <p className="mt-1 text-xs text-muted">Usa una referencia SIM- ficticia; nunca ingreses datos bancarios reales.</p>
+                </div>
+              ) : null}
+            </div>
+
+            {preview.error ? (
+              <p className="text-sm text-danger" role="alert">{preview.error}</p>
+            ) : null}
+            {preview.calculation ? (
+              <dl className="space-y-2 border-t border-border pt-4 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">Subtotal</dt>
+                  <dd className="tabular-nums">{formatPrice(preview.calculation.subtotalCents)}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">Descuento</dt>
+                  <dd className="tabular-nums">−{formatPrice(preview.calculation.discountCents)}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">Base imponible</dt>
+                  <dd className="tabular-nums">{formatPrice(preview.calculation.taxableBaseCents)}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">IVA ({(vatRateBps / 100).toFixed(2)}%)</dt>
+                  <dd className="tabular-nums">{formatPrice(preview.calculation.taxCents)}</dd>
+                </div>
+                <div className="flex justify-between gap-4 border-t border-border pt-3 text-base font-bold">
+                  <dt>Total</dt>
+                  <dd className="tabular-nums">{formatPrice(preview.calculation.totalCents)}</dd>
+                </div>
+                {paymentMethod === "CASH" && paymentCashCents !== null && paymentCashCents >= preview.calculation.totalCents ? (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted">Vuelto</dt>
+                    <dd className="tabular-nums">{formatPrice(paymentCashCents - preview.calculation.totalCents)}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
+
+            {saleError ? (
+              <>
+                <p aria-live="assertive" className="rounded-control border border-danger/30 bg-danger/5 p-3 text-sm text-danger" role="alert">
+                  {saleError}
+                </p>
+                {priceChanged ? (
+                  <Button
+                    className="w-full"
+                    onClick={() => window.location.reload()}
+                    variant="secondary"
+                  >
+                    Actualizar catálogo
+                  </Button>
+                ) : null}
+              </>
+            ) : null}
+            {activeSale?.payment.status === "REJECTED" ? (
+              <div className="rounded-control border border-warning/40 bg-warning/5 p-3">
+                <p className="text-sm font-semibold text-foreground">Pago rechazado; pedido conservado</p>
+                <p className="mt-1 text-xs text-muted">Intento {activeSale.payment.attemptNo} · {activeSale.payment.declineCode}</p>
+              </div>
+            ) : null}
+            <Button
+              className="w-full"
+              disabled={
+                submitting ||
+                pendingOperation !== null ||
+                cartLines.length === 0 ||
+                !preview.calculation ||
+                (paymentMethod === "CASH" && paymentCashCents === null)
+              }
+              onClick={() => void submitPayment(false)}
+            >
+              {submitting ? "Procesando…" : "Cobrar pedido"}
+            </Button>
+            {activeSale?.payment.status === "REJECTED" ? (
+              <Button
+                className="w-full"
+                disabled={submitting || pendingOperation !== null}
+                onClick={() => void submitPayment(true)}
+                variant="secondary"
+              >
+                {submitting ? "Procesando…" : "Reintentar pago en esta venta"}
+              </Button>
+            ) : null}
+          </CardContent>
+        </Card>
+      </div>
+
+      {activeSale?.invoice ? (
+        <Card className="print:border-0 print:shadow-none">
+          <CardHeader className="flex-row items-start justify-between gap-3">
+            <div>
+              <CardTitle>Comprobante emitido</CardTitle>
+              <p className="mt-1 text-sm text-muted">
+                {activeSale.invoice.series}-{activeSale.invoice.fiscalYear}-{String(activeSale.invoice.sequenceNumber).padStart(9, "0")}
+              </p>
+            </div>
+            <Button onClick={() => window.print()} variant="secondary">
+              <Printer aria-hidden="true" size={16} />
+              Imprimir
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {receiptError ? <p className="text-sm text-danger" role="alert">{receiptError}</p> : null}
+            {invoiceDetail ? (
+              <div className="space-y-4">
+                <p className="text-sm text-muted">
+                  {invoiceDetail.invoice.customer.name} · {new Date(invoiceDetail.invoice.issuedAt).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}
+                </p>
+                <ul className="divide-y divide-border border-y border-border">
+                  {invoiceDetail.invoice.lines.map((line) => (
+                    <li className="flex justify-between gap-4 py-2 text-sm" key={line.lineNo}>
+                      <span>{line.quantity} × {line.name}</span>
+                      <span className="tabular-nums">{formatPrice(line.totalCents)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <dl className="ml-auto max-w-xs space-y-1 text-sm">
+                  <div className="flex justify-between gap-4"><dt className="text-muted">Subtotal</dt><dd>{formatPrice(invoiceDetail.invoice.amounts.grossCents)}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted">Descuento</dt><dd>−{formatPrice(invoiceDetail.invoice.amounts.discountCents)}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted">IVA</dt><dd>{formatPrice(invoiceDetail.invoice.amounts.vatCents)}</dd></div>
+                  <div className="flex justify-between gap-4 border-t border-border pt-2 font-bold"><dt>Total</dt><dd>{formatPrice(invoiceDetail.invoice.amounts.totalCents)}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted">Pago</dt><dd>{invoiceDetail.invoice.payment.method}</dd></div>
+                  {invoiceDetail.invoice.payment.cashChangeCents !== null ? (
+                    <div className="flex justify-between gap-4"><dt className="text-muted">Vuelto</dt><dd>{formatPrice(invoiceDetail.invoice.payment.cashChangeCents)}</dd></div>
+                  ) : null}
+                </dl>
+              </div>
+            ) : (
+              <p aria-live="polite" className="text-sm text-muted" role="status">Cargando detalle del comprobante…</p>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
       <p className="text-xs leading-5 text-muted">
-        Esta fase conecta el catálogo y su disponibilidad. El carrito, los pagos y
-        la emisión de facturas se implementan en la fase de transacciones.
+        La caja opera con precios persistidos y métodos simulados. No ingreses información bancaria ni datos personales reales.
       </p>
     </div>
   );

@@ -171,3 +171,19 @@ tests/integration/catalog-inventory.test.ts
 Usar únicamente las instrucciones de README para instalar, migrar y probar una
 base local desechable. No cargar variables de producción. Las credenciales de
 demo reservadas `example.test` son únicamente para fixtures locales.
+
+## Fase 3D · cierre del motor comercial
+
+**Estado verificado localmente: implementado y probado en base efímera.** El cierre comercial conserva los cambios previos del motor y añade checkout, intentos, factura imprimible e historial, IVA administrable, reintento y anulación autorizada.
+
+- Caso obligatorio: 2 copas sintéticas de $3,00; subtotal $6,00; descuento $1,00; base imponible $5,00; IVA $0,75; total $5,75. Primer intento de tarjeta rechazado y persistido, sin cambiar stock. El mismo `saleId` admite reintento en efectivo por $10,00, vuelto $4,25, una factura secuencial y descuentos de 2 unidades base y 2 de topping (fixtures base 5 y topping 10). La anulación autorizada restaura exactamente ambos saldos.
+- Repetir checkout, reintento o anulación con la misma clave y cuerpo devuelve el resultado original. Los conflictos por reutilizar clave, segunda aprobación y segunda anulación no duplican factura ni movimientos. Pruebas incluyen rollback, respuesta de commit incierta y competencia SQLite local con conexiones separadas.
+- Rutas locales: `/pos`, `/admin/settings`, `/invoices`, `/invoices/[invoiceId]`, `POST /api/v1/checkout`, `POST /api/v1/checkout/[saleId]/payment-attempts`, `GET /api/v1/invoices`, `GET /api/v1/invoices/[invoiceId]` y `POST /api/v1/invoices/[invoiceId]/void`.
+- Verificación ejecutada: `npx vitest run` — 77 aprobadas, 1 omitida; `npm run lint` — pasó; `npm run typecheck` — pasó; `npm run build` — pasó; `git diff --check` — pasó. `npm audit` no obtuvo respuesta del endpoint de advisories de npm por restricción de red; queda pendiente, no aprobado.
+- Limitaciones: la prueba de concurrencia es SQLite/libSQL local y no acredita concurrencia remota de Turso. No se probaron rutas HTTP autenticadas en navegador; el motor comprueba roles en transacciones y hay cobertura de autorización de servicios. Medios, despliegue y pagos reales siguen fuera de alcance.
+- Avance estimado: 86%. Fases completadas: Foundation, 3A–3D. Pendientes: 3E, fase 4, fase 5. Vibe Pack oficial (SVG, tres HEX e interacción) pendiente; tokens existentes son provisionales.
+- Próximo checkpoint: commit local de 3D, sujeto a firma Git configurada.
+
+## Estado posterior a 3D
+
+El dashboard todavía es visual y no tiene API persistente. No hay administración persistente de promociones o contenido público. Estos requisitos pasan a 3E/4; ninguna métrica se considera conectada todavía.

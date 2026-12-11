@@ -9,9 +9,17 @@ export async function GET(request: Request) {
   try {
     const client = await createServerDatabaseClient();
     const products = await listSellableProducts(client);
+    const settings = await client.execute(
+      "SELECT vat_bps FROM store_settings WHERE id = 1",
+    );
+    const vatBps = Number(settings.rows[0]?.vat_bps);
+    if (!Number.isSafeInteger(vatBps) || vatBps < 0 || vatBps > 10_000) {
+      throw new Error("The configured VAT rate is invalid.");
+    }
     return jsonResponse({
       data: {
         products,
+        vatBps,
         demonstration: products.some(
           (product) => product.commercialStatus === "DEMONSTRATION",
         ),

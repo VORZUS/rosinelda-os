@@ -5,10 +5,12 @@ import Link from "next/link";
 import {
   Boxes,
   LayoutDashboard,
+  FileText,
   Menu,
   Package,
   PanelLeft,
   ShoppingCart,
+  SlidersHorizontal,
   Users,
   Warehouse,
   X,
@@ -17,7 +19,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/components/ui/cn";
 
-type ActivePage = "dashboard" | "pos" | "catalog" | "inventory" | "users";
+type ActivePage = "dashboard" | "pos" | "catalog" | "inventory" | "users" | "settings" | "invoices";
 
 const navigation = [
   {
@@ -49,6 +51,18 @@ const navigation = [
     href: "/admin/users",
     page: "users",
     Icon: Users,
+  },
+  {
+    label: "Configuración",
+    href: "/admin/settings",
+    page: "settings",
+    Icon: SlidersHorizontal,
+  },
+  {
+    label: "Facturas",
+    href: "/invoices",
+    page: "invoices",
+    Icon: FileText,
   },
 ] as const;
 
@@ -220,6 +234,8 @@ export function AppShell({ active, children }: AppShellProps) {
                     catalog: "Catálogo",
                     inventory: "Inventario",
                     users: "Usuarios",
+                    settings: "Configuración",
+                    invoices: "Facturas",
                   }[active]}
                 </p>
                 <p className="hidden text-xs text-muted sm:block">

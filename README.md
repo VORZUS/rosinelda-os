@@ -6,10 +6,10 @@ POS y administración. ROSINELDA OS es un nombre provisional.
 
 ## Estado
 
-La aplicación cuenta con Foundation visual, autenticación, catálogo público y
-gestión local de catálogo e inventario. El checkout, facturación y dashboard
-persistente siguen pendientes. La conexión a Turso de producción no forma parte
-de estas instrucciones.
+La aplicación cuenta con Foundation visual, autenticación, catálogo público,
+gestión local de catálogo e inventario, checkout y facturación simulados. El
+dashboard persistente conectado a ventas sigue pendiente. La conexión a Turso
+de producción no forma parte de estas instrucciones.
 
 ## Stack y comandos
 
@@ -68,10 +68,22 @@ Consulta [la arquitectura propuesta, los contratos y los casos de aceptación](d
 Incluye el diseño preliminar de datos y los límites que deben respetarse al
 implementar los ocho módulos obligatorios.
 
-Rutas de administración disponibles: `/admin/catalog` y `/admin/inventory`.
-El catálogo público `/catalogo`, la portada y el POS consumen datos persistidos;
-el POS solo consulta artículos con precio, categoría activa, receta y stock.
-Las mutaciones administrativas usan sesiones con rol ADMIN y protección CSRF.
+Rutas funcionales locales: `/admin/catalog`, `/admin/inventory`,
+`/admin/settings` (IVA), `/pos`, `/invoices` y `/invoices/[invoiceId]`.
+El catálogo público `/catalogo`, la portada y el POS consumen datos
+persistidos; el POS solo consulta artículos con precio, categoría activa,
+receta y stock. El servidor calcula nuevamente precios, descuento, IVA y total.
+Los métodos de pago son exclusivamente simulados; no ingreses información
+bancaria ni datos personales reales. Las facturas se pueden consultar,
+imprimir y anular con motivo; la anulación requiere ADMIN y revierte los
+movimientos de stock una sola vez. Las mutaciones requieren CSRF e idempotencia
+cuando corresponda.
+
+Escenarios de QA simulados: tarjeta `sim_approved` / `sim_rejected`;
+transferencia `SIM-OK0001` (aprobación si la referencia sigue disponible) o
+`SIM-NO0001` (rechazo). El efectivo se expresa en centavos enteros por API.
+El catálogo de demostración no es la carta comercial real. Los intentos
+rechazados se guardan y no descuentan inventario.
 
 No usar precios, recetas, stock, horarios, contacto ni colores del Vibe Pack como
 datos reales hasta que una fuente oficial los confirme. Los datos comerciales de

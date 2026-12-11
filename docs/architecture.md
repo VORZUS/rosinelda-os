@@ -4,13 +4,15 @@ Este documento conserva los criterios de diseño y añade el mapa implementado
 localmente. El Vibe Pack oficial y los datos comerciales no confirmados siguen
 sin tratarse como valores reales.
 
-## Mapa implementado en la rama de catálogo/inventario
+## Mapa implementado localmente
 
 - `src/app/`: páginas públicas (`/`, `/catalogo`, `/catalogo/[slug]`), páginas
-  protegidas (`/admin`, `/admin/catalog`, `/admin/inventory`, `/admin/users`,
-  `/pos`) y API Route Handlers bajo `/api/v1`.
-- `src/components/admin/`: UI de gestión de categorías, productos, recetas e
-  inventario. `src/components/pos/` consume el catálogo vendible.
+  protegidas (`/admin`, `/admin/catalog`, `/admin/inventory`, `/admin/settings`,
+  `/admin/users`, `/pos`, `/invoices`, `/invoices/[invoiceId]`) y API Route
+  Handlers bajo `/api/v1`.
+- `src/components/admin/`: UI de gestión de categorías, productos, recetas,
+  inventario e IVA. `src/components/pos/` implementa carrito, checkout,
+  comprobante e historial.
 - `src/server/auth/`: sesiones, roles y CSRF existentes; los endpoints nuevos
   vuelven a comprobar ADMIN en el servidor.
 - `src/server/db/client.ts`: libSQL exclusivo de servidor. Usa
@@ -19,6 +21,10 @@ sin tratarse como valores reales.
 - `src/server/catalog/`: importador documentado, repositorio público que lee
   catálogo persistido y servicios para CRUD, recetas, ajustes de inventario y
   disponibilidad POS.
+- `src/server/transactions/`: checkout, pagos simulados, reintentos, anulaciones,
+  factura secuencial, consulta paginada y configuración IVA. Todas las
+  mutaciones ejecutan transacción `write`, revalidan sesión/rol dentro de ella
+  y aplican reintentos idempotentes limitados.
 - `src/lib/catalog/`: contratos Zod, filtrado y shape público compartido.
 - `db/migrations/0001_database_core.sql` y `0002_auth_security.sql`: núcleo y
   autenticación; `0003_catalog_inventory.sql`: estados/procedencia de catálogo,
@@ -27,6 +33,9 @@ sin tratarse como valores reales.
   idempotente del snapshot versionado. No lee rutas externas ni credenciales.
 - `tests/integration/catalog-inventory.test.ts`: importación, migración desde
   0002 poblada, CRUD, inventario, idempotencia y disponibilidad.
+- `tests/integration/transaction-engine.test.ts`: checkout, rechazo y reintento,
+  importes, secuencia, auditoría de IVA, stock, reverso, sesión, idempotencia,
+  concurrencia local entre escritores y recuperación de confirmación incierta.
 
 La migración 0003 reconstruye `products`; el ejecutor reconoce el marcador
 `-- migration: foreign_keys_off`, suspende FK antes de la transacción, verifica
@@ -38,8 +47,23 @@ disponibilidad desde los componentes de receta.
 El catálogo público obtiene productos y categorías de la base; el contenido
 general de historia/contacto continúa desde el snapshot y sujeto a sus
 confirmaciones. Las imágenes permanecen fuera del repositorio y no se sirven.
-Checkout, pagos, facturación, dashboard persistente y promociones aún no se
-implementan en esta fase.
+El POS relee precios, recetas e IVA dentro de la transacción de escritura.
+Los rechazos simulados persisten sin factura ni descuento de stock; la
+aprobación, número secuencial y consumo de receta se confirman juntos. La
+anulación conserva la factura, escribe auditoría y devuelve exactamente los
+movimientos de salida originales una sola vez. La concurrencia local se prueba
+con archivos SQLite y conexiones independientes; no acredita el comportamiento
+remoto de Turso.
+
+Rutas nuevas de la fase 3D: `POST /api/v1/checkout`,
+`POST /api/v1/checkout/{saleId}/payment-attempts`,
+`GET /api/v1/invoices`, `GET /api/v1/invoices/{invoiceId}`,
+`POST /api/v1/invoices/{invoiceId}/void` y
+`GET/PUT /api/v1/admin/settings/vat`. Los errores de escritura diferencian
+`WRITE_UNAVAILABLE` de `OUTCOME_UNKNOWN`; el cliente conserva la misma clave
+idempotente durante un reintento incierto.
+
+El dashboard persistente y las promociones aún no están implementados.
 
 ## Estado antes de la fase 3C
 

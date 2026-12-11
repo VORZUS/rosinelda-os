@@ -13,8 +13,8 @@ export default function PointOfSalePage() {
               Punto de venta
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-              Catálogo persistido y disponibilidad calculada desde las recetas.
-              El checkout aún no está habilitado.
+              Pedido, cobro simulado y comprobantes desde el catálogo persistido.
+              Los importes se recalculan y validan en el servidor.
             </p>
           </div>
         </FadeIn>
