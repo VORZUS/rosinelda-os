@@ -6,7 +6,9 @@
 
 Los siete HEX confirmados en el mensaje del propietario son obligatorios y sustituyen las propuestas de la Misión 07. El concepto «De la paila a la copa» se mantiene. El organizador confirmó que el Vibe Pack corresponde a los recursos entregados por Rosinelda.
 
-La carpeta autorizada `<workspace>\recursos\vibe-pack` no está presente en el entorno local; por ello no se encontró `rosinelda_logo_Color.svg`, `Guía visual · La Rosinelda.pdf` ni `MyriadPro-Bold.otf` en esa carpeta. No se leyó ni copió la fuente comercial encontrada fuera de esa ruta, no se derivó un logo de otro documento y no se intentó reconstruir la guía. Sin el SVG no es posible comprobar su seguridad ni publicarlo en `public/` de forma responsable.
+La carpeta autorizada apareció después de la primera inspección e incluye `rosinelda_logo_Color.svg`, `Guía visual · La Rosinelda.pdf` y `MyriadPro-Bold.otf`. Se leyó la guía, que confirma los siete HEX exactos, Myriad Pro comercial y Open Sans como alternativa. Solo se recibió el peso Bold; no se copió ni distribuyó el OTF porque falta confirmación de licencia web.
+
+El SVG se analizó como XML con DTD prohibido y resolución externa desactivada. El archivo contiene 37 trazados, cero scripts, cero atributos `on*`, cero `foreignObject`, cero referencias activas externas y cero imágenes embebidas. Su `viewBox` original es `0 0 2272 2364`. Antes de integrar, se verificó SHA-256 idéntico entre fuente y copia. Quedó publicado como recurso estático local en `public/brand/rosinelda-logo-color.svg`; los originales no se modificaron.
 
 La documentación disponible tampoco contiene las descripciones de los hallazgos `AUD-01` a `AUD-07`. No se asigna un resultado inventado a esos IDs. La revisión por temas de Misión 11 queda registrada aquí y en `OVERNIGHT_REPORT.md`.
 
@@ -28,19 +30,19 @@ El fondo blanco y los grandes bloques beige/celeste equilibran el rojo y amarill
 
 El OTF de Myriad Pro no se incorpora. Mientras no se confirme licencia web, el layout solicita Open Sans en Google Fonts y conserva una pila sans del sistema para fallback. Este recurso remoto requiere conexión del navegador; en modo sin conexión se usa el fallback.
 
-El componente de marca queda como texto «La Rosinelda» hasta recuperar el SVG autorizado. No se muestra un icono genérico como logotipo, no se redibuja el SVG y no se referencia una ruta de archivo inexistente. Cuando esté disponible, validar el XML antes de copiarlo: sin `<script>`, atributos `on*`, `foreignObject`, enlaces externos, recursos de imagen o entidades; conservar el `viewBox`, colores, trazados y proporciones.
+`src/components/brand/rosinelda-logo.tsx` usa el SVG oficial en EXPERIENCE, POS, Manager y autenticación, con el arte original sin redibujar. Se conserva el `viewBox`, colores, trazados y proporciones. Se solicita Open Sans a Google Fonts y se mantiene fallback sans del sistema para uso sin red.
 
 ## Superficies revisadas
 
-- **EXPERIENCE:** titular «De la paila a la copa», composición editorial, acentos cálidos y placeholder explícito. Solo usar medios con autorización específica para el concurso; autorización de concurso no equivale a publicación comercial permanente.
-- **POS:** tarjetas con nombre, precio y disponibilidad jerarquizados, pedido sticky, total destacado en marrón, controles de 44 px y estados diferenciados por icono/texto y color.
-- **MANAGER:** navegación con densidad operativa, cuatro métricas visualmente diferenciadas y estados de inventario/facturas; los datos siguen procediendo de la API persistente.
-- **Autenticación:** pantalla de acceso consistente con la paleta y controles existentes.
+- **EXPERIENCE:** titular «De la paila a la copa», composición editorial, acentos equilibrados y placeholder explícito. Se verificó escritorio (1600 px) y catálogo móvil (390 px). Solo usar medios con autorización específica para el concurso; autorización de concurso no equivale a publicación comercial permanente.
+- **POS:** tarjetas con nombre, precio y disponibilidad jerarquizados, pedido sticky en escritorio y resumen fijo con total en móvil, controles de 44 px y estados diferenciados por icono/texto y color. Se revisó a 320, 390 y 1366 px; «Revisar pedido» mueve foco al carrito, sin crear una venta.
+- **MANAGER:** navegación con densidad operativa, cuatro métricas diferenciadas, estados de inventario/facturas y estados vacíos; los datos siguen procediendo de la API persistente. Se revisó a 320, 390 y 1366 px.
+- **Autenticación:** la pantalla integra el SVG y conserva los controles existentes. El fixture de administrador inició sesión y llegó al dashboard local mediante el formulario protegido.
 
 La interacción especial que se menciona en las bases sigue sin detalle. Se conservan las interacciones existentes; no se crea una interacción oficial por suposición.
 
 ## Estado de entrega
 
-- Local: únicamente desarrollo y validación. No se publicó ni desplegó.
-- Vibe Pack: paleta recibida en el mensaje del propietario; archivos locales SVG/PDF ausentes; interacción aún no especificada.
-- Pendiente para integración total: restaurar los tres archivos dentro de la ruta autorizada, adjuntar las descripciones AUD-01…07 y obtener autorización separada de medios para concurso y publicación comercial.
+- Local: desarrollo y validación únicamente. El SVG está preparado como asset estático del repositorio; no se publicó ni desplegó.
+- Vibe Pack: PDF y SVG inspeccionados, paleta y logo integrados. Interacción mencionada en bases sin especificación disponible.
+- Pendiente: compartir criterios AUD-01…07, confirmar licencia web para Myriad Pro (si se pretende usarla) y documentar permisos separados de medios para concurso y publicación comercial.

@@ -4,7 +4,7 @@
 
 ## Progreso
 
-**Estimación: 94/100.** Es una estimación de alcance local, no un resultado de
+**Estimación: 95/100.** Es una estimación de alcance local, no un resultado de
 rúbrica ni autorización para desplegar. Las fases 3D, 3E y 4 están comprometidas
 localmente. La fase 5 tiene 37 casos PASS, 10 BLOCKED y 21 NOT RUN; el cierre
 requiere evidencia restante y materiales oficiales.
@@ -241,7 +241,7 @@ Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`.
 | PERF-03 | NOT RUN | PERF-04 | NOT RUN | ADM-01 | BLOCKED | ADM-02 | BLOCKED |
 | ADM-03 | PASS | ADM-04 | PASS | ADM-05 | BLOCKED | ADM-06 | BLOCKED |
 
-Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.test.ts`, `tests/unit/catalog-source.test.ts`, `tests/integration/transaction-engine.test.ts`, `tests/integration/database-core.test.ts`, `tests/integration/auth-security.test.ts`, `tests/integration/catalog-inventory.test.ts` y `tests/integration/dashboard.test.ts`. Las pruebas paralelas de concurrencia usan SQLite/libSQL local únicamente. `DASH-02` permanece NOT RUN: la nueva regresión cubre inclusión/exclusión en medianoche Guayaquil, pero no reproduce los dos importes exactos de F-CORTE. ADM-01/02/05/06 y UX-05 requieren material oficial no disponible (elegibilidad, Vibe Pack, pitch/enlaces, inscripción y flujo exacto). CAT-01 y WEB-03 requieren medios ficticios autorizados y un sandbox de entrega selectiva que no están disponibles. WEB-01 requiere datos de contacto aprobados que faltan. UX-01/03 requieren revisión autenticada de POS/Manager; el smoke de navegador autenticado fue bloqueado por aprobación manual y no se reintentó. ADM-03/04 se limita a repositorio/documentación y stack/oráculos locales; no valida entrega externa. `INV-04` permanece sin PASS: falta evidencia de alerta visible en dashboard. `PAG-04` pasa con tarjeta simulada, conciliación en panel y aserción de campos de pago sin datos de tarjeta.
+Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.test.ts`, `tests/unit/catalog-source.test.ts`, `tests/integration/transaction-engine.test.ts`, `tests/integration/database-core.test.ts`, `tests/integration/auth-security.test.ts`, `tests/integration/catalog-inventory.test.ts` y `tests/integration/dashboard.test.ts`. Las pruebas paralelas de concurrencia usan SQLite/libSQL local únicamente. `DASH-02` permanece NOT RUN: la regresión cubre inclusión/exclusión en medianoche Guayaquil, pero no reproduce los dos importes exactos de F-CORTE. ADM-01/02/05/06 y UX-05 requieren entregables oficiales no disponibles (elegibilidad, pitch/enlaces, inscripción y descripción exacta de interacción). CAT-01 y WEB-03 requieren medios ficticios autorizados y un sandbox de entrega selectiva que no están disponibles. WEB-01 requiere datos de contacto aprobados. UX-01/03 tuvieron revisión visual autenticada en esta misión, pero sus resultados esperados completos aún no se ejecutaron: UX-01 pide dimensiones exactas y fotos legibles; UX-03 incluye tablas, factura imprimible y visibilidad de acciones privadas. ADM-03/04 se limita a repositorio/documentación y stack/oráculos locales; no valida entrega externa. `INV-04` permanece sin PASS: falta evidencia de alerta visible en dashboard. `PAG-04` pasa con tarjeta simulada, conciliación en panel y aserción de campos de pago sin datos de tarjeta.
 
 ## Release candidate local
 
@@ -254,26 +254,30 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 
 ## Misión 11 · integración de identidad oficial y revisión local
 
-**Estado: paleta oficial aplicada localmente; integración total bloqueada por archivos ausentes.** La actualización del organizador confirma que la paleta indicada por el propietario es oficial. Los siete HEX exactos están aplicados como tokens compartidos y sustituyen las propuestas cromáticas históricas de la fase 4. La tipografía solicita Open Sans sin distribuir el OTF comercial; los componentes públicos, POS, Manager y acceso usan el sistema de tokens. El detalle de decisiones y contraste está en `docs/BRAND_INTEGRATION.md`.
+**Estado: paleta, PDF y SVG oficial integrados localmente; AUD-01…07 siguen pendientes de sus descripciones.** La guía visual confirma los siete HEX y Open Sans como alternativa si Myriad Pro no tiene licencia web. Los tokens oficiales sustituyen las propuestas históricas de la fase 4. El SVG se analizó como XML con DTD y resolución externa desactivadas; no contiene scripts, `on*`, `foreignObject`, referencias externas ni imágenes embebidas. La copia en `public/brand/rosinelda-logo-color.svg` es idéntica en SHA-256 al original. No se copió ni distribuyó el OTF comercial.
 
-- No existe `<workspace>\recursos\vibe-pack` en este entorno. El SVG y la guía visual no están disponibles para lectura, comprobación de seguridad o publicación local. No se integró un logotipo alternativo ni se copió Myriad Pro. El propietario indicó que restaurará la carpeta y enviará AUD-01…07; se continuará cuando esos materiales aparezcan.
-- Navegador local: EXPERIENCE en escritorio (1366 px) y catálogo en móvil (390 px); no hubo desbordamiento horizontal en catálogo. El filtro por categoría cambió a 8 productos. Se verificó la etiqueta de placeholder en vez de servir fotografía sin autorización. La página del POS redirige al acceso protegido.
-- Se intentó una sola sesión con el fixture local documentado; el servidor devolvió «No se pudo validar la solicitud» pese a responder `GET /api/v1/auth/csrf` con 200. No se eludió el flujo. Revisión visual autenticada de POS y Manager queda BLOCKED; esta observación tampoco demuestra una falla definitiva de credenciales o autorización.
-- La matriz de 68 casos de aceptación no contiene IDs `AUD-*`; no se atribuyen ni inventan sus criterios. Los resultados específicos de esta misión se clasifican en la matriz complementaria siguiente; los estados canónicos de los 68 casos no cambian por una revisión superficial.
+- `RosineldaLogo` integra el asset en EXPERIENCE, POS, Manager y autenticación. `documentacion/DESIGN_MASTER.md` distingue dirección M07 histórica de identidad M11 oficial.
+- Navegador local: EXPERIENCE escritorio (1600 px) y catálogo móvil (390 px), con filtro funcional; Manager y POS escritorio (1366 px) y estrechos (320/390 px). Sin overflow horizontal. Los datos Manager están vacíos y los cinco productos POS son fixtures sintéticos de QA. No se creó una venta ni factura.
+- El login local con fixture de administrador fue exitoso tras esperar la preparación del token CSRF y redirigió a `/admin`; `/pos` autenticado cargó el catálogo. No se eludió la protección.
+- Se añadió resumen fijo para pedido/total en POS móvil y enlace «Revisar pedido» con foco al encabezado del carrito; revisión a 320 y 390 px confirmó visibilidad y scroll/foco. Respeta movimiento reducido.
+- Se preservan placeholders de fotos: la guía no concede permiso para reutilización ni diferencia sus alcances; falta autorización separada para concurso y publicación comercial.
+- La matriz canónica de 68 casos no contiene IDs `AUD-*`; no se atribuyen criterios inventados. Los resultados de misión 11 están en la matriz complementaria. No se cambió el JSON fuente.
 
 | Comprobación M11 | Estado | Evidencia / límite |
 |---|---|---|
 | Siete tokens HEX oficiales exactos | PASS | Prueba `tests/unit/brand-tokens.test.ts`. |
 | Contraste de combinaciones de texto usadas | PASS | Prueba unitaria: ratios AA seleccionados; no sustituye auditoría integral. |
-| EXPERIENCE pública escritorio y catálogo responsive a 390 px | PASS | Navegador local; sin overflow horizontal; filtro funcional. |
-| Integración y seguridad del SVG oficial | BLOCKED | El SVG no está en la ruta autorizada. |
-| Inspección de la guía visual y cierre de AUD-01…07 | BLOCKED | PDF y criterios AUD no disponibles al momento de esta revisión. |
-| Inicio de sesión para revisar POS/Manager visualmente | BLOCKED | Respuesta de validación de solicitud; se conservó la protección. |
+| Guía PDF y colores oficiales | PASS | PDF inspeccionado; los siete valores coinciden. |
+| Integración y seguridad del SVG oficial | PASS | Parseo seguro y hash original/copía idéntico. |
+| EXPERIENCE, POS y Manager responsive con logo | PASS | Navegador local; 320/390/1366 px (EXPERIENCE también a 1600 px); sin overflow. |
+| Resumen del carrito móvil y navegación al pedido | PASS | El total sigue visible; el CTA desplaza y enfoca el encabezado. Sin cobro. |
+| Login del fixture local y acceso protegido | PASS | Sesión obtenida mediante formulario; dashboard y POS cargaron. |
+| Hallazgos AUD-01…07 y cierre de sus criterios | BLOCKED | Las descripciones no están en los documentos ni se han recibido todavía. |
 | Uso de Myriad Pro bajo licencia web | NOT RUN | Se usa Open Sans; licencia web de Myriad no confirmada. |
 | Auditoría completa de teclado, lector y árbol accesible | NOT RUN | Pruebas automáticas de contraste no implican auditoría de accesibilidad completa. |
 | Autorización de foto para concurso y comercio permanente | BLOCKED | No se recibió evidencia de alcance; solo placeholder. |
 
-- Verificación M11: `npx vitest run` — 82 PASS, 1 omitida; `npm run lint` — sin errores ni avisos tras documentar el uso de fuente en el layout común; `npm run typecheck`, `npm run build` (33 rutas) y `git diff --check` — PASS. `npm audit` no se repitió; el intento de la fase 3D quedó bloqueado por acceso de red al endpoint npm.
-- Commits locales de M11: `0863ecc` (`feat: apply official Rosinelda brand tokens`) contiene la implementación y regresión de tokens. Documentación e informe se guardan en un commit local independiente. `documentacion/DESIGN_MASTER.md` está fuera del repositorio Git de `aplicacion`; se actualizó localmente pero no puede incluirse en ese commit.
-- Estado: no se publicó ni desplegó; no se conectó a producción ni se modificó el JSON fuente de los 68 casos. No se incorporaron medios comerciales.
-- Siguiente paso: restaurar los materiales a la ruta autorizada y compartir criterios AUD para analizarlos y cerrar las tareas. Luego integrar el SVG después de inspección, revisar POS/Manager con acceso local válido, completar auditorías accesibles, reclasificar solo los casos con evidencia y solicitar auditoría independiente antes de cualquier entrega.
+- Verificación M11 tras la integración: `npx vitest run` — 82 PASS, 1 omitida; `npm run lint`, `npm run typecheck`, `npm run build` (33 rutas) y `git diff --check` — PASS. `npm audit --audit-level=moderate` — BLOCKED por respuesta inaccesible de `registry.npmjs.org`; no se obtuvo un reporte de vulnerabilidades.
+- Commits locales M11: `0863ecc` (tokens y experiencia), `0504f8d` (documentación), `87364c3` (SVG oficial y resumen POS móvil), más este checkpoint de documentación. `documentacion/DESIGN_MASTER.md` está fuera del repositorio Git de `aplicacion`; se actualizó localmente y no puede incluirse en estos commits.
+- Estado: el logo queda como asset local del repositorio para la entrega; no se publicó ni desplegó, no se conectó a producción ni se modificó el JSON fuente de los 68 casos. No se incorporaron fotografías comerciales ni el OTF.
+- Siguiente paso: recibir y corregir AUD-01…07 con sus criterios verificables, solicitar evidencia de alcance de medios, completar auditoría accesible y de seguridad, habilitar `npm audit` y reclasificar solo casos con evidencia antes de auditoría independiente o cualquier entrega.

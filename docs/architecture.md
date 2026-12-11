@@ -1,8 +1,8 @@
 # ROSINELDA OS: arquitectura y criterios
 
 Este documento conserva los criterios de diseño y añade el mapa implementado
-localmente. El Vibe Pack oficial y los datos comerciales no confirmados siguen
-sin tratarse como valores reales.
+localmente. La paleta oficial M11 y el SVG verificado se aplican en la interfaz;
+los datos comerciales y medios fotográficos no autorizados siguen bloqueados.
 
 ## Mapa implementado localmente
 
@@ -33,6 +33,9 @@ sin tratarse como valores reales.
   catálogo público, exclusión de rutas operativas y `IceCreamShop` JSON-LD con
   datos documentados. La variable usa localhost solo en entorno local hasta
   que el dominio público se confirme.
+- `src/components/brand/rosinelda-logo.tsx` y
+  `public/brand/rosinelda-logo-color.svg`: componente accesible y copia binaria
+  sin cambios del logo oficial inspeccionado. No se incluye Myriad Pro.
 - `src/app/api/v1/dashboard`: métricas de ADMIN; `src/app/api/v1/admin/promotions`
   y `/api/v1/admin/public-content`: edición ADMIN con CSRF. Se usan las tablas
   `promotions`, `site_pages` y `site_page_blocks` existentes en el núcleo.
