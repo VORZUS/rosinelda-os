@@ -100,4 +100,50 @@ describe("persistent dashboard", () => {
     expect(parseGuayaquilRange("2026-12-12", "2026-12-11")).toBeNull();
     expect(parseGuayaquilRange("2025-01-01", "2026-12-31")).toBeNull();
   });
+
+  it("includes the Guayaquil midnight boundary and excludes the next midnight", async () => {
+    await withDatabase(async (client) => {
+      const range = parseGuayaquilRange("2026-12-12", "2026-12-12")!;
+      const before = range.from - 1;
+      const midnight = range.from;
+      const nextMidnight = range.to;
+      const order = (simulationToken: "sim_approved") => ({
+        items: [{ productId: "P-COPA", quantity: 1, expectedUnitPriceCents: 300 }],
+        discountBps: 0,
+        customer: { kind: "FINAL" as const },
+        payment: { method: "CARD" as const, simulationToken },
+      });
+
+      await checkout(client, cashier, order("sim_approved"), "dash-before-midnight-001", before);
+      await checkout(client, cashier, order("sim_approved"), "dash-midnight-001", midnight);
+      await checkout(client, cashier, order("sim_approved"), "dash-next-midnight-001", nextMidnight);
+
+      const summary = await getDashboardSummary(client, range);
+      expect(summary.range).toEqual({ from: midnight, to: nextMidnight });
+      expect(summary.invoiceCount).toBe(1);
+      expect(summary.salesCount).toBe(1);
+      expect(summary.revenueCents).toBe(345);
+      expect(summary.paymentMethods).toEqual([
+        { method: "CARD", saleCount: 1, revenueCents: 345 },
+      ]);
+      expect(summary.invoices).toHaveLength(1);
+      expect(summary.invoices[0].issuedAt).toBe(new Date(midnight).toISOString());
+
+      const payment = await client.execute({
+        sql: `SELECT method, status, amount_cents, cash_received_cents,
+                     cash_change_cents, transfer_ref, decline_code
+              FROM payments WHERE created_at = ?`,
+        args: [midnight],
+      });
+      expect(payment.rows).toEqual([{
+        method: "CARD",
+        status: "APPROVED",
+        amount_cents: 345,
+        cash_received_cents: null,
+        cash_change_cents: null,
+        transfer_ref: null,
+        decline_code: null,
+      }]);
+    });
+  });
 });

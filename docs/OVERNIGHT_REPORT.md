@@ -1,13 +1,13 @@
 # ROSINELDA OS · informe de desarrollo local
 
-**Actualizado:** 2026-12-11 · **Fase en curso:** 3D · **Rama:** `feature/catalog-inventory`
+**Actualizado:** 2026-12-11 · **Fase en curso:** QA local (fase 5) · **Rama:** `feature/transaction-engine`
 
 ## Progreso
 
-**Estimación: 40/100.** Es una estimación de alcance funcional, no un resultado
-de rúbrica. Foundation, experiencia pública, persistencia, autenticación y
-catálogo/inventario tienen implementación local; checkout, facturación y el
-dashboard de datos siguen pendientes.
+**Estimación: 93/100.** Es una estimación de alcance local, no un resultado de
+rúbrica ni autorización para desplegar. Las fases 3D, 3E y 4 están comprometidas
+localmente. La fase 5 tiene 37 casos PASS, 5 BLOCKED y 26 NOT RUN; el cierre
+requiere evidencia restante y materiales oficiales.
 
 ## Estado por fases
 
@@ -17,10 +17,10 @@ dashboard de datos siguen pendientes.
 | 3A Database Core | Completada | `a7db3bf57ae10caaa8520625f55606df9b61d844`; QA local descrita en `database-core-qa.md`. |
 | 3B Auth & Security | Completada | `9692eac9b192f4d17a217125c73f6add39c8aef7`; 58 pruebas pasaron y una prueba de fuente opcional se omitió. |
 | 3C Catalog & Inventory | Completada localmente | `d6ece41e867e3eaf3178ba117cd9d0506d82ce1d` en `feature/catalog-inventory`. |
-| 3D Transaction Engine & POS | Pendiente | El POS consume el catálogo persistido; no hay checkout comercial. |
-| 3E Management Dashboard | Pendiente | Hay estructura visual; aún no hay indicadores reconciliados con ventas. |
-| 4 Premium Visual Experience | Pendiente | El Vibe Pack oficial no está verificado; no se inventará. |
-| 5 Local QA & Release Candidate | Pendiente | No hay evidencia completa de los 68 casos. |
+| 3D Transaction Engine & POS | Completada localmente | `98b608d`; fixture F-VENTA, reintento, factura, anulación, rollback e idempotencia probados en SQLite local. |
+| 3E Management Dashboard | Completada localmente | `0279263`; resumen persistido, conciliación, rango Guayaquil, anuncios y promociones; integración local. |
+| 4 Premium Visual Experience | Completada localmente | `ad3e431`; portada editorial, tokens provisionales, SEO y revisión responsive pública. |
+| 5 Local QA & Release Candidate | En curso | Matriz de 68 casos en este informe; 37 PASS, 5 BLOCKED, 26 NOT RUN. |
 
 ## Fuentes y decisiones iniciales
 
@@ -213,12 +213,12 @@ El resumen del dashboard concilia ventas vigentes y anulaciones sobre una sola i
 - Revisión en navegador: portada y catálogo en 320, 390, 768 y 1366 px sin desbordamiento horizontal; una sola cabecera H1; filtros del catálogo presentes; canonical, OG, robots y sitemap revisados. No se hizo una auditoría completa de accesibilidad ni de las superficies POS/Manager en navegador.
 - No se copiaron ni sirvieron medios originales: el manifiesto no autoriza su publicación y no se inventó el Vibe Pack. No se publicaron contactos o dirección exacta que no estén verificados. Tokens fácilmente reemplazables.
 - Rutas SEO añadidas: `/robots.txt`, `/sitemap.xml`; metadatos en `/`, `/catalogo` y `/catalogo/[slug]`.
-- Verificación local: Vitest — 79 aprobadas, 1 omitida; lint, typecheck y build — pasaron; `git diff --check` — pasó. El build genera 33 rutas y contiene las rutas de dashboard, POS, facturas, catálogo y contenido administrativo. `npm audit` no pudo consultar el registro de advisories por la restricción de red.
+- Verificación local: Vitest — 80 aprobadas, 1 omitida; lint, typecheck y build — pasaron; `git diff --check` — pasó. El build genera 33 rutas y contiene las rutas de dashboard, POS, facturas, catálogo y contenido administrativo. `npm audit` no pudo consultar el registro de advisories por la restricción de red.
 - Avance estimado: 93%. Completadas: 3D, 3E y fase 4 local. Pendiente: cierre de QA fase 5 y entrega del Vibe Pack oficial. Faltan revisión completa de accesibilidad, POS/Manager en tamaños reales y auditoría HTTP autenticada.
 
 ## Fase 5 · matriz local de aceptación
 
-Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`. `PASS` significa que existe una prueba automatizada local o evidencia directa que cubre el criterio principal del caso; no certifica Turso remoto ni un ciclo completo con actores humanos. `BLOCKED` indica que el artefacto oficial requerido no existe en el repositorio disponible. `NOT RUN` indica que no se obtuvo evidencia equivalente suficiente. No hubo casos `FAIL` en las verificaciones ejecutadas. Conteo: 36 PASS, 5 BLOCKED, 27 NOT RUN, 0 FAIL.
+Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`. `PASS` significa que existe una prueba automatizada local o evidencia directa que cubre el criterio principal del caso; no certifica Turso remoto ni un ciclo completo con actores humanos. `BLOCKED` indica que el artefacto oficial requerido no existe en el repositorio disponible. `NOT RUN` indica que no se obtuvo evidencia equivalente suficiente. No hubo casos `FAIL` en las verificaciones ejecutadas. Conteo: 37 PASS, 5 BLOCKED, 26 NOT RUN, 0 FAIL.
 
 | Caso | Estado | Caso | Estado | Caso | Estado | Caso | Estado |
 |---|---|---|---|---|---|---|---|
@@ -228,7 +228,7 @@ Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`.
 | CAT-05 | PASS | CAT-06 | PASS | POS-01 | PASS | POS-02 | PASS |
 | POS-03 | NOT RUN | POS-04 | PASS | MON-01 | PASS | MON-02 | PASS |
 | MON-03 | NOT RUN | PAG-01 | PASS | PAG-02 | PASS | PAG-03 | PASS |
-| PAG-04 | NOT RUN | PAG-05 | PASS | FAC-01 | PASS | FAC-02 | PASS |
+| PAG-04 | PASS | PAG-05 | PASS | FAC-01 | PASS | FAC-02 | PASS |
 | FAC-03 | PASS | FAC-04 | NOT RUN | INV-01 | PASS | INV-02 | PASS |
 | INV-03 | PASS | INV-04 | NOT RUN | DASH-01 | PASS | DASH-02 | NOT RUN |
 | DASH-03 | PASS | DASH-04 | NOT RUN | ROL-01 | PASS | ROL-02 | PASS |
@@ -242,13 +242,13 @@ Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`.
 | PERF-03 | NOT RUN | PERF-04 | NOT RUN | ADM-01 | BLOCKED | ADM-02 | BLOCKED |
 | ADM-03 | PASS | ADM-04 | PASS | ADM-05 | BLOCKED | ADM-06 | BLOCKED |
 
-Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.test.ts`, `tests/unit/catalog-source.test.ts`, `tests/integration/transaction-engine.test.ts`, `tests/integration/database-core.test.ts`, `tests/integration/auth-security.test.ts`, `tests/integration/catalog-inventory.test.ts` y `tests/integration/dashboard.test.ts`. Las pruebas paralelas de concurrencia usan SQLite/libSQL local únicamente. `DASH-02` permanece NOT RUN porque validar rangos válidos no demuestra un corte en el borde de medianoche de Guayaquil. ADM-01/02/05/06 y UX-05 requieren material o especificación oficial no disponible (elegibilidad, Vibe Pack, pitch/enlaces, inscripción y flujo exacto). ADM-03/04 se limita a repositorio/documentación y stack/oráculos locales; no valida entrega externa. `PAG-04`, `INV-04` y WEB-03 permanecen sin PASS: las pruebas existentes no demuestran aprobación simulada de tarjeta bajo ese caso, alerta visible en dashboard y entrega selectiva HTTP de medios autorizados, respectivamente.
+Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.test.ts`, `tests/unit/catalog-source.test.ts`, `tests/integration/transaction-engine.test.ts`, `tests/integration/database-core.test.ts`, `tests/integration/auth-security.test.ts`, `tests/integration/catalog-inventory.test.ts` y `tests/integration/dashboard.test.ts`. Las pruebas paralelas de concurrencia usan SQLite/libSQL local únicamente. `DASH-02` permanece NOT RUN: la nueva regresión cubre inclusión/exclusión en medianoche Guayaquil, pero no reproduce los dos importes exactos de F-CORTE. Los casos ADM-01/02/05/06 y UX-05 requieren material o especificación oficial no disponible (elegibilidad, Vibe Pack, pitch/enlaces, inscripción y flujo exacto). ADM-03/04 se limita a repositorio/documentación y stack/oráculos locales; no valida entrega externa. `INV-04` y WEB-03 permanecen sin PASS: falta evidencia de alerta visible en dashboard y entrega selectiva HTTP de medios autorizados. `PAG-04` pasa con tarjeta simulada, conciliación en panel y aserción de campos de pago sin datos de tarjeta.
 
 ## Release candidate local
 
-- Commits de fases previas: `98b608d` (3D) y `0279263` (3E). Commit de fase 4 pendiente de registrar tras el cierre del informe.
+- Commits locales: `98b608d` (3D), `0279263` (3E) y `ad3e431` (4). Se añadirá un checkpoint de QA independiente al cerrar esta ronda de regresiones.
 - Rutas locales: `/`, `/catalogo`, `/catalogo/[slug]`, `/pos`, `/admin`, `/admin/public-content`, `/invoices`, `/invoices/[invoiceId]`; APIs detalladas en `docs/architecture.md`.
 - Estado de repositorio al corte de fase 4: solo cambios locales; sin push, despliegue, migraciones remotas, medios publicados o credenciales reales.
 - Ejecución: desde `aplicacion`, crear `.env.local` a partir de `.env.example` con una base SQLite local desechable; ejecutar `npm install`, `npm run db:migrate`, `npm run dev`. Ver README para datos demo y comandos de pruebas.
-- Verificaciones de release: Vitest 79 aprobadas, 1 omitida; lint/typecheck/build correctos; `git diff --check` correcto. `npm audit` bloqueado por falta de acceso al endpoint. No se declara probado Turso remoto.
-- Pendiente antes de desplegar: ejecutar los 27 casos NOT RUN y desbloquear los 5 BLOCKED cuando estén los materiales oficiales; sustituir tokens cuando se entregue Vibe Pack oficial; confirmar dominio e información comercial; auditoría HTTP autenticada y CSRF en navegador; revisar POS/Manager responsive y accesibilidad; habilitar auditoría npm con red; revisión independiente del RC. El Vibe Pack permanece pendiente.
+- Verificaciones de release: Vitest 80 aprobadas, 1 omitida; lint/typecheck/build correctos; `git diff --check` correcto. `npm audit` bloqueado por falta de acceso al endpoint. No se declara probado Turso remoto.
+- Pendiente antes de desplegar: ejecutar los 26 casos NOT RUN y desbloquear los 5 BLOCKED cuando estén los materiales oficiales; sustituir tokens cuando se entregue Vibe Pack oficial; confirmar dominio e información comercial; auditoría HTTP autenticada y CSRF en navegador; revisar POS/Manager responsive y accesibilidad; habilitar auditoría npm con red; revisión independiente del RC. El Vibe Pack permanece pendiente.
