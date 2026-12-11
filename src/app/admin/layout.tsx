@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 
 import { requirePageRole } from "@/server/auth/next";
 
@@ -7,6 +8,7 @@ async function AdminAccess({
 }: {
   children: ReactNode;
 }) {
+  await connection();
   await requirePageRole(["ADMIN"]);
   return children;
 }

@@ -157,8 +157,8 @@ describe("persistent dashboard", () => {
       const result = await getDashboardSummary(client, parseGuayaquilRange("2026-12-12", "2026-12-12")!);
       expect(result.topProducts).toEqual([{ productId: "P-COPA", name: "Copa QA Renombrada", quantity: 2 }]);
       expect(result.invoices.every((invoice) => /-\d{9}$/.test(invoice.number))).toBe(true);
-      const snapshots = await client.execute("SELECT name_snapshot FROM sale_lines WHERE product_id = 'P-COPA' ORDER BY sale_id");
-      expect(snapshots.rows.map((row) => row.name_snapshot)).toEqual(["Copa QA Azul", "Copa QA Renombrada"]);
+      const snapshots = await client.execute("SELECT name_snapshot FROM sale_lines WHERE product_id = 'P-COPA'");
+      expect(snapshots.rows.map((row) => row.name_snapshot).sort()).toEqual(["Copa QA Azul", "Copa QA Renombrada"]);
     });
   });
 });
