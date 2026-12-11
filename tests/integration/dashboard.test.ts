@@ -146,4 +146,19 @@ describe("persistent dashboard", () => {
       }]);
     });
   });
+
+  it("keeps renamed products together in rankings and uses nine digit invoice display", async () => {
+    await withDatabase(async (client) => {
+      const item = { productId: "P-COPA", quantity: 1, expectedUnitPriceCents: 300 };
+      const order = { items: [item], discountBps: 0, expectedVatBps: 1500, customer: { kind: "FINAL" as const }, payment: { method: "CARD" as const, simulationToken: "sim_approved" as const } };
+      await checkout(client, cashier, order, "dashboard-rename-before-001", now);
+      await client.execute("UPDATE products SET name = 'Copa QA Renombrada' WHERE id = 'P-COPA'");
+      await checkout(client, cashier, order, "dashboard-rename-after-001", now + 1);
+      const result = await getDashboardSummary(client, parseGuayaquilRange("2026-12-12", "2026-12-12")!);
+      expect(result.topProducts).toEqual([{ productId: "P-COPA", name: "Copa QA Renombrada", quantity: 2 }]);
+      expect(result.invoices.every((invoice) => /-\d{9}$/.test(invoice.number))).toBe(true);
+      const snapshots = await client.execute("SELECT name_snapshot FROM sale_lines WHERE product_id = 'P-COPA' ORDER BY sale_id");
+      expect(snapshots.rows.map((row) => row.name_snapshot)).toEqual(["Copa QA Azul", "Copa QA Renombrada"]);
+    });
+  });
 });

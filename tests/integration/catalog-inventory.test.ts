@@ -39,6 +39,10 @@ async function withDatabase(test: (client: Client) => Promise<void>) {
   try {
     await runMigrations(client);
     await seedDemoData(client);
+    await client.execute({
+      sql: "INSERT INTO sessions (id, token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+      args: [admin.sessionId, new Uint8Array(32).fill(8), admin.userId, Date.UTC(2026, 11, 11), admin.expiresAt],
+    });
     await test(client);
   } finally {
     client.close();

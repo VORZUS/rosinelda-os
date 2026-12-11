@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Client } from "@libsql/client";
+import { formatInvoiceNumber } from "../../lib/invoices/format-invoice-number";
 
 export interface DashboardRange {
   from: number;
@@ -56,13 +57,17 @@ export async function getDashboardSummary(client: Client, range: DashboardRange)
       }),
       tx.execute({
         sql: `
-          SELECT l.product_id AS product_id, l.name_snapshot AS name,
+          SELECT l.product_id AS product_id,
+                 (SELECT history.name_snapshot FROM sale_lines history
+                  JOIN invoices recent ON recent.sale_id = history.sale_id
+                  WHERE history.product_id = l.product_id
+                  ORDER BY recent.issued_at DESC, recent.id DESC LIMIT 1) AS name,
                  SUM(l.quantity) AS quantity
           FROM invoices i
           JOIN sale_lines l ON l.sale_id = i.sale_id
           LEFT JOIN invoice_voids v ON v.invoice_id = i.id
           WHERE i.issued_at >= ? AND i.issued_at < ? AND v.invoice_id IS NULL
-          GROUP BY l.product_id, l.name_snapshot
+          GROUP BY l.product_id
           ORDER BY quantity DESC, name COLLATE NOCASE, product_id LIMIT 8
         `,
         args,
@@ -115,7 +120,7 @@ export async function getDashboardSummary(client: Client, range: DashboardRange)
       })),
       invoices: invoices.rows.map((row) => ({
         invoiceId: stringValue(row.invoice_id),
-        number: `${stringValue(row.series)}-${numberValue(row.fiscal_year)}-${String(numberValue(row.sequence_number)).padStart(6, "0")}`,
+        number: formatInvoiceNumber(stringValue(row.series), numberValue(row.fiscal_year), numberValue(row.sequence_number)),
         issuedAt: new Date(numberValue(row.issued_at)).toISOString(),
         customerName: stringValue(row.customer_name),
         totalCents: numberValue(row.total_cents),

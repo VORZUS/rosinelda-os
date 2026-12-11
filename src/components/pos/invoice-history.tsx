@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
 
 type InvoiceSummary = {
   invoiceId: string;
@@ -100,7 +101,7 @@ export function InvoiceHistory({ initial }: { initial: PageResult }) {
                         className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
                         href={`/invoices/${encodeURIComponent(invoice.invoiceId)}`}
                       >
-                        {invoice.series}-{invoice.fiscalYear}-{String(invoice.sequenceNumber).padStart(9, "0")}
+                        {formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber)}
                       </Link>
                     </td>
                     <td className="py-3 pr-4 text-muted">

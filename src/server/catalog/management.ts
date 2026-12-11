@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Client, Transaction } from "@libsql/client";
 
 import { AuthError, assertRole, type AuthenticatedUser } from "../auth/service";
+import { assertCurrentTransactionRole } from "../auth/transaction-authorization";
 import type {
   CategoryCreateInput,
   CategoryUpdateInput,
@@ -32,14 +33,8 @@ function assertAdmin(actor: AuthenticatedUser) {
   assertRole(actor, ["ADMIN"]);
 }
 
-async function assertActiveAdmin(transaction: Transaction, actorId: string) {
-  const result = await transaction.execute({
-    sql: "SELECT 1 FROM users WHERE id = ? AND role = 'ADMIN' AND active = 1",
-    args: [actorId],
-  });
-  if (result.rows.length === 0) {
-    throw new CatalogError("Se requiere una cuenta de administración activa.", 403, "FORBIDDEN");
-  }
+async function assertActiveAdmin(transaction: Transaction, actor: AuthenticatedUser, now: number) {
+  await assertCurrentTransactionRole(transaction, actor, ["ADMIN"], now);
 }
 
 async function writeAudit(
@@ -225,7 +220,7 @@ export async function createCategory(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     await assertCategoryOrderAvailable(transaction, input.sortOrder);
     const id = randomUUID();
     await transaction.execute({
@@ -273,7 +268,7 @@ export async function updateCategory(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const selected = await transaction.execute({
       sql: "SELECT id, sort_order, status FROM categories WHERE id = ?",
       args: [categoryId],
@@ -349,7 +344,7 @@ export async function createProduct(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const id = input.slug;
     const commercialStatus =
       input.priceCents !== null || input.description.length > 0
@@ -462,7 +457,7 @@ export async function updateProduct(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const selected = await transaction.execute({
       sql: `
         SELECT category_id, description, price_cents, sellable,
@@ -625,7 +620,7 @@ export async function updateProductRecipe(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const product = await transaction.execute({
       sql: "SELECT sellable FROM products WHERE id = ?",
       args: [productId],
@@ -718,7 +713,7 @@ export async function createInventoryItem(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const id = randomUUID();
     await transaction.execute({
       sql: `
@@ -803,7 +798,7 @@ export async function updateInventoryItem(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const selected = await transaction.execute({
       sql: "SELECT id FROM inventory_items WHERE id = ?",
       args: [inventoryItemId],
@@ -859,7 +854,7 @@ export async function adjustInventory(
   assertAdmin(actor);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const adjustmentHash = createHash("sha256")
       .update(
         JSON.stringify({

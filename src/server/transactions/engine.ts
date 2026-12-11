@@ -24,6 +24,7 @@ export interface CheckoutInput {
     expectedUnitPriceCents: number;
   }>;
   discountBps: number;
+  expectedVatBps?: number;
   customer: { kind: "FINAL" } | { kind: "FICTITIOUS"; ref: string };
   payment: PaymentInput;
 }
@@ -363,6 +364,9 @@ function normalizeCheckout(input: CheckoutInput): CheckoutInput {
   if (!Number.isSafeInteger(input.discountBps) || input.discountBps < 0 || input.discountBps > 10_000) {
     throw new TransactionError("El descuento debe estar entre 0 y 10000 puntos base.", 422, "INVALID_INPUT");
   }
+  if (input.expectedVatBps !== undefined && (!Number.isSafeInteger(input.expectedVatBps) || input.expectedVatBps < 0 || input.expectedVatBps > 10_000)) {
+    throw new TransactionError("El IVA esperado no es válido.", 422, "INVALID_INPUT");
+  }
   const itemsByProduct = new Map<
     string,
     { quantity: number; expectedUnitPriceCents: number }
@@ -449,10 +453,11 @@ function customerSnapshot(customer: CheckoutInput["customer"]) {
 
 function checkoutHash(input: CheckoutInput) {
   return hashCanonical({
-    version: 1,
+    version: 2,
     operation: "CHECKOUT",
     items: input.items,
     discountBps: input.discountBps,
+    expectedVatBps: input.expectedVatBps ?? null,
     customer: input.customer,
     payment: input.payment,
   });
@@ -804,6 +809,14 @@ export async function checkout(
     });
     const config = settings.rows[0];
     if (!config) throw new Error("Store settings are missing.");
+    const currentVatBps = numberValue(config.vat_bps);
+    if (input.expectedVatBps !== undefined && input.expectedVatBps !== currentVatBps) {
+      throw new TransactionError(
+        "El IVA cambió. Revisa el nuevo total antes de confirmar.",
+        409,
+        "VAT_CHANGED",
+      );
+    }
     const lines = input.items.map((item) => {
       const product = products.get(item.productId);
       if (!product) throw new Error("Validated product snapshot disappeared.");
@@ -815,7 +828,7 @@ export async function checkout(
     const calculation = calculateSale({
       lines,
       discountRateBps: input.discountBps,
-      taxRateBps: numberValue(config.vat_bps),
+      taxRateBps: currentVatBps,
     });
     if (
       calculation.subtotalCents > MAX_SALE_GROSS_CENTS ||

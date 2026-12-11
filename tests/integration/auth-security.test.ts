@@ -260,9 +260,12 @@ describe("authentication and role security", () => {
       expect(login.status).toBe("authenticated");
       if (login.status !== "authenticated") return;
 
+      const root = adminActor();
+      await client.execute("INSERT INTO sessions (id, token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)", [root.sessionId, new Uint8Array(32).fill(10), root.userId, qaTimestamp - 1, root.expiresAt]);
+
       await updateManagedUser(
         client,
-        adminActor(),
+        root,
         "cajero-a",
         { role: "ADMIN" },
         qaTimestamp + 1,
@@ -289,6 +292,7 @@ describe("authentication and role security", () => {
       );
       expect(rootLogin.status).toBe("authenticated");
       if (rootLogin.status !== "authenticated") return;
+      await client.execute("INSERT INTO sessions (id, token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)", [root.sessionId, new Uint8Array(32).fill(12), root.userId, qaTimestamp - 1, root.expiresAt]);
 
       await expect(
         updateManagedUser(client, root, root.userId, { active: false }, qaTimestamp + 1),
@@ -317,6 +321,7 @@ describe("authentication and role security", () => {
         qaTimestamp + 2,
       );
       const secondActor = asAdmin(secondAdmin);
+      await client.execute("INSERT INTO sessions (id, token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)", [secondActor.sessionId, new Uint8Array(32).fill(11), secondActor.userId, qaTimestamp, secondActor.expiresAt]);
       const cashier = await createManagedUser(
         client,
         secondActor,

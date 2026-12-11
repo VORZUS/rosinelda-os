@@ -6,6 +6,7 @@ import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/form";
+import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
 
 type Invoice = {
   invoiceId: string;
@@ -159,7 +160,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
       <CardHeader className="flex-row items-start justify-between gap-3">
         <div>
           <CardTitle>
-            {invoice.series}-{invoice.fiscalYear}-{String(invoice.sequenceNumber).padStart(9, "0")}
+            {formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber)}
           </CardTitle>
           <p className="mt-1 text-sm text-muted">
             {invoice.customer.name} · {new Date(invoice.issuedAt).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}

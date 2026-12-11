@@ -35,6 +35,7 @@ export const checkoutSchema = z
       )
       .max(1000),
     discountBps: z.number().int().optional().default(0),
+    expectedVatBps: z.number().int().min(0).max(10_000),
     customer: z
       .discriminatedUnion("kind", [
         z.object({ kind: z.literal("FINAL") }).strict(),

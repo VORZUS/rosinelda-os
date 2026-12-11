@@ -5,6 +5,7 @@ import type { Client, Transaction } from "@libsql/client";
 
 import { AuthError, assertRole, type AuthenticatedUser, type AuthRole } from "./service";
 import { hashPassword } from "./password-hash.mjs";
+import { assertCurrentTransactionRole } from "./transaction-authorization";
 
 export interface NewManagedUser {
   loginIdentifier: string;
@@ -26,14 +27,8 @@ export interface ManagedUser {
   createdAt: number;
 }
 
-async function assertActiveAdmin(transaction: Transaction, actorId: string) {
-  const result = await transaction.execute({
-    sql: "SELECT 1 FROM users WHERE id = ? AND role = 'ADMIN' AND active = 1",
-    args: [actorId],
-  });
-  if (result.rows.length === 0) {
-    throw new AuthError("Forbidden.", 403, "FORBIDDEN");
-  }
+async function assertActiveAdmin(transaction: Transaction, actor: AuthenticatedUser, now: number) {
+  await assertCurrentTransactionRole(transaction, actor, ["ADMIN"], now);
 }
 
 async function writeAudit(
@@ -104,7 +99,7 @@ export async function createManagedUser(
   const passwordHash = await hashPassword(input.password);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     await transaction.execute({
       sql: `
         INSERT INTO users
@@ -146,7 +141,7 @@ export async function updateManagedUser(
     changes.password === undefined ? undefined : await hashPassword(changes.password);
   const transaction = await client.transaction("write");
   try {
-    await assertActiveAdmin(transaction, actor.userId);
+    await assertActiveAdmin(transaction, actor, now);
     const selected = await transaction.execute({
       sql: `
         SELECT id, login_identifier, password_hash, role, active, created_at

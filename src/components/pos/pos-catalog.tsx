@@ -16,6 +16,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/form";
 import { calculateSale, DEFAULT_TAX_RATE_BPS } from "@/lib/money";
+import { parsePercentToBasisPoints } from "@/lib/money/discount-percent";
+import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
+import { historicalSaleAmounts, pendingOperationBelongsTo, rejectedSaleIsFrozen } from "@/lib/pos/operation-guard";
 import type { CheckoutResult } from "@/server/transactions/engine";
 
 type PosProduct = {
@@ -63,6 +66,7 @@ type ApiPayload<T> = { data: T } | { error: { code?: string; message: string } }
 type PaymentMethod = "CASH" | "CARD" | "TRANSFER";
 type CartLine = { product: PosProduct; quantity: number };
 type PendingOperation = {
+  ownerUserId: string;
   key: string;
   endpoint: string;
   body: unknown;
@@ -105,6 +109,7 @@ function readPendingOperation(): PendingOperation | null {
   const value = readStoredJson(pendingOperationStorageKey);
   if (
     !isRecord(value) ||
+    typeof value.ownerUserId !== "string" ||
     typeof value.key !== "string" ||
     !/^[a-zA-Z0-9-]{12,128}$/.test(value.key) ||
     typeof value.endpoint !== "string" ||
@@ -117,6 +122,7 @@ function readPendingOperation(): PendingOperation | null {
     return null;
   }
   return {
+    ownerUserId: value.ownerUserId,
     key: value.key,
     endpoint: value.endpoint,
     body: value.body,
@@ -160,10 +166,10 @@ function isCheckoutResult(value: unknown): value is CheckoutResult {
   );
 }
 
-function readOpenSale(): CheckoutResult | null {
+function readOpenSale(ownerUserId: string): CheckoutResult | null {
   const value = readStoredJson(openSaleStorageKey);
-  return isCheckoutResult(value) && value.payment.status === "REJECTED" && value.invoice === null
-    ? value
+  return isRecord(value) && value.ownerUserId === ownerUserId && isCheckoutResult(value.result) && value.result.payment.status === "REJECTED" && value.result.invoice === null
+    ? value.result
     : null;
 }
 
@@ -236,6 +242,7 @@ function apiErrorCode(payload: unknown) {
 
 export function PosCatalog() {
   const [products, setProducts] = useState<PosProduct[]>([]);
+  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [query, setQuery] = useState("");
   const [discountPercent, setDiscountPercent] = useState("0");
@@ -251,6 +258,8 @@ export function PosCatalog() {
   const [priceChanged, setPriceChanged] = useState(false);
   const [activeSale, setActiveSale] = useState<CheckoutResult | null>(null);
   const [pendingOperation, setPendingOperation] = useState<PendingOperation | null>(null);
+  const [pendingStorageBlocked, setPendingStorageBlocked] = useState(false);
+  const [openSaleBlocked, setOpenSaleBlocked] = useState(false);
   const [invoiceDetail, setInvoiceDetail] = useState<InvoiceDetail | null>(null);
   const [receiptError, setReceiptError] = useState("");
   const checkoutKey = useRef<{ fingerprint: string; key: string } | null>(null);
@@ -258,12 +267,28 @@ export function PosCatalog() {
 
   useEffect(() => {
     let active = true;
-    queueMicrotask(() => {
-      if (active) {
-        setPendingOperation(readPendingOperation());
-        setActiveSale(readOpenSale());
+    async function loadPosIdentity() {
+      try {
+        const response = await fetch("/api/v1/auth/session", { cache: "no-store", credentials: "same-origin" });
+        const payload = await response.json() as ApiPayload<{ user: { id: string } }>;
+        if (!response.ok || !("data" in payload) || typeof payload.data.user?.id !== "string") throw new Error("Inicia sesión para recuperar operaciones de caja.");
+        if (!active) return;
+        const owner = payload.data.user.id;
+        setSessionUserId(owner);
+        const pending = readPendingOperation();
+        setPendingOperation(pending);
+        setPendingStorageBlocked(sessionStorage.getItem(pendingOperationStorageKey) !== null && pending === null);
+        setActiveSale(readOpenSale(owner));
+        const stored = readStoredJson(openSaleStorageKey);
+        if (isRecord(stored) && stored.ownerUserId !== owner) {
+          setOpenSaleBlocked(true);
+          setSaleError("Existe un pedido rechazado asociado a otra identidad. Cierra sesión y vuelve a entrar con su propietario para reintentar.");
+        }
+      } catch (error) {
+        if (active) setPageError(error instanceof Error ? error.message : "No se pudo verificar la sesión de caja.");
       }
-    });
+    }
+    void loadPosIdentity();
     async function loadProducts() {
       try {
         const response = await fetch("/api/v1/pos/catalog", {
@@ -319,13 +344,12 @@ export function PosCatalog() {
         .sort((left, right) => left.product.name.localeCompare(right.product.name, "es")),
     [cart, products],
   );
-  const discountRateBps =
-    discountPercent.trim() === "" ? Number.NaN : Number(discountPercent) * 100;
+  const discountRateBps = parsePercentToBasisPoints(discountPercent);
   const paymentCashCents = parseCents(cashReceived);
   const preview = useMemo(() => {
     if (cartLines.length === 0) return { calculation: null, error: "" };
     try {
-      if (!Number.isSafeInteger(discountRateBps)) {
+      if (discountRateBps === null) {
         throw new RangeError("El descuento debe tener hasta dos decimales.");
       }
       return {
@@ -348,6 +372,7 @@ export function PosCatalog() {
   }, [cartLines, discountRateBps, vatRateBps]);
 
   function changeQuantity(productId: string, delta: number) {
+    if (rejectedSaleIsFrozen(activeSale?.payment.status) || pendingOperation) return;
     setCart((current) => {
       const next = { ...current };
       const quantity = (next[productId] ?? 0) + delta;
@@ -390,6 +415,9 @@ export function PosCatalog() {
   }
 
   async function sendOperation(operation: PendingOperation) {
+    if (!pendingOperationBelongsTo(operation.ownerUserId, sessionUserId)) {
+      throw new Error("Esta operación pertenece a otra identidad. Inicia sesión con su propietario para recuperarla.");
+    }
     const csrf = await getCsrfToken();
     const response = await fetch(operation.endpoint, {
       method: "POST",
@@ -405,7 +433,7 @@ export function PosCatalog() {
     const payload = (await response.json()) as ApiPayload<CheckoutResult>;
     if (!response.ok || !("data" in payload)) {
       const code = apiErrorCode(payload);
-      setPriceChanged(code === "PRICE_CHANGED");
+      setPriceChanged(code === "PRICE_CHANGED" || code === "VAT_CHANGED");
       const resultMayBeUncertain = response.ok || response.status >= 500 || code === "OUTCOME_UNKNOWN";
       if (!resultMayBeUncertain) {
         const cleared = removeStoredJson(pendingOperationStorageKey);
@@ -428,7 +456,7 @@ export function PosCatalog() {
 
     if (result.payment.status === "REJECTED") {
       try {
-        storeJson(openSaleStorageKey, result);
+        storeJson(openSaleStorageKey, { ownerUserId: operation.ownerUserId, result });
       } catch {
         setSaleError("El pago fue rechazado y la venta quedó guardada. Mantén esta pestaña abierta para reintentar el pago.");
       }
@@ -450,6 +478,7 @@ export function PosCatalog() {
       if (pendingOperation) {
         throw new Error("Recupera primero el resultado del cobro pendiente.");
       }
+      if (pendingStorageBlocked || openSaleBlocked) throw new Error("La caja conserva una operación pendiente que requiere a su propietario autenticado.");
       const payment = currentPayment();
       let endpoint = "/api/v1/checkout";
       let body: unknown;
@@ -471,7 +500,8 @@ export function PosCatalog() {
             quantity,
             expectedUnitPriceCents: product.priceCents,
           })),
-          discountBps: discountRateBps,
+          discountBps: discountRateBps!,
+          expectedVatBps: vatRateBps,
           customer: { kind: "FINAL" },
           payment,
         };
@@ -481,7 +511,8 @@ export function PosCatalog() {
         }
         key = checkoutKey.current.key;
       }
-      const operation = { endpoint, body, key };
+      if (!sessionUserId) throw new Error("Verifica la sesión antes de iniciar un cobro.");
+      const operation = { ownerUserId: sessionUserId, endpoint, body, key };
       storeJson(pendingOperationStorageKey, operation);
       setPendingOperation(operation);
       await sendOperation(operation);
@@ -496,6 +527,10 @@ export function PosCatalog() {
     const operation = pendingOperation ?? readPendingOperation();
     if (!operation) {
       setPendingOperation(null);
+      return;
+    }
+    if (!pendingOperationBelongsTo(operation.ownerUserId, sessionUserId)) {
+      setSaleError("El cobro pendiente pertenece a otra identidad. Se conserva hasta que vuelva su propietario.");
       return;
     }
     setSaleError("");
@@ -534,17 +569,22 @@ export function PosCatalog() {
             Hay un cobro cuyo resultado debe recuperarse antes de iniciar otra venta.
           </p>
           <p className="mt-1 text-sm text-muted">
-            La recuperación repetirá exactamente la misma operación con su clave de idempotencia.
+            {pendingOperationBelongsTo(pendingOperation.ownerUserId, sessionUserId) ? "La recuperación repetirá exactamente la misma operación con su clave de idempotencia." : "Esta operación pertenece a otra identidad; se conserva bloqueada hasta que vuelva su propietario."}
           </p>
           <Button
             className="mt-3"
-            disabled={submitting}
+            disabled={submitting || !pendingOperationBelongsTo(pendingOperation.ownerUserId, sessionUserId)}
             onClick={() => void recoverPendingOperation()}
             variant="secondary"
           >
             {submitting ? "Consultando…" : "Recuperar resultado del cobro"}
           </Button>
         </div>
+      ) : null}
+      {pendingStorageBlocked ? (
+        <p className="rounded-control border border-danger/30 bg-danger/5 p-4 text-sm text-danger" role="alert">
+          Hay una operación previa sin una identidad verificable. Se conserva bloqueada; no inicies otro cobro ni borres el estado de esta pestaña.
+        </p>
       ) : null}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)]">
         <Card className="overflow-hidden border-t-4 border-t-primary">
@@ -602,7 +642,7 @@ export function PosCatalog() {
                       </p>
                       <Button
                         className="mt-4 w-full"
-                        disabled={!product.available || submitting || pendingOperation !== null}
+                        disabled={!product.available || submitting || pendingOperation !== null || activeSale?.payment.status === "REJECTED"}
                         onClick={() => changeQuantity(product.id, 1)}
                         variant="secondary"
                       >
@@ -638,14 +678,14 @@ export function PosCatalog() {
                       <p className="text-xs text-muted">{formatPrice(product.priceCents)} c/u</p>
                     </div>
                     <div aria-label={`Cantidad de ${product.name}`} className="flex items-center gap-1">
-                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={pendingOperation !== null} onClick={() => changeQuantity(product.id, -1)} size="icon" variant="ghost">
+                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, -1)} size="icon" variant="ghost">
                         <Minus aria-hidden="true" size={15} />
                       </Button>
                       <span className="min-w-7 text-center text-sm tabular-nums">{quantity}</span>
-                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={pendingOperation !== null} onClick={() => changeQuantity(product.id, 1)} size="icon" variant="ghost">
+                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, 1)} size="icon" variant="ghost">
                         <Plus aria-hidden="true" size={15} />
                       </Button>
-                      <Button aria-label={`Quitar ${product.name} del pedido`} disabled={pendingOperation !== null} onClick={() => setCart((current) => {
+                      <Button aria-label={`Quitar ${product.name} del pedido`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => setCart((current) => {
                         const next = { ...current };
                         delete next[product.id];
                         return next;
@@ -662,12 +702,13 @@ export function PosCatalog() {
               <div>
                 <Label htmlFor="pos-discount">Descuento (%)</Label>
                 <Input
+                  disabled={activeSale?.payment.status === "REJECTED" || pendingOperation !== null}
                   id="pos-discount"
                   inputMode="decimal"
                   max="100"
                   min="0"
                   onChange={(event) => {
-                    setDiscountPercent(event.target.value);
+                    if (activeSale?.payment.status !== "REJECTED") setDiscountPercent(event.target.value);
                     checkoutKey.current = null;
                   }}
                   step="0.01"
@@ -749,35 +790,39 @@ export function PosCatalog() {
             {preview.error ? (
               <p className="text-sm text-danger" role="alert">{preview.error}</p>
             ) : null}
-            {preview.calculation ? (
+            {(activeSale?.payment.status === "REJECTED" || preview.calculation) ? (
+              (() => { const amounts = activeSale?.payment.status === "REJECTED" ? historicalSaleAmounts(activeSale.amounts) : preview.calculation!; return (
               <dl className="space-y-2 border-t border-border pt-4 text-sm">
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">Subtotal</dt>
-                  <dd className="tabular-nums">{formatPrice(preview.calculation.subtotalCents)}</dd>
+                  <dd className="tabular-nums">{formatPrice(amounts.subtotalCents)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">Descuento</dt>
-                  <dd className="tabular-nums">−{formatPrice(preview.calculation.discountCents)}</dd>
+                  <dd className="tabular-nums">−{formatPrice(amounts.discountCents)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">Base imponible</dt>
-                  <dd className="tabular-nums">{formatPrice(preview.calculation.taxableBaseCents)}</dd>
+                  <dd className="tabular-nums">{formatPrice(amounts.taxableBaseCents)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">IVA ({(vatRateBps / 100).toFixed(2)}%)</dt>
-                  <dd className="tabular-nums">{formatPrice(preview.calculation.taxCents)}</dd>
+                  <dd className="tabular-nums">{formatPrice(amounts.taxCents)}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 rounded-control bg-primary px-4 py-3 text-lg font-extrabold text-primary-foreground">
                   <dt>Total</dt>
-                  <dd className="tabular-nums">{formatPrice(preview.calculation.totalCents)}</dd>
+                  <dd className="tabular-nums">{formatPrice(amounts.totalCents)}</dd>
                 </div>
-                {paymentMethod === "CASH" && paymentCashCents !== null && paymentCashCents >= preview.calculation.totalCents ? (
+                {paymentMethod === "CASH" && paymentCashCents !== null &&
+                paymentCashCents >= (activeSale?.payment.status === "REJECTED"
+                  ? activeSale.amounts.totalCents
+                  : preview.calculation?.totalCents ?? Number.POSITIVE_INFINITY) ? (
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted">Vuelto</dt>
-                    <dd className="tabular-nums">{formatPrice(paymentCashCents - preview.calculation.totalCents)}</dd>
+                    <dd className="tabular-nums">{formatPrice(paymentCashCents - (activeSale?.payment.status === "REJECTED" ? activeSale.amounts.totalCents : preview.calculation!.totalCents))}</dd>
                   </div>
                 ) : null}
-              </dl>
+              </dl>); })()
             ) : null}
 
             {saleError ? (
@@ -785,13 +830,13 @@ export function PosCatalog() {
                 <p aria-live="assertive" className="rounded-control border border-danger/30 bg-danger/5 p-3 text-sm text-danger" role="alert">
                   {saleError}
                 </p>
-                {priceChanged ? (
+              {priceChanged ? (
                   <Button
                     className="w-full"
                     onClick={() => window.location.reload()}
                     variant="secondary"
                   >
-                    Actualizar catálogo
+                    Actualizar precios e IVA y reconfirmar
                   </Button>
                 ) : null}
               </>
@@ -800,15 +845,17 @@ export function PosCatalog() {
               <div className="rounded-control border border-warning/40 bg-warning/5 p-3">
                 <p className="text-sm font-semibold text-foreground">Pago rechazado; pedido conservado</p>
                 <p className="mt-1 text-xs text-muted">Intento {activeSale.payment.attemptNo} · {activeSale.payment.declineCode}</p>
+                <p className="mt-1 text-xs text-muted">El pedido y sus importes históricos están congelados. Para cambiarlo, finaliza esta venta con otro pago y luego inicia una venta nueva.</p>
               </div>
             ) : null}
             <Button
               className="w-full"
               disabled={
                 submitting ||
-                pendingOperation !== null ||
+                pendingOperation !== null || pendingStorageBlocked || openSaleBlocked ||
                 cartLines.length === 0 ||
                 !preview.calculation ||
+                activeSale?.payment.status === "REJECTED" ||
                 (paymentMethod === "CASH" && paymentCashCents === null)
               }
               onClick={() => void submitPayment(false)}
@@ -835,7 +882,7 @@ export function PosCatalog() {
             <div>
               <CardTitle>Comprobante emitido</CardTitle>
               <p className="mt-1 text-sm text-muted">
-                {activeSale.invoice.series}-{activeSale.invoice.fiscalYear}-{String(activeSale.invoice.sequenceNumber).padStart(9, "0")}
+                {formatInvoiceNumber(activeSale.invoice.series, activeSale.invoice.fiscalYear, activeSale.invoice.sequenceNumber)}
               </p>
             </div>
             <Button onClick={() => window.print()} variant="secondary">
@@ -886,7 +933,7 @@ export function PosCatalog() {
               Pedido · {activeCartCount} {activeCartCount === 1 ? "producto" : "productos"}
             </p>
             <p className="text-lg font-extrabold tabular-nums text-primary">
-              {preview.error ? "—" : formatPrice(preview.calculation?.totalCents ?? 0)}
+              {activeSale?.payment.status === "REJECTED" ? formatPrice(activeSale.amounts.totalCents) : preview.error ? "—" : formatPrice(preview.calculation?.totalCents ?? 0)}
             </p>
           </div>
           <Button className="shrink-0" onClick={reviewOrder}>

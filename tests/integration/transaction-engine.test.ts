@@ -250,6 +250,22 @@ describe("transaction engine", () => {
     });
   });
 
+  it("requires IVA reconfirmation for new checkout but preserves an existing sale snapshot", async () => {
+    await withDatabase(async (client) => {
+      await updateVatRate(client, admin, 500, now);
+      await expect(checkout(client, cashier, { ...qaCart, expectedVatBps: 1500 }, "checkout-vat-reconfirm-0001", now + 1))
+        .rejects.toMatchObject({ status: 409, code: "VAT_CHANGED" });
+      expect(await scalar(client, "SELECT COUNT(*) FROM sales")).toBe(0);
+
+      const approved = await checkout(client, cashier, { ...qaCart, expectedVatBps: 500, payment: { method: "CARD", simulationToken: "sim_approved" } }, "checkout-vat-current-0001", now + 2);
+      await updateVatRate(client, admin, 1500, now + 3);
+      const replay = await checkout(client, cashier, { ...qaCart, expectedVatBps: 500, payment: { method: "CARD", simulationToken: "sim_approved" } }, "checkout-vat-current-0001", now + 4);
+      expect(replay).toEqual(approved);
+      expect(replay.amounts.vatCents).toBe(25);
+      expect(await scalar(client, "SELECT COUNT(*) FROM invoices")).toBe(1);
+    });
+  });
+
   it("preserves fictitious customer data and immutable invoice line amounts", async () => {
     await withDatabase(async (client) => {
       const result = await checkout(
