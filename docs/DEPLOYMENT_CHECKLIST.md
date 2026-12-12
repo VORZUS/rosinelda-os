@@ -9,15 +9,19 @@
 3. En QA se conecta solo después de recibir autorización específica para ese entorno y carga datos ficticios. Producción no se conecta durante esta preparación.
 4. Configura `TURSO_DATABASE_URL` (`libsql://…`) y `TURSO_AUTH_TOKEN` exclusivamente como variables server-side. La app valida el protocolo y exige ambas variables.
 
-## 2. Migraciones: bloqueo técnico actual
+## 2. Migraciones
 
-El migrador disponible es local: `scripts/db/prepare-local.mjs` aplica migraciones a SQLite temporal, carga usuarios de prueba e importa el catálogo; `scripts/migrate-local.mjs` también exige una ruta absoluta de archivo local. **Ninguno es un migrador remoto de Turso. No ejecutar estos scripts contra producción ni cambiar su destino.**
+Valida primero con `node scripts/db/migrate.mjs --database <archivo temporal absoluto>`. El ejecutor aplica versiones en orden, registra checksums y rechaza cambios o huecos del historial. La reconstrucción de tablas de 0003 usa un único flujo libSQL en remoto y verifica referencias antes del commit. El comportamiento del flujo se probó sobre SQLite local. Falta probar el transporte y las restricciones del servicio en Turso QA.
 
-Antes de cualquier base remota, implementar y revisar por separado un migrador compatible con Turso/libSQL que incluya checksum/versiones, serialización de migración, fallo/rollback documentado, validación de foreign keys/triggers y registro de versiones. Validarlo con una base QA desechable y respaldo restaurable. En una futura ventana aprobada: tomar respaldo, revisar diff/versión pendiente, ejecutar migraciones una sola vez con identidad restringida, confirmar `schema_migrations`, restricciones, triggers y lectura/escritura de QA; luego repetir producción solo con aprobación explícita y procedimiento de rollback probado. No ejecutar seed ni importar Catalog Data en producción.
+En una ventana futura autorizada, detén escrituras, verifica respaldo restaurable y ejecuta desde una única sesión de mantenimiento con credenciales propias del entorno. Escribe la URL del destino que revisaste en `node scripts/db/migrate.mjs --remote --confirm-target libsql://<base>`. Debe coincidir exactamente con `TURSO_DATABASE_URL`. Comprueba el estado de `schema_migrations`, claves foráneas, triggers y lecturas antes de reanudar escrituras.
+
+Ante un error o desconexión, conserva el estado y consulta el historial y la integridad de la base antes de reintentar. Las versiones anteriores pueden haberse comprometido. Nunca edites el ledger para forzar el avance. Si la integridad es correcta y solo faltan versiones, reintenta con los mismos SQL. Si se requiere revertir, restaura primero el respaldo en un destino aislado y valida historial y datos antes de recuperar el servicio.
 
 ## 3. Administrador inicial
 
-Las credenciales `admin@example.test` / `RosineldaDemoOnly-2026!` y `scripts/db/prepare-local.mjs` son exclusivamente QA. No existe un flujo de bootstrap de primer administrador seguro listo para producción. Antes del release se debe implementar y auditar un bootstrap de un solo uso, de alcance limitado, con secreto aleatorio de corta duración entregado fuera de banda, consumo transaccional, evento de auditoría y desactivación automática. El propietario establece una contraseña única mediante canal seguro y valida MFA si se adopta; la contraseña nunca debe quedar en una captura, log o documento. No reutilizar contraseñas de demo.
+Sobre una base migrada y con tabla de usuarios vacía, ejecuta `node scripts/db/bootstrap-admin.mjs --login <identificador> --database <archivo temporal>` para QA local. Para un destino remoto aprobado sustituye `--database <archivo temporal>` por `--remote --confirm-target libsql://<base>`. Utiliza un gestor de secretos para conectar una contraseña aleatoria de 12–128 caracteres a stdin, en UTF-8 y en una sola línea. Usa un valor único por entorno y evita argumentos, variables persistentes y archivos de texto. El CLI almacena scrypt y registra el alta en la misma transacción. Una segunda ejecución falla incluso si el usuario previo fue desactivado. Para cuentas posteriores, usa la gestión autenticada de usuarios.
+
+El seed de QA crea cuentas ficticias conocidas y se usa solo en SQLite desechable. En el futuro destino remoto usa el CLI sobre una base migrada sin seed. Ensaya ambos comandos en Turso QA con autorización antes de usarlos en producción.
 
 ## 4. Variables por entorno
 
@@ -49,4 +53,4 @@ El permiso recibido cubre fotos/videos optimizados para el contexto del concurso
 
 ## 7. Condiciones de salida y rollback
 
-No preparar release mientras exista P0 BLOCKED, NOT RUN o FAIL; al cierre de Misión 13 hay 10 bloqueados, 4 no ejecutados y 1 fallido entre P0. Completar el migrador remoto y el administrador inicial seguro; ejecutar auditoría de dependencias en red autorizada; confirmar pruebas accesibles/performance y decisión oficial sobre la interacción del Vibe Pack. Antes de cada cambio con autorización, guardar respaldo y versión/hash del artefacto. Para rollback, detener promoción, volver al artefacto anterior, preservar logs de auditoría, restaurar la base solo conforme al procedimiento aprobado y validar stock/facturas; no borrar ni reescribir historial financiero.
+No preparar release mientras exista P0 BLOCKED, NOT RUN o FAIL; al primer punto de control de Misión 14 hay 10 bloqueados y 3 no ejecutados entre P0. Validar el migrador y el primer administrador con Turso QA antes de uso remoto; ejecutar auditoría de dependencias en red autorizada; confirmar pruebas accesibles/performance y decisión oficial sobre la interacción del Vibe Pack. Antes de cada cambio con autorización, guardar respaldo y versión/hash del artefacto. Para rollback, detener promoción, volver al artefacto anterior, preservar logs de auditoría, restaurar la base solo conforme al procedimiento aprobado y validar stock/facturas; no borrar ni reescribir historial financiero.

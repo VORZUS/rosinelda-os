@@ -134,3 +134,7 @@ Las fotografías originales, manuales privados y fuentes no autorizadas no deben
 versionarse. Los derivados generados para el preview autorizado del concurso
 residen localmente fuera del repositorio; su autorización no cubre publicación
 comercial ni almacenamiento remoto.
+
+### Verificar propagación de precios en QA
+
+Con la SQLite desechable preparada, establece `ROSI_QA_PUBLIC_CATALOG=1` antes de iniciar `npm run dev -- --hostname 127.0.0.1`. En `/catalogo` abre la ficha desde el enlace de Copa QA Azul. La ficha muestra la etiqueta de demostración y el precio ficticio. El modo requiere desarrollo y ruta a la base desechable. Consulta el [procedimiento de mantenimiento e inicialización](docs/DEPLOYMENT_CHECKLIST.md) para migrar una base vacía y crear su primer administrador.

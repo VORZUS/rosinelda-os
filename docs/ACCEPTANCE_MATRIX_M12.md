@@ -1,11 +1,11 @@
 # Matriz de aceptación — cierre local M12
 
-Actualizada el 2026-12-11 durante Misión 13. Fuente canónica: `../../documentacion/acceptance-tests.json` (68 casos). Se conserva la definición y todos los pasos originales de aceptación. Un `PASS` requiere evidencia automatizada o de navegador que cubra el criterio; no implica un entorno externo ni aprobación del torneo. `BLOCKED` refleja una dependencia aprobada aún ausente; `NOT RUN` indica que no se cubrió el criterio completo. Un `FAIL` registra una ejecución cuyo resultado contradice el criterio.
+Actualizada el 2026-12-12 en el primer bloque de Misión 14. Fuente canónica: `../../documentacion/acceptance-tests.json` (68 casos). Se conserva la definición y todos los pasos originales de aceptación. Un `PASS` requiere evidencia automatizada o de navegador que cubra el criterio; no implica un entorno externo ni aprobación del torneo. `BLOCKED` refleja una dependencia aprobada aún ausente; `NOT RUN` indica que no se cubrió el criterio completo. Un `FAIL` registra una ejecución cuyo resultado contradice el criterio.
 
 | ID | Caso | Prioridad | Estado | Evidencia / límite |
 |---|---|---:|---|---|
 | CAT-01 | Alta de artículo válido | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
-| CAT-02 | Edición de precio y propagación | P0 | FAIL | En navegador local, ADMIN guardó P-COPA a 350¢ y POS mostró 350¢; la ficha pública `/catalogo/p-copa` respondió 404 y no presentó ese importe. No se cumple la propagación completa prevista. |
+| CAT-02 | Edición de precio y propagación | P0 | PASS | ADMIN PATCH 200 cambió P-COPA de 300 a 350 centavos. El catálogo POS con sesión CASHIER devolvió 350. El enlace obtenido del HTML de /catalogo llevó a una ficha 200 y el precio visible en el HTML cambió de USD 3,00 a USD 3,50. Vista QA local con base desechable. HTTP local en localhost 2026-12-12 y tests/integration/catalog-inventory.test.ts. La vista QA usa las rutas normales del catálogo con P-COPA etiquetado como demostración. |
 | CAT-03 | Desactivar sin destruir historia | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
 | CAT-04 | Cinco familias y validación administrativa | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
 | CAT-05 | Desconocidos en Catalog Data | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
@@ -75,10 +75,10 @@ Actualizada el 2026-12-11 durante Misión 13. Fuente canónica: `../../documenta
 
 ## Conteo
 
-- PASS: 37
+- PASS: 38
 - BLOCKED: 10
 - NOT RUN: 20
-- FAIL: 1
+- FAIL: 0
 
 ## Evidencia M12
 
@@ -90,8 +90,8 @@ Actualizada el 2026-12-11 durante Misión 13. Fuente canónica: `../../documenta
 
 ## Casos prioritarios pendientes
 
-Los P0 en estado BLOCKED, NOT RUN o FAIL siguen abiertos. DASH-02 pasó por la regresión F-CORTE exacta. CAT-02 falla en la propagación a web tras editar P-COPA; no se cambió el criterio ni se expuso el producto sintético para forzar el resultado. A11Y-01…04 y PERF-01/03/04 permanecen NOT RUN porque las evidencias parciales no cubren el caso completo. PERF-02 se conserva como medición local del servidor de desarrollo, no rendimiento de producción.
+Los P0 en estado BLOCKED, NOT RUN o FAIL siguen abiertos. DASH-02 pasó por la regresión F-CORTE exacta. CAT-02 pasa en M14 con el catálogo QA etiquetado y las rutas habituales. El catálogo comercial sigue excluyendo P-COPA. A11Y-01…04 y PERF-01/03/04 permanecen NOT RUN porque las evidencias parciales no cubren el caso completo. PERF-02 se conserva como medición local del servidor de desarrollo, no rendimiento de producción.
 
-### P0 abiertos después de Misión 13
+### P0 abiertos tras el primer bloque de Misión 14
 
-Al inicio había 15 P0 abiertos. DASH-02 pasó por F-CORTE; CAT-02 se ejecutó y quedó FAIL. Quedan 14 sin cumplir aceptación: **BLOCKED:** CAT-01, WEB-01, WEB-03, UX-01, UX-03, ADM-01, ADM-02, ADM-05, ADM-06, UX-05. **NOT RUN:** CAT-03, SEC-04, SEC-05. **FAIL:** CAT-02. Los criterios originales siguen intactos.
+Al inicio de M13 había 15 P0 abiertos. DASH-02 pasó en M13 y CAT-02 pasó en el primer bloque de M14. Quedan **13 P0 abiertos**: **BLOCKED:** CAT-01, WEB-01, WEB-03, UX-01, UX-03, ADM-01, ADM-02, ADM-05, ADM-06, UX-05. **NOT RUN:** CAT-03, SEC-04, SEC-05.

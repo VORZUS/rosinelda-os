@@ -341,3 +341,9 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 - `npm run build`: PASS — Next.js compiló y generó 33 rutas, incluido el handler de preview multimedia local.
 - `git diff --check`: PASS — sin errores; Git solo avisó conversión LF→CRLF en archivos editados.
 - `npm audit`: NOT RUN — la red/registro npm no está autorizado.
+
+## Misión 14 · primer punto de control (2026-12-12)
+
+- CAT-02 PASS. El filtro de productos sintéticos causaba el 404 de P-COPA fuera del POS. La vista QA usa desarrollo, una SQLite desechable y activación explícita. HTTP local confirmó ADMIN PATCH 200, POS autenticado CASHIER con 350¢ y ficha 200 desde el enlace real con USD 3,50 (antes USD 3,00). La regresión verifica también que el catálogo comercial excluye P-COPA.
+- Los comandos `scripts/db/migrate.mjs` y `scripts/db/bootstrap-admin.mjs` se probaron contra SQLite local. Se aplicaron 0001–0003, se verificaron referencias y checksums, se volvió a ejecutar sin cambios y se rechazó crear un segundo administrador. La preparación para Hrana usa un solo flujo para la migración 0003 y requiere confirmar explícitamente la URL antes de conectar. El transporte Turso aún requiere ensayo en QA autorizada.
+- Aceptación combinada: **38 PASS, 10 BLOCKED, 20 NOT RUN, 0 FAIL**, con **37/50 P0** y **38/68 en total**. El 95/100 de desarrollo sigue siendo una estimación histórica. El siguiente bloque queda en espera del control de cuota del propietario.

@@ -107,3 +107,7 @@ La matriz canónica conserva pasos y resultados esperados originales. Estado de 
 - `npm run build`: PASS — Next.js compiló y generó 33 rutas; el handler de preview multimedia está presente y protegido en código para desarrollo loopback.
 - `git diff --check`: PASS — sin errores; solo avisos de normalización CRLF de Git.
 - `npm audit`: NOT RUN — red/registro no autorizado; no es un resultado aprobado.
+
+## Misión 14 · verificación del primer bloque
+
+La vista QA del catálogo muestra productos ficticios etiquetados en las rutas normales cuando se habilita en desarrollo con SQLite desechable. CAT-02 pasó vía HTTP local e integración. `tests/integration/db-maintenance.test.ts` cubre confirmación del destino, migración con un solo flujo sobre SQLite, integridad referencial e historial, y creación única del administrador con hash y auditoría. Los comandos CLI aplicaron y repitieron migraciones locales, crearon un administrador y rechazaron el segundo intento. El ensayo remoto y los restantes controles de seguridad y aceptación quedan fuera de este punto de control.
