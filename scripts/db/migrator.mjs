@@ -62,9 +62,10 @@ async function verifyAppliedMigrations(client, migrations) {
   );
   const byVersion = new Map(migrations.map((migration) => [migration.version, migration]));
 
-  for (const row of result.rows) {
+  for (const [index, row] of result.rows.entries()) {
     const migration = byVersion.get(Number(row.version));
     if (
+      Number(row.version) !== index + 1 ||
       !migration ||
       row.filename !== migration.filename ||
       row.checksum !== migration.checksum
@@ -92,6 +93,7 @@ async function verifyRequiredTriggers(client, migrations) {
 export async function runMigrations(
   client,
   directory = defaultMigrationsDirectory,
+  { singleStreamForeignKeys = false } = {},
 ) {
   await configureAndVerifyPragmas(client);
   await client.execute(`
@@ -116,6 +118,29 @@ export async function runMigrations(
 
   for (const migration of migrations) {
     if (appliedVersions.has(migration.version)) continue;
+
+    if (migration.disableForeignKeys && singleStreamForeignKeys) {
+      // Hrana may use a different connection for each standalone execute.
+      // Keep the PRAGMA, table rebuild, validation and ledger on one stream.
+      // Inserting version zero deliberately fails the ledger CHECK if a guard fails.
+      await client.executeMultiple(`
+        PRAGMA foreign_keys = OFF;
+        BEGIN IMMEDIATE;
+        INSERT INTO schema_migrations (version, filename, checksum, applied_at)
+        SELECT CASE WHEN (SELECT foreign_keys FROM pragma_foreign_keys) = 0
+                     AND (SELECT COALESCE(MAX(version), 0) FROM schema_migrations) = ${migration.version - 1}
+                    THEN ${migration.version} ELSE 0 END,
+               '${migration.filename}', '${migration.checksum}', ${Date.now()};
+        ${migration.sql}
+        INSERT INTO schema_migrations (version, filename, checksum, applied_at)
+        SELECT 0, 'foreign-key-check', '${migration.checksum}', 0
+        WHERE EXISTS (SELECT 1 FROM pragma_foreign_key_check);
+        COMMIT;
+        PRAGMA foreign_keys = ON;
+      `);
+      newlyApplied.push(migration.version);
+      continue;
+    }
 
     if (migration.disableForeignKeys) {
       await client.execute("PRAGMA foreign_keys = OFF");
