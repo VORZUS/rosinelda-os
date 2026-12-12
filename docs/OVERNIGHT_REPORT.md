@@ -22,7 +22,7 @@ puntuación de rúbrica ni autorización para desplegar.
 | 3D Transaction Engine & POS | Completada localmente | `98b608d`; fixture F-VENTA, reintento, factura, anulación, rollback e idempotencia probados en SQLite local. |
 | 3E Management Dashboard | Completada localmente | `0279263`; resumen persistido, conciliación, rango Guayaquil, anuncios y promociones; integración local. |
 | 4 Premium Visual Experience | Completada localmente; identidad M11 parcial | `ad3e431` aportó portada editorial y SEO; los tokens M07 fueron sustituidos por la paleta oficial disponible en esta misión. |
-| 5 Local QA & Release Candidate | En curso | Matriz de 68 casos en este informe; 37 PASS, 10 BLOCKED, 21 NOT RUN. |
+| 5 Local QA & Release Candidate | En curso | Misión 13: 37 PASS, 10 BLOCKED, 20 NOT RUN, 1 FAIL; detalle de evidencia al final de este informe. |
 
 ## Fuentes y decisiones iniciales
 
@@ -218,7 +218,7 @@ El resumen del dashboard concilia ventas vigentes y anulaciones sobre una sola i
 - Verificación local: Vitest — 80 aprobadas, 1 omitida; lint, typecheck y build — pasaron; `git diff --check` — pasó. El build genera 33 rutas y contiene las rutas de dashboard, POS, facturas, catálogo y contenido administrativo. `npm audit` no pudo consultar el registro de advisories por la restricción de red.
 - Avance estimado: 93%. Completadas: 3D, 3E y fase 4 local. Pendiente: cierre de QA fase 5 y entrega del Vibe Pack oficial. Faltan revisión completa de accesibilidad, POS/Manager en tamaños reales y auditoría HTTP autenticada.
 
-## Fase 5 · matriz local de aceptación
+## Fase 5 · matriz local de aceptación (corte previo a M12, histórico)
 
 Clasificación de los 68 casos leídos de `documentacion/acceptance-tests.json`. `PASS` significa que existe una prueba automatizada local o evidencia directa que cubre el criterio principal del caso; no certifica Turso remoto ni un ciclo completo con actores humanos. `BLOCKED` indica que faltan medios/contactos aprobados, materiales oficiales o autorización de navegador. `NOT RUN` indica que no se obtuvo evidencia equivalente suficiente. No hubo casos `FAIL` en las verificaciones ejecutadas. Conteo: 37 PASS, 10 BLOCKED, 21 NOT RUN, 0 FAIL.
 
@@ -310,6 +310,8 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 
 - Se preservaron los cambios locales de integración multimedia, menú candidato y regresión de dashboard. Rama `feature/transaction-engine`; HEAD inicial `78c77db`.
 - Suite completa `npm exec vitest -- run`: **101 aprobadas, 1 omitida** (12 archivos aprobados, 1 omitido).
+- La diferencia histórica de 37 PASS a 36 PASS entre el informe previo y M12 se explica porque SEC-04 y SEC-06 bajaron a NOT RUN al no cubrir sus criterios completos, mientras PERF-02 pasó a PASS con medición local (cambio neto −1 PASS).
+- De los 15 P0 inicialmente abiertos, DASH-02 pasa y CAT-02 queda FAIL; 14 siguen sin satisfacer aceptación: BLOCKED CAT-01, WEB-01, WEB-03, UX-01, UX-03, ADM-01, ADM-02, ADM-05, ADM-06, UX-05; NOT RUN CAT-03, SEC-04, SEC-05; FAIL CAT-02.
 - `DASH-02` pasa con F-CORTE reproducido exactamente en SQLite local: la consulta del 11-12-2026 en `America/Guayaquil` devuelve 222¢ y una factura, y excluye 111¢ del día previo y del siguiente. Prueba: `tests/integration/dashboard.test.ts`.
 - `CAT-02` se ejecutó en navegador: ADMIN guardó P-COPA a 350¢ y POS reflejó 350¢; `/catalogo/p-copa` contestó 404, por lo que falta la propagación a web. Estado **FAIL**, manteniendo íntegro el resultado esperado original. No se expuso el producto QA sintético para fabricar PASS.
 - Menú lateral candidato en navegador móvil: diálogo accesible, foco inicial/retorno, ciclo Tab/Shift+Tab, Escape, scroll lock. `prefers-reduced-motion` estaba activo y el menú no desplazó. No es una interacción asignada por el organizador.
@@ -321,7 +323,7 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 
 - `A11Y-01…04` permanecen NOT RUN: se probaron parcialmente menú con teclado, foco, 320/390 px y movimiento reducido, pero no el flujo completo de caja, lector de pantalla, todos los estados en grises ni reflujo/objetivos de toda la aplicación. Narrator y axe no estuvieron disponibles.
 - `PERF-01/03` permanecen NOT RUN: el puente del navegador no expone Performance API; no hay mediciones de cinco cargas LCP/CLS ni 20 interacciones. `PERF-04` permanece NOT RUN pese a prueba parcial 200/206; no se simuló red limitada ni medio ausente, ni se midió solicitudes repetidas. `PERF-02` sigue como medición del servidor de desarrollo, no producción.
-- Matriz canónica: **37 PASS, 10 BLOCKED, 20 NOT RUN, 1 FAIL**. P0: 36 PASS, 10 BLOCKED, 4 NOT RUN y 1 FAIL. Los criterios originales no se alteraron.
+- Matriz canónica: **37 PASS, 10 BLOCKED, 20 NOT RUN, 1 FAIL**. P0: 36 PASS, 10 BLOCKED, 3 NOT RUN y 1 FAIL. Los criterios originales no se alteraron.
 - `npm audit` no ejecutado: la red/registro no está autorizado. No hubo secretos, Turso producción, migración remota, Blob, push ni despliegue.
 
 ### Rutas, archivos y pendientes

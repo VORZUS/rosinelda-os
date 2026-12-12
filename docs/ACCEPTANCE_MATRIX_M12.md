@@ -91,3 +91,7 @@ Actualizada el 2026-12-11 durante Misión 13. Fuente canónica: `../../documenta
 ## Casos prioritarios pendientes
 
 Los P0 en estado BLOCKED, NOT RUN o FAIL siguen abiertos. DASH-02 pasó por la regresión F-CORTE exacta. CAT-02 falla en la propagación a web tras editar P-COPA; no se cambió el criterio ni se expuso el producto sintético para forzar el resultado. A11Y-01…04 y PERF-01/03/04 permanecen NOT RUN porque las evidencias parciales no cubren el caso completo. PERF-02 se conserva como medición local del servidor de desarrollo, no rendimiento de producción.
+
+### P0 abiertos después de Misión 13
+
+Al inicio había 15 P0 abiertos. DASH-02 pasó por F-CORTE; CAT-02 se ejecutó y quedó FAIL. Quedan 14 sin cumplir aceptación: **BLOCKED:** CAT-01, WEB-01, WEB-03, UX-01, UX-03, ADM-01, ADM-02, ADM-05, ADM-06, UX-05. **NOT RUN:** CAT-03, SEC-04, SEC-05. **FAIL:** CAT-02. Los criterios originales siguen intactos.

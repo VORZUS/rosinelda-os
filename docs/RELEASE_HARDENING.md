@@ -98,7 +98,7 @@ El flujo comercial completo y las vistas autenticadas de POS/Manager se comproba
 - El navegador mostró la asociación Copa Rosinelda/foto y video bajo demanda. El generador valida el manifiesto; derivados fuera del repo. El permiso de concurso no equivale a permiso comercial permanente.
 - El menú lateral con `prefers-reduced-motion` es candidato del proyecto, no requisito asignado. Las bases aún no especifican la interacción mencionada.
 
-La matriz canónica conserva pasos y resultados esperados originales. Estado de 68 casos: **37 PASS, 10 BLOCKED, 20 NOT RUN, 1 FAIL**. Entre P0: 36 PASS, 10 BLOCKED, 4 NOT RUN y CAT-02 FAIL. `npm audit` permanece NOT RUN por red no autorizada. Identidad oficial intacta; Open Sans se mantiene y el OTF comercial no se incluye.
+La matriz canónica conserva pasos y resultados esperados originales. Estado de 68 casos: **37 PASS, 10 BLOCKED, 20 NOT RUN, 1 FAIL**. Entre P0: 36 PASS, 10 BLOCKED, 3 NOT RUN y CAT-02 FAIL. `npm audit` permanece NOT RUN por red no autorizada. Identidad oficial intacta; Open Sans se mantiene y el OTF comercial no se incluye.
 
 ### Verificaciones de cierre
 
