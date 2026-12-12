@@ -28,9 +28,9 @@ El fondo blanco y los grandes bloques beige/celeste equilibran el rojo y amarill
 
 ## Tipografía y logotipo
 
-El OTF de Myriad Pro no se incorpora. Mientras no se confirme licencia web, el layout solicita Open Sans en Google Fonts y conserva una pila sans del sistema para fallback. Este recurso remoto requiere conexión del navegador; en modo sin conexión se usa el fallback.
+El OTF de Myriad Pro no se incorpora. Mientras no se confirme licencia web, Open Sans encabeza la pila local con fuentes del sistema como respaldo. El navegador no solicita archivos tipográficos externos.
 
-`src/components/brand/rosinelda-logo.tsx` usa el SVG oficial en EXPERIENCE, POS, Manager y autenticación, con el arte original sin redibujar. Se conserva el `viewBox`, colores, trazados y proporciones. Se solicita Open Sans a Google Fonts y se mantiene fallback sans del sistema para uso sin red.
+`src/components/brand/rosinelda-logo.tsx` usa el SVG oficial en EXPERIENCE, POS, Manager y autenticación, con el arte original sin redibujar. Se conserva el `viewBox`, colores, trazados y proporciones. La pila local funciona sin red.
 
 ## Superficies revisadas
 

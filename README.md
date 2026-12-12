@@ -70,10 +70,11 @@ $db = Join-Path $env:TEMP ("rosinelda-" + [guid]::NewGuid().ToString("N") + ".sq
 node scripts/db/prepare-local.mjs $db
 $env:ROSI_LOCAL_DATABASE_PATH = $db
 $env:SESSION_SECRET = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
-npm run dev
+$env:APP_ORIGIN = "http://127.0.0.1:3000"
+npm run dev -- --hostname 127.0.0.1
 ```
 
-La aplicación local queda en `http://localhost:3000`. El cliente de servidor
+La aplicación local queda en `http://127.0.0.1:3000`. Usa ese origen en el navegador para este ejemplo. El cliente de servidor
 acepta esta base desechable solo fuera del entorno `production`; cuando la
 variable no está configurada, el modo remoto requiere `TURSO_DATABASE_URL` y
 `TURSO_AUTH_TOKEN`. No configures valores de producción para estas pruebas.
@@ -142,3 +143,7 @@ Con la SQLite desechable preparada, establece `ROSI_QA_PUBLIC_CATALOG=1` antes d
 ### Candidato local de Misión 14
 
 Para QA usa una SQLite desechable y el seed descrito arriba. Las imágenes privadas aprobadas pueden asociarse por ID desde la administración. Cuando se habilita `ROSI_BLOB_PUBLIC_MEDIA=1`, catálogo y POS usan la ruta de la aplicación. El proveedor real y la publicación quedan sujetos al ensayo y permisos descritos en el [checklist](docs/DEPLOYMENT_CHECKLIST.md). La [matriz de aceptación](docs/ACCEPTANCE_MATRIX_M12.md) distingue evidencia de integración, HTTP y navegador.
+
+### Verificación y entrega
+
+El candidato local incluye la demostración simulada y una factura imprimible. La matriz registra 52 de 68 criterios aprobados, incluidos 42 de 50 P0. Consulta el [checklist único](docs/DEPLOYMENT_CHECKLIST.md) y la [evidencia de cierre](docs/RELEASE_HARDENING.md) para reproducir el escenario y gestionar la entrega autorizada.

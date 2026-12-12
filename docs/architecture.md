@@ -252,3 +252,22 @@ escritorio.
   derivados oficiales optimizados cuando se autorice.
 - No inventar precios, recetas, stock, horario, contacto, colores del Vibe Pack
   ni resultados de pruebas. Etiquetar claramente datos ficticios de demostración.
+
+## Resumen de entrega
+
+Las decisiones de esta sección describen el candidato local. Las tablas y triggers vigentes viven en `db/migrations`. La app entrega imágenes autorizadas en `GET /api/v1/media/[assetId]` desde un almacén privado. El backend coteja publicación, asociación y contenido antes de servir bytes. Los medios del concurso se prueban en una ruta de desarrollo diferente. Las mutaciones usan origen canónico, cookie CSRF y token coincidente. Las páginas de caja, facturación y Manager resuelven el usuario en tiempo de solicitud. El error genérico 503 y el registro de servidor comparten un UUID sin incluir datos de la petición.
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : autentica
+    categories ||--o{ products : agrupa
+    media_assets o|--o{ products : ilustra
+    products ||--o{ recipe_components : define
+    inventory_items ||--o{ recipe_components : aporta
+    inventory_items ||--o{ inventory_movements : registra
+    users ||--o{ sales : opera
+    sales ||--|{ sale_lines : conserva
+    sales ||--o{ payments : intenta
+    sales ||--o| invoices : documenta
+    invoices ||--o| invoice_voids : registra
+```
