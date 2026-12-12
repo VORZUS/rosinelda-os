@@ -90,6 +90,22 @@ async function verifyRequiredTriggers(client, migrations) {
   }
 }
 
+export async function inspectDatabase(client, directory = defaultMigrationsDirectory) {
+  const migrations = await loadMigrations(directory);
+  const { rows: ledger } = await client.execute(
+    "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'schema_migrations'",
+  );
+  if (ledger.length) await verifyAppliedMigrations(client, migrations);
+  const { rows } = ledger.length
+    ? await client.execute("SELECT version FROM schema_migrations ORDER BY version")
+    : { rows: [] };
+  const applied = rows.map((row) => Number(row.version));
+  await verifyRequiredTriggers(client, migrations.slice(0, applied.length));
+  const { rows: violations } = await client.execute("PRAGMA foreign_key_check");
+  if (violations.length) throw new Error("Database failed the foreign key check.");
+  return { applied, pending: migrations.slice(applied.length).map(({ version }) => version), foreignKeyViolations: 0 };
+}
+
 export async function runMigrations(
   client,
   directory = defaultMigrationsDirectory,

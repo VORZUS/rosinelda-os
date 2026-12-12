@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createFirstAdmin } from "../../scripts/db/first-admin.mjs";
 import { openMaintenanceTarget } from "../../scripts/db/maintenance-target.mjs";
-import { runMigrations } from "../../scripts/db/migrator.mjs";
+import { inspectDatabase, runMigrations } from "../../scripts/db/migrator.mjs";
 import { verifyPassword } from "../../src/server/auth/password-hash.mjs";
 
 const options = { singleStreamForeignKeys: true };
@@ -22,11 +22,14 @@ describe("database maintenance", () => {
   it("applies and repeats the single-stream migration locally and rejects drift", async () => {
     const client = createClient({ url: "file::memory:" });
     try {
+      expect(await inspectDatabase(client)).toEqual({ applied: [], pending: [1, 2, 3], foreignKeyViolations: 0 });
       expect(await runMigrations(client, undefined, options)).toEqual([1, 2, 3]);
+      expect(await inspectDatabase(client)).toEqual({ applied: [1, 2, 3], pending: [], foreignKeyViolations: 0 });
       expect(await runMigrations(client, undefined, options)).toEqual([]);
       expect((await client.execute("PRAGMA foreign_key_check")).rows).toEqual([]);
       expect((await client.execute("PRAGMA foreign_keys")).rows[0]?.foreign_keys).toBe(1);
       await client.execute("UPDATE schema_migrations SET checksum = ? WHERE version = 1", ["0".repeat(64)]);
+      await expect(inspectDatabase(client)).rejects.toThrow(/history drift/);
       await expect(runMigrations(client, undefined, options)).rejects.toThrow(/history drift/);
     } finally {
       client.close();
