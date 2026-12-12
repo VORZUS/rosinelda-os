@@ -1,5 +1,7 @@
 # ROSINELDA · implementación de identidad oficial
 
+> **Rama pública saneada.** Los resultados siguientes corresponden al proyecto privado de concurso. Este candidato usa iconografía genérica y deja el índice de medios vacío.
+
 **Misión 11 · actualización del organizador: 2026-12-11**
 
 ## Autoridad y archivos disponibles

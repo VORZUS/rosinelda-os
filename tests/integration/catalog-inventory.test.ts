@@ -74,16 +74,16 @@ describe("documented catalog import", () => {
       const seedAgain = await seedDemoData(client);
 
       expect(first).toEqual({
-        categoriesInserted: 8,
-        productsInserted: 21,
+        categoriesInserted: 2,
+        productsInserted: 2,
         categoriesUnchanged: 0,
         productsUnchanged: 0,
       });
       expect(second).toEqual({
         categoriesInserted: 0,
         productsInserted: 0,
-        categoriesUnchanged: 8,
-        productsUnchanged: 21,
+        categoriesUnchanged: 2,
+        productsUnchanged: 2,
       });
       expect(seedAgain).toEqual({ seeded: false, productCount: 6 });
 
@@ -94,7 +94,7 @@ describe("documented catalog import", () => {
         WHERE source_kind = 'DOCUMENTED'
         ORDER BY id
       `);
-      expect(documentedProducts.rows).toHaveLength(21);
+      expect(documentedProducts.rows).toHaveLength(2);
       for (const product of documentedProducts.rows) {
         expect(product.price_cents).toBeNull();
         expect(Number(product.sellable)).toBe(0);
@@ -110,14 +110,14 @@ describe("documented catalog import", () => {
         FROM categories
         WHERE source_kind = 'DOCUMENTED' AND status = 'PROPOSED'
       `);
-      expect(Number(categories.rows[0].count)).toBe(8);
+      expect(Number(categories.rows[0].count)).toBe(2);
 
       const audit = await client.execute(`
         SELECT COUNT(*) AS count
         FROM admin_audit
         WHERE action IN ('CATEGORY_CHANGE', 'PRODUCT_CHANGE')
       `);
-      expect(Number(audit.rows[0].count)).toBe(29);
+      expect(Number(audit.rows[0].count)).toBe(4);
     });
   });
 
@@ -240,8 +240,8 @@ describe("documented catalog import", () => {
       await importDocumentedCatalog(client, catalogData);
       const repository = new DatabaseCatalogRepository(async () => client);
       const documented = await repository.getCatalogSnapshot();
-      expect(documented.products).toHaveLength(21);
-      expect(documented.categories).toHaveLength(8);
+      expect(documented.products).toHaveLength(2);
+      expect(documented.categories).toHaveLength(2);
       expect(
         documented.products.every(
           (product) =>
@@ -273,8 +273,8 @@ describe("documented catalog import", () => {
 
       const updated = await repository.getCatalogSnapshot();
       const manual = updated.products.find((product) => product.id === "manual-item");
-      expect(updated.products).toHaveLength(22);
-      expect(updated.categories).toHaveLength(9);
+      expect(updated.products).toHaveLength(3);
+      expect(updated.categories).toHaveLength(3);
       expect(manual).toMatchObject({
         id: "manual-item",
         slug: "manual-item",

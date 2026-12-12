@@ -10,7 +10,7 @@ import { checkout } from "../../src/server/transactions/engine";
 it("prepares the disposable F-PERF data volume with 50 products and 100 reconciled sales", async () => {
   const target = process.env.ROSI_QA_PERF_DB;
   const client = target ? openDisposableDatabase(target) : createClient({ url: "file::memory:" });
-  const started = Date.UTC(2026, 11, 12, 15);
+  const started = Date.now();
   const cashier = { userId: "cajero-a", loginIdentifier: "cajero-a@example.test",
     role: "CASHIER" as const, sessionId: "perf-cashier", expiresAt: started + 60_000 };
   const admin = { userId: "admin-qa", loginIdentifier: "admin@example.test",

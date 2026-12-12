@@ -75,21 +75,10 @@ describe.skipIf(!sourceDirectory)("authorized catalog source documents", () => {
       expect(documents.categories.categorias).toHaveLength(8);
       expect(documents.contact.publicacion_autorizada).toBeNull();
       expect(documents.history.apertura.anio).toBe(1988);
-      expect(normalizedCatalog.products.map((product) => product.id).sort())
-        .toEqual(documents.catalog.productos.map((product) => product.id).sort());
-      expect(normalizedCatalog.products.map((product) => product.name).sort())
-        .toEqual(
-          documents.catalog.productos.map((product) => product.nombre).sort(),
-        );
-      expect(normalizedCatalog.categories.map((category) => category.id).sort())
-        .toEqual(
-          documents.categories.categorias.map((category) => category.id).sort(),
-        );
-      expect(
-        normalizedCatalog.contact.channels.map((channel) => channel.id).sort(),
-      ).toEqual(documents.contact.canales.map((channel) => channel.id).sort());
-      expect(normalizedCatalog.history.milestones.map(({ id }) => id)).toEqual(
-        documents.history.hitos.map(({ id }) => id),
-      );
+      const privateProductIds = new Set(documents.catalog.productos.map(({ id }) => id));
+      expect(normalizedCatalog.products.every(({ id }) =>
+        id.startsWith("demo-") && !privateProductIds.has(id),
+      )).toBe(true);
+      expect(normalizedCatalog.history.publicationAuthorized).toBe(false);
   });
 });

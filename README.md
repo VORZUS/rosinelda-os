@@ -35,35 +35,18 @@ contiene nombres vacíos, no credenciales. No compartas archivos `.env*` reales.
 el dominio canónico esté confirmado. En local, metadata y sitemap usan
 `http://localhost:3000`.
 
-### Identidad y recursos oficiales del concurso (Misiones 11 y 13)
+### Identidad y medios
 
-El detalle de tokens, contrastes, licencia, inspección del SVG, alcance de
-medios y hallazgos pendientes está en
-[`docs/BRAND_INTEGRATION.md`](docs/BRAND_INTEGRATION.md).
-Google Fonts entrega Open Sans al navegador cuando hay conexión; si no, se usa
-la pila de sistema. El OTF Myriad Pro no se distribuye.
-
-El organizador autorizó fotografías y videos optimizados para uso en el
-concurso. Para preparar derivados locales, desde `aplicacion` ejecuta:
-
-```powershell
-node scripts/prepare-contest-media.mjs
-$env:ROSI_CONTEST_MEDIA_LOCAL_PREVIEW = '1'
-```
-
-Después inicia el servidor con la base SQLite desechable según los pasos
-siguientes. La ruta multimedia solo responde en `next dev`, con la opción
-anterior y mediante loopback. Los derivados y originales permanecen fuera de
-Git. El reproductor no solicita video hasta que el usuario lo reproduce.
-Esta autorización es solo para el concurso; no publicar ni desplegar fotos o
-videos hasta obtener autorización expresa del propietario. No incluir ni
-distribuir `MyriadPro-Bold.otf`.
+La documentación histórica de la integración se conserva en
+[`docs/BRAND_INTEGRATION.md`](docs/BRAND_INTEGRATION.md). Este candidato usa
+una pila tipográfica local y un icono genérico de heladería en la navegación.
+El SVG oficial, las fotos, los clips y la fuente comercial permanecen en el
+proyecto privado mientras se define el alcance de su publicación.
 
 ### Ejecutar con base local desechable (PowerShell)
 
 Desde la raíz del repositorio, crea y prepara un archivo nuevo bajo `$env:TEMP`.
-El script aplica migraciones, carga fixtures sintéticos y después importa el
-snapshot documentado (`src/data/catalog.json`) de forma idempotente:
+El script aplica migraciones y carga únicamente datos ficticios claramente rotulados. El catálogo comercial privado no se importa:
 
 ```powershell
 $db = Join-Path $env:TEMP ("rosinelda-" + [guid]::NewGuid().ToString("N") + ".sqlite")
@@ -71,6 +54,7 @@ node scripts/db/prepare-local.mjs $db
 $env:ROSI_LOCAL_DATABASE_PATH = $db
 $env:SESSION_SECRET = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
 $env:APP_ORIGIN = "http://127.0.0.1:3000"
+$env:ROSI_QA_PUBLIC_CATALOG = "1"
 npm run dev -- --hostname 127.0.0.1
 ```
 
@@ -151,3 +135,14 @@ El candidato local incluye la demostración simulada y una factura imprimible. L
 ### Operación Omega
 
 La verificación local registró 56/68 criterios aprobados, incluidos 42/50 P0. El registro de vacíos y fallos recuperables se reproduce con el adaptador local descrito en [Release hardening](docs/RELEASE_HARDENING.md). El [checklist único](docs/DEPLOYMENT_CHECKLIST.md) contiene el orden de ejecución para autorizar publicación, migrar, registrar imágenes privadas y validar la entrega. El guion maestro de 3:45 se conserva en la documentación local del concurso.
+
+### Candidato público sin recursos privados
+
+La portada usa composición CSS e iconografía incluida en Lucide. Las fichas
+mantienen un estado legible sin foto. El mecanismo existente de Blob privado
+solo sirve imágenes aprobadas y asociadas a un producto activo. El índice
+local de fotos y videos queda vacío en esta rama. El logotipo y el catálogo
+comercial originales permanecen en el proyecto privado. Los ejemplos con
+prefijo demo del JSON se usan para validar contratos, no se cargan como oferta
+comercial. El seed QA local suministra POS, inventario, usuarios y catálogo
+ficticios para la demostración.

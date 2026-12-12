@@ -14,9 +14,9 @@ import { JsonCatalogRepository } from "../../src/lib/catalog/repository";
 const catalog = CatalogDataSchema.parse(catalogData);
 
 describe("catalog data", () => {
-  it("validates 21 products, eight proposed categories, and their relationships", () => {
-    expect(catalog.products).toHaveLength(21);
-    expect(catalog.categories).toHaveLength(8);
+  it("validates synthetic products, proposed categories, and their relationships", () => {
+    expect(catalog.products).toHaveLength(2);
+    expect(catalog.categories).toHaveLength(2);
     expect(catalog.products.every((product) => product.categoryStatus === "propuesta"))
       .toBe(true);
     expect(catalog.products.every((product) => product.commercialStatus === "pendiente_confirmacion"))
@@ -78,9 +78,9 @@ describe("catalog data", () => {
   it("resolves products through the asynchronous repository contract", async () => {
     const repository = new JsonCatalogRepository(catalogData);
 
-    await expect(repository.getProductBySlug("copa-rosinelda")).resolves.toMatchObject({
-      id: "copa-rosinelda",
-      name: "Copa Rosinelda",
+    await expect(repository.getProductBySlug("demo-copa-frutal")).resolves.toMatchObject({
+      id: "demo-copa-frutal",
+      name: "Copa frutal ficticia",
     });
     await expect(repository.getProductBySlug("not-a-product")).resolves.toBeNull();
   });
@@ -88,30 +88,30 @@ describe("catalog data", () => {
 
 describe("catalog search and filters", () => {
   it("normalizes accents and whitespace for Spanish names", () => {
-    expect(normalizeCatalogQuery("  SÁNDUCHES  ")).toBe("sanduches");
+    expect(normalizeCatalogQuery("  CRÚJIENTE  ")).toBe("crujiente");
     expect(
       filterCatalogProducts(catalog.products, {
-        query: "sanduches",
+        query: "crujiente",
         categoryId: null,
       }).map((product) => product.id),
-    ).toContain("sanduches");
+    ).toContain("demo-bocado-crocante");
   });
 
   it("filters by category and combines category with text search", () => {
     const copas = filterCatalogProducts(catalog.products, {
       query: "",
-      categoryId: "copas-y-helados",
+      categoryId: "demo-copas",
     });
     const matchingCopaNames = filterCatalogProducts(catalog.products, {
       query: "copa",
-      categoryId: "copas-y-helados",
+      categoryId: "demo-copas",
     });
 
-    expect(copas).toHaveLength(8);
+    expect(copas).toHaveLength(1);
     expect(matchingCopaNames.length).toBeGreaterThan(0);
     expect(
       matchingCopaNames.every(
-        (product: CatalogProduct) => product.categoryId === "copas-y-helados",
+        (product: CatalogProduct) => product.categoryId === "demo-copas",
       ),
     ).toBe(true);
     expect(matchingCopaNames.every((product) => product.name.toLowerCase().includes("copa")))

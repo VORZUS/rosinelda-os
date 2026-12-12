@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { IceCreamBowl } from "lucide-react";
 
 interface RosineldaLogoProps {
   alt?: string;
@@ -9,17 +9,15 @@ interface RosineldaLogoProps {
 export function RosineldaLogo({
   alt = "La Rosinelda",
   className,
-  priority = false,
 }: RosineldaLogoProps) {
   return (
-    <Image
-      alt={alt}
-      className={className}
-      height={133}
-      priority={priority}
-      src="/brand/rosinelda-logo-color.svg"
-      unoptimized
-      width={128}
-    />
+    <span
+      aria-hidden={!alt || undefined}
+      aria-label={alt || undefined}
+      className={`inline-grid place-items-center rounded-2xl bg-caution-soft text-primary ${className ?? ""}`}
+      role={alt ? "img" : undefined}
+    >
+      <IceCreamBowl aria-hidden="true" className="size-3/5" />
+    </span>
   );
 }
