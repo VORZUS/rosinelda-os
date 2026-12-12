@@ -147,6 +147,41 @@ describe("persistent dashboard", () => {
     });
   });
 
+  it("matches F-CORTE: 222 cents on Dec 11, excluding 111 cents on Dec 10", async () => {
+    await withDatabase(async (client) => {
+      const guayaquilMidnight = Date.UTC(2026, 11, 11, 5);
+      const previousDay = guayaquilMidnight - 1_000;
+      const nextDay = guayaquilMidnight + 24 * 60 * 60 * 1_000;
+
+      // Configure the disposable F-CORTE fixture through synthetic persisted values.
+      await client.execute("UPDATE store_settings SET vat_bps = 0 WHERE id = 1");
+      await client.execute("UPDATE products SET price_cents = 111 WHERE id = 'P-COPA'");
+      const order = (quantity: number) => ({
+        items: [{ productId: "P-COPA", quantity, expectedUnitPriceCents: 111 }],
+        discountBps: 0,
+        expectedVatBps: 0,
+        customer: { kind: "FINAL" as const },
+        payment: { method: "CARD" as const, simulationToken: "sim_approved" as const },
+      });
+
+      await checkout(client, cashier, order(1), "dash-f-corte-prev-001", previousDay);
+      await checkout(client, cashier, order(2), "dash-f-corte-day-001", guayaquilMidnight);
+      await checkout(client, cashier, order(1), "dash-f-corte-next-001", nextDay);
+
+      const summary = await getDashboardSummary(
+        client,
+        parseGuayaquilRange("2026-12-11", "2026-12-11")!,
+      );
+      expect(summary.salesCount).toBe(1);
+      expect(summary.invoiceCount).toBe(1);
+      expect(summary.revenueCents).toBe(222);
+      expect(summary.paymentMethods).toEqual([
+        { method: "CARD", saleCount: 1, revenueCents: 222 },
+      ]);
+      expect(summary.invoices[0].issuedAt).toBe(new Date(guayaquilMidnight).toISOString());
+    });
+  });
+
   it("keeps renamed products together in rankings and uses nine digit invoice display", async () => {
     await withDatabase(async (client) => {
       const item = { productId: "P-COPA", quantity: 1, expectedUnitPriceCents: 300 };
