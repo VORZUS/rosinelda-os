@@ -5,7 +5,11 @@ import { guayaquilToday } from "@/server/dashboard/dates";
 
 export const metadata = { title: "Resumen · ROSINELDA OS" };
 
-export default async function AdminDashboardPage() {
+export default function AdminDashboardPage() {
+  return <Suspense fallback={<main role="status" className="min-h-screen p-6">Cargando resumen comercial…</main>}><AdminDashboardContent /></Suspense>;
+}
+
+async function AdminDashboardContent() {
   await requirePageRole(["ADMIN"]);
   const today = guayaquilToday();
   return (
@@ -14,3 +18,4 @@ export default async function AdminDashboardPage() {
     </AppShell>
   );
 }
+import { Suspense } from "react";

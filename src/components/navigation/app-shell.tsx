@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Boxes,
   LayoutDashboard,
   FileText,
   Megaphone,
@@ -19,6 +18,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/components/ui/cn";
 import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
+import { LogoutButton } from "@/components/auth/logout-button";
 
 type ActivePage = "dashboard" | "pos" | "catalog" | "inventory" | "users" | "settings" | "invoices" | "publicContent";
 
@@ -76,9 +76,10 @@ const navigation = [
 interface AppShellProps {
   active: ActivePage;
   children: ReactNode;
+  role?: "ADMIN" | "CASHIER";
 }
 
-export function AppShell({ active, children }: AppShellProps) {
+export function AppShell({ active, children, role = "ADMIN" }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
@@ -126,9 +127,9 @@ export function AppShell({ active, children }: AppShellProps) {
         >
           <div className="mb-9 flex items-center justify-between gap-3">
             <Link
-              aria-label="La Rosinelda Manager, ir al resumen"
+              aria-label={role === "ADMIN" ? "La Rosinelda Manager, ir al resumen" : "La Rosinelda, ir a caja"}
               className="flex min-w-0 items-center gap-3 rounded-control border-l-4 border-accent pl-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-              href="/admin"
+              href={role === "ADMIN" ? "/admin" : "/pos"}
               onClick={() => setMobileNavOpen(false)}
             >
               <RosineldaLogo alt="" className="h-11 w-11 shrink-0 object-contain" priority />
@@ -137,7 +138,7 @@ export function AppShell({ active, children }: AppShellProps) {
                   La Rosinelda
                 </span>
                 <span className="mt-1 block text-[0.65rem] font-bold uppercase tracking-[0.2em] text-muted">
-                  Manager · local
+                  {role === "ADMIN" ? "Manager" : "Caja"}
                 </span>
               </span>
             </Link>
@@ -161,7 +162,7 @@ export function AppShell({ active, children }: AppShellProps) {
                 Panel
               </p>
               <ul className="space-y-1">
-                {navigation.map(({ href, label, page, Icon }) => {
+                {navigation.filter(({ page }) => role === "ADMIN" || page === "pos" || page === "invoices").map(({ href, label, page, Icon }) => {
                   const isActive = active === page;
 
                   return (
@@ -186,22 +187,6 @@ export function AppShell({ active, children }: AppShellProps) {
               </ul>
             </div>
 
-            <div>
-              <p className="mb-2 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted">
-                Gestión
-              </p>
-              <ul className="space-y-1">
-                <li>
-                  <span
-                    aria-disabled="true"
-                    className="flex min-h-11 cursor-not-allowed items-center gap-3 rounded-control px-3 text-sm font-medium text-muted/65"
-                  >
-                    <Boxes aria-hidden="true" size={18} />
-                    Panel de control
-                  </span>
-                </li>
-              </ul>
-            </div>
           </nav>
 
           <p className="border-t border-border pt-4 text-xs leading-5 text-muted">
@@ -252,13 +237,7 @@ export function AppShell({ active, children }: AppShellProps) {
                 </p>
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary bg-info-soft px-3 py-1.5 text-xs font-bold text-primary">
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full bg-accent"
-              />
-              Local
-            </span>
+            <div className="shrink-0"><LogoutButton /></div>
           </header>
 
           <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

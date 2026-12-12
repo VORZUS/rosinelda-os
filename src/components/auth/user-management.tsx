@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { LogoutButton } from "@/components/auth/logout-button";
 import { fetchCsrfToken } from "@/lib/auth/csrf";
 
 type UserRole = "ADMIN" | "CASHIER";
@@ -176,7 +175,6 @@ export function UserManagement() {
             contraseñas no aparecen en la lista ni en el registro de auditoría.
           </p>
         </div>
-        <LogoutButton />
       </header>
 
       {pageError ? (

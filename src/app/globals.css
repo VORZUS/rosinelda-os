@@ -134,3 +134,18 @@ dialog[open] {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  body:has([data-print-invoice]) *:not([data-print-invoice], [data-print-invoice] *, :has([data-print-invoice])) {
+    display: none !important;
+  }
+
+  body:has([data-print-invoice]) :not(body):has([data-print-invoice]) {
+    display: block;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

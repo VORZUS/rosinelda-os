@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { fetchCsrfToken } from "@/lib/auth/csrf";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/form";
 import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
@@ -49,24 +50,6 @@ function formatPrice(cents: number) {
   }).format(cents / 100);
 }
 
-function csrfCookie() {
-  const pair = document.cookie
-    .split(";")
-    .map((item) => item.trim())
-    .find((item) => item.startsWith("rosinelda_csrf="));
-  return pair?.slice("rosinelda_csrf=".length) ?? "";
-}
-
-async function csrfToken() {
-  const current = csrfCookie();
-  if (current) return current;
-  const response = await fetch("/api/v1/auth/csrf", { cache: "no-store" });
-  const result = (await response.json()) as { token?: string };
-  if (!response.ok || !result.token) {
-    throw new Error("No se pudo preparar la solicitud segura.");
-  }
-  return result.token;
-}
 
 export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVoid: boolean }) {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
@@ -122,7 +105,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
       if (voidKey.current?.reason !== normalizedReason) {
         voidKey.current = { reason: normalizedReason, key: crypto.randomUUID() };
       }
-      const token = await csrfToken();
+      const token = await fetchCsrfToken();
       const response = await fetch(`/api/v1/invoices/${encodeURIComponent(invoiceId)}/void`, {
         method: "POST",
         cache: "no-store",
@@ -156,7 +139,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
   }
 
   return (
-    <Card className="print:border-0 print:shadow-none">
+    <Card data-print-invoice className="print:border-0 print:shadow-none">
       <CardHeader className="flex-row items-start justify-between gap-3">
         <div>
           <CardTitle>
@@ -169,20 +152,20 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
             {invoice.status === "VOID" ? "Anulada" : "Emitida"}
           </p>
         </div>
-        <Button onClick={() => window.print()} variant="secondary">
+        <Button className="print:hidden" onClick={() => window.print()} variant="secondary">
           <Printer aria-hidden="true" size={16} />
           Imprimir
         </Button>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[38rem] text-left text-sm">
+        <div aria-label="Productos de la factura" className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-focus print:overflow-visible" role="region" tabIndex={0}>
+          <table className="w-full min-w-[38rem] text-left text-sm print:min-w-0">
             <thead className="border-b border-border text-xs uppercase tracking-wide text-muted">
               <tr><th className="py-2">Producto</th><th className="py-2 text-right">Cantidad</th><th className="py-2 text-right">Unitario</th><th className="py-2 text-right">Total</th></tr>
             </thead>
             <tbody className="divide-y divide-border">
               {invoice.lines.map((line) => (
-                <tr key={line.lineNo}>
+                <tr className="print:break-inside-avoid" key={line.lineNo}>
                   <td className="py-3"><span className="font-medium">{line.name}</span><span className="block text-xs text-muted">{line.sku}</span></td>
                   <td className="py-3 text-right tabular-nums">{line.quantity}</td>
                   <td className="py-3 text-right tabular-nums">{formatPrice(line.unitPriceCents)}</td>
@@ -210,7 +193,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
           </div>
         ) : null}
         {canVoid && invoice.status === "ISSUED" ? (
-          <div className="max-w-xl space-y-3 border-t border-border pt-5">
+          <div className="max-w-xl space-y-3 border-t border-border pt-5 print:hidden">
             <div>
               <Label htmlFor="invoice-void-reason">Motivo obligatorio de anulación</Label>
               <Input
@@ -228,8 +211,8 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
             </Button>
           </div>
         ) : null}
-        {error ? <p className="text-sm text-danger" role="alert">{error}</p> : null}
-        {message ? <p aria-live="polite" className="text-sm text-success" role="status">{message}</p> : null}
+        {error ? <p className="text-sm text-danger print:hidden" role="alert">{error}</p> : null}
+        {message ? <p aria-live="polite" className="text-sm text-success print:hidden" role="status">{message}</p> : null}
       </CardContent>
     </Card>
   );

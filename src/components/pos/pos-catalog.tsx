@@ -12,11 +12,13 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { fetchCsrfToken } from "@/lib/auth/csrf";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/form";
 import { calculateSale, DEFAULT_TAX_RATE_BPS } from "@/lib/money";
+import { parseCashCents } from "@/lib/money/cash";
 import { parsePercentToBasisPoints } from "@/lib/money/discount-percent";
 import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
 import { historicalSaleAmounts, pendingOperationBelongsTo, rejectedSaleIsFrozen } from "@/lib/pos/operation-guard";
@@ -182,35 +184,7 @@ function formatPrice(cents: number) {
   }).format(cents / 100);
 }
 
-function parseCents(value: string) {
-  const normalized = value.trim();
-  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(normalized)) return null;
-  const [whole, fraction = ""] = normalized.split(".");
-  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  return Number.isSafeInteger(cents) ? cents : null;
-}
 
-function readCsrfCookie() {
-  const pair = document.cookie
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith("rosinelda_csrf="));
-  return pair?.slice("rosinelda_csrf=".length) ?? "";
-}
-
-async function getCsrfToken() {
-  const current = readCsrfCookie();
-  if (current) return current;
-  const response = await fetch("/api/v1/auth/csrf", {
-    cache: "no-store",
-    credentials: "same-origin",
-  });
-  const payload = (await response.json()) as { token?: string };
-  if (!response.ok || typeof payload.token !== "string") {
-    throw new Error("No se pudo preparar la solicitud segura.");
-  }
-  return payload.token;
-}
 
 function apiError(payload: unknown, fallback: string) {
   if (
@@ -347,7 +321,7 @@ export function PosCatalog() {
     [cart, products],
   );
   const discountRateBps = parsePercentToBasisPoints(discountPercent);
-  const paymentCashCents = parseCents(cashReceived);
+  const paymentCashCents = parseCashCents(cashReceived);
   const preview = useMemo(() => {
     if (cartLines.length === 0) return { calculation: null, error: "" };
     try {
@@ -420,7 +394,7 @@ export function PosCatalog() {
     if (!pendingOperationBelongsTo(operation.ownerUserId, sessionUserId)) {
       throw new Error("Esta operación pertenece a otra identidad. Inicia sesión con su propietario para recuperarla.");
     }
-    const csrf = await getCsrfToken();
+    const csrf = await fetchCsrfToken();
     const response = await fetch(operation.endpoint, {
       method: "POST",
       cache: "no-store",
@@ -615,7 +589,10 @@ export function PosCatalog() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <p aria-live="polite" className="py-10 text-sm text-muted" role="status">Cargando catálogo de caja…</p>
+              <div aria-live="polite" className="grid min-h-[70vh] content-start gap-3 pt-2 xl:min-h-64" role="status">
+                <p className="text-sm text-muted">Cargando catálogo de caja…</p>
+                <div aria-hidden="true" className="h-44 rounded-card border border-border bg-surface-muted/30" />
+              </div>
             ) : pageError ? null : filteredProducts.length === 0 ? (
               <EmptyState
                 className="min-h-64 rounded-control border border-dashed border-border bg-surface-muted/50"
@@ -750,7 +727,7 @@ export function PosCatalog() {
                       checkoutKey.current = null;
                       retryKey.current = null;
                     }}
-                    placeholder="0.00"
+                    placeholder="0,00"
                     value={cashReceived}
                   />
                 </div>
@@ -882,7 +859,7 @@ export function PosCatalog() {
       </div>
 
       {activeSale?.invoice ? (
-        <Card className="print:border-0 print:shadow-none">
+        <Card data-print-invoice={invoiceDetail ? true : undefined} className="print:border-0 print:shadow-none">
           <CardHeader className="flex-row items-start justify-between gap-3">
             <div>
               <CardTitle>Comprobante emitido</CardTitle>
@@ -890,7 +867,7 @@ export function PosCatalog() {
                 {formatInvoiceNumber(activeSale.invoice.series, activeSale.invoice.fiscalYear, activeSale.invoice.sequenceNumber)}
               </p>
             </div>
-            <Button onClick={() => window.print()} variant="secondary">
+            <Button className="print:hidden" disabled={!invoiceDetail} onClick={() => window.print()} variant="secondary">
               <Printer aria-hidden="true" size={16} />
               Imprimir
             </Button>

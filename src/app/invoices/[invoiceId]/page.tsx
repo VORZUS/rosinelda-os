@@ -35,7 +35,7 @@ async function InvoicePageContent({
   const actor = await requirePageRole(["ADMIN", "CASHIER"]);
   const { invoiceId } = await params;
   return (
-    <AppShell active="invoices">
+    <AppShell active="invoices" role={actor.role}>
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <p className="text-sm font-medium text-primary">Comprobante</p>

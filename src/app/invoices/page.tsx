@@ -21,7 +21,7 @@ async function InvoicesContent() {
     { limit: 25 },
   );
   return (
-    <AppShell active="invoices">
+    <AppShell active="invoices" role={actor.role}>
       <div className="mx-auto max-w-7xl space-y-6">
         <div>
           <p className="text-sm font-medium text-primary">Operaciones</p>

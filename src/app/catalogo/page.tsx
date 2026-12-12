@@ -36,9 +36,10 @@ export default function CatalogPage() {
         </FadeIn>
         <Suspense
           fallback={
-            <p aria-live="polite" className="py-12 text-sm text-muted" role="status">
-              Cargando catálogo…
-            </p>
+            <div className="min-h-screen space-y-7" role="status">
+              <p className="text-sm text-muted">Cargando catálogo…</p>
+              <div aria-hidden="true" className="h-32 rounded-card border border-border bg-surface-muted/30" />
+            </div>
           }
         >
           <CatalogContent />

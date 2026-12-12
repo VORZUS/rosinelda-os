@@ -311,6 +311,8 @@ describe("transaction engine", () => {
         vatCents: 75,
         totalCents: 575,
       });
+      await updateProduct(client, admin, "P-COPA", { name: "Copa renombrada QA", priceCents: 350 }, now + 1);
+      expect(await getInvoice(client, cashier, result.invoice!.invoiceId)).toEqual(invoice);
     });
   });
 
