@@ -4,25 +4,63 @@ import { ImageOff } from "lucide-react";
 interface ProductPhotoProps {
   alt: string;
   imageUrl: string | null;
+  assetId?: string | null;
   className?: string;
   sizes?: string;
+  priority?: boolean;
+  intrinsicWidth?: number | null;
+  intrinsicHeight?: number | null;
+  localContestPreview?: boolean;
 }
 
 export function ProductPhoto({
   alt,
   imageUrl,
+  assetId = null,
   className,
   sizes = "(max-width: 768px) 100vw, 50vw",
+  priority = false,
+  intrinsicWidth = null,
+  intrinsicHeight = null,
+  localContestPreview = false,
 }: ProductPhotoProps) {
+  const localPreview = localContestPreview && assetId !== null;
+  const localImageUrl = localPreview
+    ? `/api/contest-media/${encodeURIComponent(assetId)}?width=1280`
+    : null;
+
   return (
     <div
       className={`relative isolate overflow-hidden rounded-[1.25rem] bg-surface-muted ${className ?? ""}`}
     >
-      {imageUrl ? (
+      {localImageUrl && assetId ? (
+        <picture className="absolute inset-0 block size-full">
+          <source
+            sizes={sizes}
+            srcSet={[320, 640, 1280]
+              .map((width) => `/api/contest-media/${encodeURIComponent(assetId)}?width=${width} ${width}w`)
+              .join(", ")}
+            type="image/webp"
+          />
+          {/* This local-only endpoint serves manifest-approved responsive WebP variants. */}
+          <img
+            alt={alt}
+            className="absolute inset-0 size-full object-contain"
+            decoding="async"
+            fetchPriority={priority ? "high" : "auto"}
+            height={intrinsicHeight ?? 720}
+            loading={priority ? "eager" : "lazy"}
+            sizes={sizes}
+            src={localImageUrl}
+            width={intrinsicWidth ?? 1280}
+          />
+        </picture>
+      ) : imageUrl ? (
         <Image
           alt={alt}
           className="object-cover"
           fill
+          priority={priority}
           sizes={sizes}
           src={imageUrl}
           unoptimized

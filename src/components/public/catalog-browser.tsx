@@ -15,11 +15,13 @@ import { ProductGrid } from "./product-grid";
 interface CatalogBrowserProps {
   products: readonly CatalogProduct[];
   categories: readonly CatalogCategory[];
+  localContestPreview: boolean;
 }
 
 export function CatalogBrowser({
   products,
   categories,
+  localContestPreview,
 }: CatalogBrowserProps) {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -42,7 +44,10 @@ export function CatalogBrowser({
         {hasPendingCommercialData
           ? "Los datos comerciales marcados como pendientes aún requieren confirmación. "
           : ""}
-        Las fotografías oficiales requieren autorización para publicarse.
+        {localContestPreview
+          ? "Fotografías del Vibe Pack visibles en esta vista local del concurso. "
+          : "La vista local del concurso puede usar las fotografías del Vibe Pack. "}
+        La publicación comercial requiere autorización del propietario.
       </StatusNotice>
 
       <div className="grid gap-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">
@@ -108,7 +113,11 @@ export function CatalogBrowser({
       </p>
 
       {filteredProducts.length > 0 ? (
-        <ProductGrid categories={categories} products={filteredProducts} />
+        <ProductGrid
+          categories={categories}
+          localContestPreview={localContestPreview}
+          products={filteredProducts}
+        />
       ) : (
         <EmptyState
           className="min-h-64 rounded-card border border-dashed border-border bg-surface"

@@ -9,6 +9,9 @@ import { StatusNotice } from "@/components/public/status-notice";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
+import { ContestVideo } from "@/components/public/contest-video";
+import { contestAssetsByProductId } from "@/lib/media/contest-assets.generated";
+import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
 import { databaseCatalogRepository } from "@/server/catalog/repository";
 
 export async function generateMetadata({
@@ -67,6 +70,7 @@ async function ProductPageContent({
   );
 
   if (!category) notFound();
+  const media = contestAssetsByProductId[product.id];
 
   const commercialStatus =
     product.commercialStatus === "pendiente_confirmacion"
@@ -87,9 +91,13 @@ async function ProductPageContent({
         <div className="mt-7 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
           <FadeIn>
             <ProductPhoto
-              alt={`Fotografía oficial pendiente para ${product.name}`}
+              alt={media?.photoAlt ?? `Fotografía oficial pendiente para ${product.name}`}
+              assetId={media?.photoId}
               className="aspect-[4/3] border border-border shadow-card"
               imageUrl={product.imageUrl}
+              intrinsicHeight={media?.photoHeight}
+              intrinsicWidth={media?.photoWidth}
+              localContestPreview={isLocalContestMediaEnabled()}
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </FadeIn>
@@ -167,6 +175,13 @@ async function ProductPageContent({
                 </ul>
               </section>
             ) : null}
+
+            <ContestVideo
+              assetId={media?.videoId ?? null}
+              description={media?.videoDescription ?? null}
+              posterPhotoId={media?.videoPosterPhotoId ?? null}
+              title={product.name}
+            />
 
             <Link
               className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

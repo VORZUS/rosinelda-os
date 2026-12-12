@@ -6,6 +6,7 @@ import { CatalogBrowser } from "@/components/public/catalog-browser";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
 import { databaseCatalogRepository } from "@/server/catalog/repository";
+import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
 
 export const metadata: Metadata = {
   title: "Catálogo",
@@ -54,6 +55,7 @@ async function CatalogContent() {
     <FadeIn delay={0.06}>
       <CatalogBrowser
         categories={catalog.categories}
+        localContestPreview={isLocalContestMediaEnabled()}
         products={catalog.products}
       />
     </FadeIn>

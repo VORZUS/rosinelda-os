@@ -1,15 +1,18 @@
 import Link from "next/link";
 
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/schema";
+import { contestAssetsByProductId } from "@/lib/media/contest-assets.generated";
 
 import { ProductPhoto } from "./product-photo";
 
 export function ProductCard({
   product,
   category,
+  localContestPreview = false,
 }: {
   product: CatalogProduct;
   category: CatalogCategory;
+  localContestPreview?: boolean;
 }) {
   const commercialStatus =
     product.commercialStatus === "pendiente_confirmacion"
@@ -21,6 +24,7 @@ export function ProductCard({
       : product.identificationStatus === "manual"
         ? "Dato manual"
         : "Confirmado";
+  const media = contestAssetsByProductId[product.id];
 
   return (
     <article className="group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
@@ -30,9 +34,13 @@ export function ProductCard({
         href={`/catalogo/${product.slug}`}
       >
         <ProductPhoto
-          alt={`Fotografía oficial pendiente para ${product.name}`}
-            className="aspect-[4/3] border border-border"
+          alt={media?.photoAlt ?? `Fotografía oficial pendiente para ${product.name}`}
+          assetId={media?.photoId}
+          className="aspect-[4/3] border border-border"
           imageUrl={product.imageUrl}
+          intrinsicHeight={media?.photoHeight}
+          intrinsicWidth={media?.photoWidth}
+          localContestPreview={localContestPreview}
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
         />
         <div className="flex items-start justify-between gap-3 pt-4">

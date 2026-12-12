@@ -13,6 +13,8 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { databaseCatalogRepository } from "@/server/catalog/repository";
 import { createServerDatabaseClient } from "@/server/db/client";
 import { getPublicContent } from "@/server/dashboard/public-content";
+import { contestAssetsByProductId } from "@/lib/media/contest-assets.generated";
+import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
 
 export const metadata: Metadata = {
   title: "Heladería artesanal en Ibarra",
@@ -24,6 +26,8 @@ export const metadata: Metadata = {
     url: "/",
   },
 };
+
+const coverMedia = contestAssetsByProductId["copa-rosinelda"];
 
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
@@ -116,8 +120,9 @@ async function PublicHomeContent() {
               </Link>
             </div>
             <p className="mt-5 text-xs leading-5 text-muted">
-              Categorías propuestas. La publicación de precios, datos de
-              contacto y medios está pendiente de autorización.
+              Categorías propuestas. El Vibe Pack puede mostrarse en la vista
+              local del concurso; la publicación comercial de medios sigue
+              pendiente de aprobación del propietario.
             </p>
           </FadeIn>
 
@@ -125,9 +130,14 @@ async function PublicHomeContent() {
             <div className="relative rounded-[2rem] bg-info-soft p-4 sm:p-7">
               <div aria-hidden="true" className="absolute -right-3 -top-3 size-16 rounded-full border-[5px] border-caution-soft sm:-right-5 sm:-top-5 sm:size-24" />
               <ProductPhoto
-                alt="Espacio reservado para fotografía autorizada de La Rosinelda"
+              alt={coverMedia.photoAlt ?? "Fotografía de Copa Rosinelda"}
+              assetId={coverMedia.photoId}
                 className="aspect-[5/4] rounded-[1.5rem] border-2 border-primary bg-surface shadow-card"
                 imageUrl={null}
+              intrinsicHeight={coverMedia.photoHeight}
+              intrinsicWidth={coverMedia.photoWidth}
+              localContestPreview={isLocalContestMediaEnabled()}
+              priority
                 sizes="(max-width: 1024px) 90vw, 42vw"
               />
               <div className="absolute bottom-8 left-8 rounded-control border-2 border-primary bg-caution-soft px-4 py-3 text-xs font-bold leading-5 text-primary shadow-card sm:bottom-11 sm:left-11">
@@ -259,13 +269,15 @@ async function PublicHomeContent() {
           <FadeIn delay={0.08}>
             <StatusNotice>
               Los nombres documentados se distinguen de los datos ingresados
-              manualmente. Las fotografías oficiales siguen bloqueadas hasta
-              recibir autorización.
+              manualmente. Las fotografías oficiales del Vibe Pack se limitan
+              a la vista local del concurso; la publicación comercial espera
+              aprobación del propietario.
             </StatusNotice>
           </FadeIn>
           <FadeIn delay={0.12}>
             <ProductGrid
               categories={catalog.categories}
+              localContestPreview={isLocalContestMediaEnabled()}
               products={catalog.products.slice(0, 3)}
             />
           </FadeIn>
