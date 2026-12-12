@@ -12,7 +12,9 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { ContestVideo } from "@/components/public/contest-video";
 import { contestAssetsByProductId } from "@/lib/media/contest-assets.generated";
 import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
-import { databaseCatalogRepository } from "@/server/catalog/repository";
+import { publicCatalogPageRepository } from "@/server/catalog/repository";
+
+const priceFormatter = new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" });
 
 export async function generateMetadata({
   params,
@@ -21,8 +23,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   await connection();
   const { slug } = await params;
-  const product = await databaseCatalogRepository.getProductBySlug(slug);
+  const product = await publicCatalogPageRepository.getProductBySlug(slug);
   if (!product) return { title: "Producto no encontrado", robots: { index: false } };
+  if (product.identificationStatus === "demostracion") {
+    return { title: product.name, robots: { index: false, follow: false } };
+  }
   const description = product.description ??
     `Consulta la información disponible de ${product.name} en el catálogo de La Rosinelda. Los datos comerciales pendientes se identifican en la ficha.`;
   return {
@@ -60,11 +65,11 @@ async function ProductPageContent({
 }) {
   await connection();
   const { slug } = await params;
-  const product = await databaseCatalogRepository.getProductBySlug(slug);
+  const product = await publicCatalogPageRepository.getProductBySlug(slug);
 
   if (!product) notFound();
 
-  const catalog = await databaseCatalogRepository.getCatalogSnapshot();
+  const catalog = await publicCatalogPageRepository.getCatalogSnapshot();
   const category = catalog.categories.find(
     (item) => item.id === product.categoryId,
   );
@@ -73,7 +78,7 @@ async function ProductPageContent({
   const media = contestAssetsByProductId[product.id];
 
   const commercialStatus =
-    product.commercialStatus === "pendiente_confirmacion"
+    product.commercialStatus === "demostracion" ? "de demostración" : product.commercialStatus === "pendiente_confirmacion"
       ? "pendiente de confirmación"
       : "confirmada";
 
@@ -123,7 +128,7 @@ async function ProductPageContent({
                 <dd className="mt-1 text-foreground">
                   {product.priceCents === null
                     ? "Pendiente de confirmación"
-                    : `${product.priceCents} centavos USD`}
+                    : priceFormatter.format(product.priceCents / 100)}
                 </dd>
               </div>
               <div>

@@ -14,12 +14,13 @@ export function ProductCard({
   category: CatalogCategory;
   localContestPreview?: boolean;
 }) {
+  const isDemo = product.identificationStatus === "demostracion";
   const commercialStatus =
-    product.commercialStatus === "pendiente_confirmacion"
+    isDemo ? "de demostración" : product.commercialStatus === "pendiente_confirmacion"
       ? "pendiente de confirmación"
       : "confirmada";
   const statusLabel =
-    product.commercialStatus === "pendiente_confirmacion"
+    isDemo ? "Demostración" : product.commercialStatus === "pendiente_confirmacion"
       ? "En revisión"
       : product.identificationStatus === "manual"
         ? "Dato manual"
@@ -29,7 +30,7 @@ export function ProductCard({
   return (
     <article className="group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
       <Link
-        aria-label={`Ver ficha de ${product.name}; información en revisión`}
+        aria-label={`Ver ficha de ${product.name}${isDemo ? " (demostración)" : ""}`}
           className="block rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
         href={`/catalogo/${product.slug}`}
       >

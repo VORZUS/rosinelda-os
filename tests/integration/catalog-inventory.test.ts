@@ -50,6 +50,23 @@ async function withDatabase(test: (client: Client) => Promise<void>) {
 }
 
 describe("documented catalog import", () => {
+  it("propagates an ADMIN price edit to POS and the linked local QA catalog detail", async () => {
+    await withDatabase(async (client) => {
+      await importDocumentedCatalog(client, catalogData);
+      const commercialCatalog = new DatabaseCatalogRepository(async () => client);
+      const qaCatalog = new DatabaseCatalogRepository(async () => client, () => true);
+      const entry = (await qaCatalog.getCatalogSnapshot()).products.find(({ id }) => id === "P-COPA");
+      expect(entry).toMatchObject({ priceCents: 300, identificationStatus: "demostracion" });
+      if (!entry) throw new Error("Missing F-BASE product link.");
+
+      await updateProduct(client, admin, entry.id, { priceCents: 350 }, Date.UTC(2026, 11, 11, 16));
+      expect((await listSellableProducts(client)).find(({ id }) => id === entry.id))
+        .toMatchObject({ priceCents: 350 });
+      expect(await qaCatalog.getProductBySlug(entry.slug)).toMatchObject({ priceCents: 350 });
+      expect(await commercialCatalog.getProductBySlug(entry.slug)).toBeNull();
+    });
+  });
+
   it("imports the reviewed products idempotently without commercial or media data", async () => {
     await withDatabase(async (client) => {
       const first = await importDocumentedCatalog(client, catalogData);

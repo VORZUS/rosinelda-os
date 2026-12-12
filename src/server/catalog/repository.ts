@@ -68,7 +68,7 @@ function commercialStatus(sourceStatus: unknown): CatalogProduct["commercialStat
     case "CONFIRMED":
       return "confirmado";
     case "DEMONSTRATION":
-      return "pendiente_confirmacion";
+      return "demostracion";
     default:
       throw new Error(`Unknown commercial status: ${String(sourceStatus)}.`);
   }
@@ -102,10 +102,12 @@ function productIsAvailable(
 export class DatabaseCatalogRepository {
   constructor(
     private readonly clientProvider: () => Promise<Client> = createServerDatabaseClient,
+    private readonly includeDemo: () => boolean = () => false,
   ) {}
 
   async getCatalogSnapshot(): Promise<CatalogData> {
     const client = await this.clientProvider();
+    const includeDemo = this.includeDemo();
     const [categoryResult, productResult, recipeResult] = await Promise.all([
       client.execute(`
         SELECT id, name, sort_order, status, source_ids_json
@@ -113,17 +115,17 @@ export class DatabaseCatalogRepository {
         WHERE status IN ('ACTIVE', 'PROPOSED')
         ORDER BY sort_order, id
       `),
-      client.execute(`
+      client.execute({ sql: `
         SELECT p.id, p.category_id, p.slug, p.name, p.description, p.price_cents,
                p.catalog_state, p.source_kind, p.commercial_status, p.source_ids_json,
                p.source_metadata_json, p.sort_order, p.sellable
         FROM products p
         JOIN categories c ON c.id = p.category_id
         WHERE p.catalog_state = 'ACTIVE'
-          AND p.source_kind <> 'SYNTHETIC'
+          AND (p.source_kind <> 'SYNTHETIC' OR ? = 1)
           AND c.status IN ('ACTIVE', 'PROPOSED')
         ORDER BY p.sort_order, p.name, p.id
-      `),
+      `, args: [Number(includeDemo)] }),
       client.execute(`
         SELECT r.product_id, r.quantity_milli, i.on_hand_milli, i.active
         FROM recipe_components r
@@ -212,7 +214,7 @@ export class DatabaseCatalogRepository {
 
     const mappedCategories: CatalogCategory[] = categoryRows
       .filter((row) => (productsByCategory.get(String(row.id))?.length ?? 0) > 0)
-      .map((row) => {
+      .map((row, index) => {
         const id = String(row.id);
         const order = nullableInteger(row.sort_order, `category ${id} sort order`);
         if (order === null || order < 1) {
@@ -222,7 +224,7 @@ export class DatabaseCatalogRepository {
           id,
           name: String(row.name),
           status: categoryStatus(row.status),
-          order,
+          order: includeDemo ? index + 1 : order,
           productIds: productsByCategory.get(id) ?? [],
           sourceIds: jsonArray(row.source_ids_json, `category ${id} source IDs`).map(
             String,
@@ -254,3 +256,9 @@ export class DatabaseCatalogRepository {
 }
 
 export const databaseCatalogRepository = new DatabaseCatalogRepository();
+export const publicCatalogPageRepository = new DatabaseCatalogRepository(
+  createServerDatabaseClient,
+  () => process.env.NODE_ENV === "development" &&
+    Boolean(process.env.ROSI_LOCAL_DATABASE_PATH) &&
+    process.env.ROSI_QA_PUBLIC_CATALOG === "1",
+);

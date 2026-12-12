@@ -20,6 +20,7 @@ export const CatalogProductSchema = z
     commercialStatus: z.enum([
       "pendiente_confirmacion",
       "confirmado",
+      "demostracion",
     ]),
     description: nullableStringSchema,
     priceCents: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).nullable(),
@@ -162,6 +163,7 @@ export const CatalogDataSchema = z
 
       if (
         product.identificationStatus !== "manual" &&
+        product.identificationStatus !== "demostracion" &&
         product.sourceIds.length === 0
       ) {
         context.addIssue({
@@ -181,7 +183,19 @@ export const CatalogDataSchema = z
       productSlugs.add(product.slug);
 
       if (
+        (product.identificationStatus === "demostracion") !==
+        (product.commercialStatus === "demostracion")
+      ) {
+        context.addIssue({
+          code: "custom",
+          message: "Demo products must have a demo commercial status.",
+          path: ["products", product.id, "commercialStatus"],
+        });
+      }
+
+      if (
         product.identificationStatus !== "manual" &&
+        product.identificationStatus !== "demostracion" &&
         product.id !== product.slug
       ) {
         context.addIssue({
