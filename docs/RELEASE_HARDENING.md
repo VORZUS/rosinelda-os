@@ -57,7 +57,7 @@ También se comprobó que una lectura de dashboard con cookie de sesión ya cerr
 
 ## Matriz y decisión de release
 
-La matriz canónica de 68 casos se actualizó en `../documentacion/acceptance-tests.json`; el resumen versionado está en [`ACCEPTANCE_MATRIX_M12.md`](./ACCEPTANCE_MATRIX_M12.md). Clasificación: **36 PASS, 10 BLOCKED, 22 NOT RUN, 0 FAIL**. De los casos P0, 35 PASS y 15 continúan abiertos (10 BLOCKED, 5 NOT RUN). PASS es evidencia local/automatizada del criterio indicado, no certificación externa.
+La matriz canónica de 68 casos se actualizó en `../../documentacion/acceptance-tests.json`; el resumen versionado está en [`ACCEPTANCE_MATRIX_M12.md`](./ACCEPTANCE_MATRIX_M12.md). Clasificación: **36 PASS, 10 BLOCKED, 22 NOT RUN, 0 FAIL**. De los casos P0, 35 PASS y 15 continúan abiertos (10 BLOCKED, 5 NOT RUN). PASS es evidencia local/automatizada del criterio indicado, no certificación externa.
 
 La matriz deja 22 casos sin evidencia suficiente y 10 bloqueados por dependencias/alcances aprobados pendientes. Este trabajo no autoriza publicación o despliegue, y no recomienda declarar completa la auditoría independiente. El pack gráfico oficial permanece integrado desde M11; Myriad Pro no se distribuye y Open Sans es la alternativa autorizada. La interacción oficial no aclarada sigue documentada como pendiente.
 
@@ -79,8 +79,31 @@ No se leyó ningún secreto real. No hubo despliegue, publicación, push, cambio
 - Implementación y regresiones: `ca6ba8d` (`fix: harden transaction recovery and admin sessions`).
 - Hardening del render de sesión y aserción determinista: `6067f07` (`fix: defer session gates to request time`). Next dev había señalado `Date.now()` durante la prerenderización de los límites POS/Manager; ahora llaman `connection()` antes de la autorización, y el build de producción vuelve a pasar. La repetición de la suite detectó una aserción de snapshots ordenados por UUID; se cambió a comparación de conjunto ordenado, porque el orden de dos IDs aleatorios no es parte del criterio. Suite final: 100 aprobadas, 1 omitida.
 - Documentación, matriz M12 y CSV de latencia: `53e50cc` (`docs: record mission 12 hardening evidence`). Este informe final se actualiza en un checkpoint documental posterior que se incluye en los hashes del cierre.
-- La matriz canónica `../documentacion/acceptance-tests.json` vive fuera del repositorio Git de `aplicacion`; se actualizó localmente por autorización del propietario. Su resumen versionado sí forma parte de este checkpoint documental.
+- La matriz canónica `../../documentacion/acceptance-tests.json` vive fuera del repositorio Git de `aplicacion`; se actualizó localmente por autorización del propietario. Su resumen versionado sí forma parte de este checkpoint documental.
 
 ## Límite de la revisión de interfaz
 
 El flujo comercial completo y las vistas autenticadas de POS/Manager se comprobaron antes de la interrupción. Durante una comprobación extra del acceso anónimo, el usuario detuvo Computer Use con Escape; no se hicieron más acciones de navegador después de esa señal. Queda sin confirmación visual final la navegación del navegador desde `/admin` y `/pos` hacia login. Sí se comprobó por HTTP que los endpoints privados devuelven 401 con sesión ausente, que los HTML solicitados no incluyen datos de la factura QA y que una cookie tras logout devuelve 401. Next dev registró la transición de `NEXT_REDIRECT` al producir la ruta protegida; el build optimizado pasa y no se observó exposición de datos. No se ocultó ese límite.
+
+## Misión 13 — aceptación visual y recursos de concurso
+
+### Evidencia y cambios de estado
+
+- Suite completa Vitest: `npm exec vitest -- run` — **101 aprobadas, 1 omitida** (12 archivos aprobados, 1 omitido). Incluye F-CORTE exacto: 222 centavos el 11 de diciembre en Guayaquil, excluyendo 111 centavos del día anterior y del siguiente.
+- **DASH-02 PASS:** regresión local `tests/integration/dashboard.test.ts`, SQLite desechable.
+- **CAT-02 FAIL:** ADMIN guardó P-COPA a 350 centavos, POS reflejó 350 y el resumen del pedido usó 350; `/catalogo/p-copa` respondió 404. La propagación pública completa no se cumple. El seed sintético se mantuvo como demostración y no se expuso para forzar PASS.
+- **A11Y-01…04 NOT RUN:** comprobación parcial del menú público candidato por teclado (foco inicial/retorno, ciclo Tab, Escape y scroll lock), botón 44×44, reflujo de catálogo a 320 px y portada/detalle a 390 px, y movimiento reducido bajo la preferencia activa. No cubre flujo completo de caja, lector, todos los estados en grises, reflujo de toda la app ni la interacción oficial aún sin especificación.
+- **PERF-01/03 NOT RUN:** el puente de navegador no expone `Performance` para medir LCP/CLS ni registrar 20 interacciones. No se sustituyeron métricas por estimaciones. **PERF-02 PASS** sigue siendo desarrollo local, no producción/campo.
+- **PERF-04 NOT RUN, con verificación parcial:** el navegador dejó `video.readyState=0` con `preload=none`; HTTP local devolvió foto WebP 640 (200) y segmento de video de 1.024 bytes (206, `Content-Range`). Se generaron 63 variantes de 21 fotos, 2.147.306 bytes en total. No se simuló red limitada ni medio ausente; videos originales no se copiaron ni transcodificaron.
+- El navegador mostró la asociación Copa Rosinelda/foto y video bajo demanda. El generador valida el manifiesto; derivados fuera del repo. El permiso de concurso no equivale a permiso comercial permanente.
+- El menú lateral con `prefers-reduced-motion` es candidato del proyecto, no requisito asignado. Las bases aún no especifican la interacción mencionada.
+
+La matriz canónica conserva pasos y resultados esperados originales. Estado de 68 casos: **37 PASS, 10 BLOCKED, 20 NOT RUN, 1 FAIL**. Entre P0: 36 PASS, 10 BLOCKED, 4 NOT RUN y CAT-02 FAIL. `npm audit` permanece NOT RUN por red no autorizada. Identidad oficial intacta; Open Sans se mantiene y el OTF comercial no se incluye.
+
+### Verificaciones de cierre
+
+- `npm exec vitest -- run`: PASS — 101 aprobadas, 1 omitida.
+- `npm run lint`: PASS; `npm run typecheck`: PASS.
+- `npm run build`: PASS — Next.js compiló y generó 33 rutas; el handler de preview multimedia está presente y protegido en código para desarrollo loopback.
+- `git diff --check`: PASS — sin errores; solo avisos de normalización CRLF de Git.
+- `npm audit`: NOT RUN — red/registro no autorizado; no es un resultado aprobado.

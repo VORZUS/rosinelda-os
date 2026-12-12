@@ -1,13 +1,15 @@
 # ROSINELDA OS · informe de desarrollo local
 
-**Actualizado:** 2026-12-11 · **Fase en curso:** QA local (fase 5) · **Rama:** `feature/transaction-engine`
+> **Estado vigente al cierre de Misión 13:** 37 PASS, 10 BLOCKED, 20 NOT RUN y 1 FAIL de 68 casos. La suite completa registró 101 aprobadas y 1 omitida. Consultar «Misión 13» al final para las evidencias nuevas y límites; M12 se conserva como histórico.
+
+**Actualizado:** 2026-12-11 · **Fase:** Misión 13, aceptación/QA local · **Rama:** `feature/transaction-engine`
 
 ## Progreso
 
-**Estimación: 95/100.** Es una estimación de alcance local, no un resultado de
-rúbrica ni autorización para desplegar. Las fases 3D, 3E y 4 están comprometidas
-localmente. La fase 5 tiene 37 casos PASS, 10 BLOCKED y 21 NOT RUN; el cierre
-requiere evidencia restante y materiales oficiales.
+**Estimación M12: 95/100 (histórica, no recalculada).** La suite de aceptación
+actualizada tiene 37 PASS, 10 BLOCKED, 20 NOT RUN y 1 FAIL. Los bloqueos y el
+fallo P0 impiden considerar terminado el release; la cifra anterior no es una
+puntuación de rúbrica ni autorización para desplegar.
 
 ## Estado por fases
 
@@ -295,9 +297,44 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 - **Interrupción de navegador:** el flujo comercial y vistas autenticadas quedaron comprobados. El usuario detuvo Computer Use con Escape durante una comprobación posterior de redirección anónima; no se hicieron más acciones de navegador. La redirección final `/admin`/`/pos` no tiene confirmación visual, aunque endpoints privados devuelven 401 y no se observó información privada en sus HTML.
 - **Seguridad:** con sesión ausente dashboard/facturas HTTP devuelven 401; tras logout, cookie anterior devuelve 401; público `/catalogo` y promociones devuelve 200. No se ejecutó `npm audit` porque la red/registro no está autorizado en la sesión. No se conectó Turso de producción. Las pruebas de concurrencia local no prueban Turso remoto. No se realizó captura exhaustiva de destinos de red.
 - **Accesibilidad/performance pendientes:** los cuatro casos A11Y continúan NOT RUN por falta de prueba completa de teclado, lector, escala de grises, reflujo 320 CSS px, medición táctil y movimiento reducido en esta ejecución. PERF-01/03/04 siguen NOT RUN; no se registraron LCP/CLS, traza de 20 interacciones ni red/medios limitados. Se calcularon pares oficiales de contraste usados por tokens (10,47:1; 5,80:1; 6,25:1; 5,93:1; 7,26:1; 5,75:1), sin presentar eso como auditoría total.
-- **Matriz:** `../documentacion/acceptance-tests.json` se actualizó con los estados de 68 casos sustentados por evidencia; resumen versionado en [`ACCEPTANCE_MATRIX_M12.md`](./ACCEPTANCE_MATRIX_M12.md): 36 PASS, 10 BLOCKED, 22 NOT RUN, 0 FAIL. En P0, 35 PASS y 15 abiertos (10 BLOCKED, 5 NOT RUN). Los casos de AUD-01…07 se detallan separadamente, porque no existen IDs AUD en la matriz oficial interna.
+- **Matriz:** `../../documentacion/acceptance-tests.json` se actualizó con los estados de 68 casos sustentados por evidencia; resumen versionado en [`ACCEPTANCE_MATRIX_M12.md`](./ACCEPTANCE_MATRIX_M12.md): 36 PASS, 10 BLOCKED, 22 NOT RUN, 0 FAIL. En P0, 35 PASS y 15 abiertos (10 BLOCKED, 5 NOT RUN). Los casos de AUD-01…07 se detallan separadamente, porque no existen IDs AUD en la matriz oficial interna.
 - **Vibe Pack/identidad:** SVG y paleta oficial permanecen integrados desde M11. Open Sans sigue como alternativa; no se distribuye Myriad Pro. La interacción oficial no aclarada continúa pendiente, sin requisito inventado. No se añadieron medios ni se modificaron originales.
 - **Riesgos y límites:** `npm audit` sin evidencia por falta de red autorizada; responsive y accesibilidad completos pendientes; algunos casos P0 de la matriz no tienen evidencia integral; no se midió comportamiento de Turso remoto, proveedor, pasarela o SRI.
 - **Repositorio/commits:** rama local `feature/transaction-engine`; código/regresiones en `ca6ba8d` (`fix: harden transaction recovery and admin sessions`) y ajuste de render de sesión/prueba determinista en `6067f07` (`fix: defer session gates to request time`). Documentación, matriz-resumen y CSV en commit independiente que contiene este informe; su hash se entrega en el informe final. Matriz JSON canónica actualizada fuera del repositorio Git de `aplicacion`. No se hizo push.
 - **Ejecución local:** desde `aplicacion`, usa una base local desechable según README; `npm install`, `npm run db:migrate`, `npm run dev`; validaciones `npm exec vitest -- run`, `npm run lint`, `npm run typecheck`, `npm run build`. No reutilizar la SQLite de QA temporal.
 - **Antes de cualquier despliegue:** cerrar los casos P0 BLOCKED/NOT RUN con permisos/materiales aprobados; completar pruebas accesibles y responsive; ejecutar `npm audit` en red autorizada; auditoría independiente; confirmar cambios, dominio y release por la persona responsable. No se desplegó ni publicó.
+
+## Misión 13 · aceptación visual, multimedia y release local
+
+### Alcance y evidencia nueva
+
+- Se preservaron los cambios locales de integración multimedia, menú candidato y regresión de dashboard. Rama `feature/transaction-engine`; HEAD inicial `78c77db`.
+- Suite completa `npm exec vitest -- run`: **101 aprobadas, 1 omitida** (12 archivos aprobados, 1 omitido).
+- `DASH-02` pasa con F-CORTE reproducido exactamente en SQLite local: la consulta del 11-12-2026 en `America/Guayaquil` devuelve 222¢ y una factura, y excluye 111¢ del día previo y del siguiente. Prueba: `tests/integration/dashboard.test.ts`.
+- `CAT-02` se ejecutó en navegador: ADMIN guardó P-COPA a 350¢ y POS reflejó 350¢; `/catalogo/p-copa` contestó 404, por lo que falta la propagación a web. Estado **FAIL**, manteniendo íntegro el resultado esperado original. No se expuso el producto QA sintético para fabricar PASS.
+- Menú lateral candidato en navegador móvil: diálogo accesible, foco inicial/retorno, ciclo Tab/Shift+Tab, Escape, scroll lock. `prefers-reduced-motion` estaba activo y el menú no desplazó. No es una interacción asignada por el organizador.
+- Portada/catálogo/detalle usaron fotos originales por asociación del manifiesto. El navegador mostró Copa Rosinelda con su foto; el video por producto usa `preload=none` y controles. En detalle local el video seguía `readyState=0`. HTTP: foto WebP 640 respondió 200 y `Range: bytes=0-1023` devolvió 206/1.024 bytes.
+- Preparación validada: 21 fotos, 63 variantes WebP, 2.147.306 bytes en `recursos/media-optimized`, fuera del repositorio; 21 referencias de video bajo demanda, cero copias de video. El manifiesto conserva procedencia y asociación. No se copiaron originales ni el OTF.
+- El preview multimedia requiere `NODE_ENV=development`, host loopback y `ROSI_CONTEST_MEDIA_LOCAL_PREVIEW=1`. Autorización de concurso solamente; publicación permanente/Blob/Vercel queda pendiente de aprobación expresa del propietario.
+
+### Accesibilidad, rendimiento y matriz
+
+- `A11Y-01…04` permanecen NOT RUN: se probaron parcialmente menú con teclado, foco, 320/390 px y movimiento reducido, pero no el flujo completo de caja, lector de pantalla, todos los estados en grises ni reflujo/objetivos de toda la aplicación. Narrator y axe no estuvieron disponibles.
+- `PERF-01/03` permanecen NOT RUN: el puente del navegador no expone Performance API; no hay mediciones de cinco cargas LCP/CLS ni 20 interacciones. `PERF-04` permanece NOT RUN pese a prueba parcial 200/206; no se simuló red limitada ni medio ausente, ni se midió solicitudes repetidas. `PERF-02` sigue como medición del servidor de desarrollo, no producción.
+- Matriz canónica: **37 PASS, 10 BLOCKED, 20 NOT RUN, 1 FAIL**. P0: 36 PASS, 10 BLOCKED, 4 NOT RUN y 1 FAIL. Los criterios originales no se alteraron.
+- `npm audit` no ejecutado: la red/registro no está autorizado. No hubo secretos, Turso producción, migración remota, Blob, push ni despliegue.
+
+### Rutas, archivos y pendientes
+
+- Rutas revisadas: `/`, `/catalogo`, `/catalogo/copa-rosinelda`, `/pos`, `/admin/catalog` y APIs locales de preview de foto/video. `/admin` es la ruta del dashboard; `/admin/dashboard` no existe.
+- Actualizados: `docs/ACCEPTANCE_MATRIX_M12.md`, `docs/BRAND_INTEGRATION.md`, `docs/RELEASE_HARDENING.md`, `README.md`, `../../documentacion/DESIGN_MASTER.md` y `../../documentacion/acceptance-tests.json`. Creada `docs/DEPLOYMENT_CHECKLIST.md`.
+- Antes de entrega/despliegue: corregir CAT-02 sin hacer públicos productos demo, completar accesibilidad/rendimiento con herramientas, resolver bloqueos P0 oficiales, autorizar publicación multimedia, implementar/revisar migrador remoto y método seguro para crear el primer administrador. Open Sans sigue activa; Myriad Pro no se distribuye; interacción específica continúa sin detalle.
+
+### Verificaciones de cierre Misión 13
+
+- `npm exec vitest -- run`: PASS — 101 aprobadas, 1 omitida.
+- `npm run lint`: PASS.
+- `npm run typecheck`: PASS.
+- `npm run build`: PASS — Next.js compiló y generó 33 rutas, incluido el handler de preview multimedia local.
+- `git diff --check`: PASS — sin errores; Git solo avisó conversión LF→CRLF en archivos editados.
+- `npm audit`: NOT RUN — la red/registro npm no está autorizado.

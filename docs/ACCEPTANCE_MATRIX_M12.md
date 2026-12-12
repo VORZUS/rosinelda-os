@@ -1,11 +1,11 @@
 # Matriz de aceptación — cierre local M12
 
-Actualizada el 2026-12-11. Fuente de estado: `../documentacion/acceptance-tests.json` (68 casos). Un `PASS` requiere evidencia automatizada o de navegador indicada por los informes y el archivo de prueba asociado; no implica un entorno externo ni aprobación del torneo. `BLOCKED` refleja una dependencia o alcance aprobado aún ausente. `NOT RUN` significa que la evidencia disponible no cubre el criterio completo. No hubo `FAIL`.
+Actualizada el 2026-12-11 durante Misión 13. Fuente canónica: `../../documentacion/acceptance-tests.json` (68 casos). Se conserva la definición y todos los pasos originales de aceptación. Un `PASS` requiere evidencia automatizada o de navegador que cubra el criterio; no implica un entorno externo ni aprobación del torneo. `BLOCKED` refleja una dependencia aprobada aún ausente; `NOT RUN` indica que no se cubrió el criterio completo. Un `FAIL` registra una ejecución cuyo resultado contradice el criterio.
 
 | ID | Caso | Prioridad | Estado | Evidencia / límite |
 |---|---|---:|---|---|
 | CAT-01 | Alta de artículo válido | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
-| CAT-02 | Edición de precio y propagación | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| CAT-02 | Edición de precio y propagación | P0 | FAIL | En navegador local, ADMIN guardó P-COPA a 350¢ y POS mostró 350¢; la ficha pública `/catalogo/p-copa` respondió 404 y no presentó ese importe. No se cumple la propagación completa prevista. |
 | CAT-03 | Desactivar sin destruir historia | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
 | CAT-04 | Cinco familias y validación administrativa | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
 | CAT-05 | Desconocidos en Catalog Data | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
@@ -29,7 +29,7 @@ Actualizada el 2026-12-11. Fuente de estado: `../documentacion/acceptance-tests.
 | INV-03 | Falta de insumo bloquea compra | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
 | INV-04 | Alerta bajo mínimo y reposición | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
 | DASH-01 | Ventas y total por medio | P0 | PASS | Dashboard antes de anular mostró 1 venta, ingresos netos USD 5,75 y pago efectivo; después excluyó la factura anulada. |
-| DASH-02 | Corte del día en Guayaquil | P0 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| DASH-02 | Corte del día en Guayaquil | P0 | PASS | `tests/integration/dashboard.test.ts`, caso F-CORTE ejecutado en la suite: consulta del 11-12-2026 devuelve exactamente 222¢ y una factura, excluyendo 111¢ del 10 y del 12. SQLite desechable, hora local Guayaquil. |
 | DASH-03 | Intentos rechazados y anulación | P0 | PASS | Intento CARD/REJECTED excluido de ingresos; dashboard posterior mostró 1 anulada, 0 ventas e ingresos netos USD 0,00. |
 | DASH-04 | Vacío, sin falsos números | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
 | ROL-01 | Permisos del administrador | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
@@ -54,14 +54,14 @@ Actualizada el 2026-12-11. Fuente de estado: `../documentacion/acceptance-tests.
 | UX-02 | Tablet 768×1024 y orientación horizontal | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
 | UX-03 | Escritorio, caja y administración | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
 | UX-04 | Carga, error y reintento | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
-| A11Y-01 | Flujo completo con teclado | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
-| A11Y-02 | Contraste y estados sin depender de color | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
-| A11Y-03 | Lectura de formularios y mensajes | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
-| A11Y-04 | Reflujo, objetivos táctiles y movimiento | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
-| PERF-01 | Portada móvil y catálogo con caché fría | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| A11Y-01 | Flujo completo con teclado | P1 | NOT RUN | Parcial: el menú público candidato pasa apertura, foco inicial, Tab/Shift+Tab, Escape, retorno de foco y scroll lock en navegador. No se ejecutó el flujo completo de caja, formulario y diálogo de cobro definido por el caso. |
+| A11Y-02 | Contraste y estados sin depender de color | P1 | NOT RUN | Se conservan cálculos WCAG de pares de tokens en `BRAND_INTEGRATION.md`; no se comprobó cada estado completo ni escala de grises para rechazo/éxito/stock bajo. |
+| A11Y-03 | Lectura de formularios y mensajes | P1 | NOT RUN | DOM/roles del menú y campos revisados parcialmente; Narrator/lector de pantalla no disponible en las herramientas de esta sesión. No se ejecutó el flujo de formulario/error con lector. |
+| A11Y-04 | Reflujo, objetivos táctiles y movimiento | P1 | NOT RUN | Parcial: catálogo sin desbordamiento general a 320 px y botón de menú de 44×44; a 390 px la portada/detalle tampoco desborda. El menú respeta reduced motion según preferencia activa del navegador. No se cubrieron todas las pantallas, excepciones WCAG ni la interacción oficial (sin especificación). |
+| PERF-01 | Portada móvil y catálogo con caché fría | P1 | NOT RUN | Sin perfil de cinco cargas, LCP/CLS o registro de bytes iniciales; la interfaz muestra imágenes responsivas y diferidas, pero no se infiere un PASS de esos cambios. |
 | PERF-02 | Latencia API bajo carga pequeña aislada | P1 | PASS | 30 lecturas por ruta, hasta 3 concurrentes; 200/200, p95 catálogo 33,661 ms y dashboard 73,016 ms; perfil dev local. CSV en docs/qa/perf02-local.csv. |
-| PERF-03 | Interacciones de caja y estabilidad visual | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
-| PERF-04 | Medios por demanda y manejo de cuota | P2 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| PERF-03 | Interacciones de caja y estabilidad visual | P1 | NOT RUN | Sin traza de 20 interacciones/mediana visual; el browser bridge no expone Performance API. |
+| PERF-04 | Medios por demanda y manejo de cuota | P2 | NOT RUN | Comprobación parcial HTTP local: segmento de video `bytes=0-1023` respondió 206 y foto 640 WebP respondió 200; el `<video preload=none>` permaneció sin solicitar hasta acción. Falta simulación de ancho de banda, recurso ausente y auditoría de solicitudes repetidas; presupuesto de derivados documentado. |
 | ADM-01 | Elegibilidad y entrega oficial | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
 | ADM-02 | Vibe Pack exacto e interacción | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
 | ADM-03 | Repo, README y commits | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
@@ -75,10 +75,10 @@ Actualizada el 2026-12-11. Fuente de estado: `../documentacion/acceptance-tests.
 
 ## Conteo
 
-- PASS: 36
+- PASS: 37
 - BLOCKED: 10
-- NOT RUN: 22
-- FAIL: 0
+- NOT RUN: 20
+- FAIL: 1
 
 ## Evidencia M12
 
@@ -90,4 +90,4 @@ Actualizada el 2026-12-11. Fuente de estado: `../documentacion/acceptance-tests.
 
 ## Casos prioritarios pendientes
 
-Los P0 en estado BLOCKED o NOT RUN siguen abiertos para auditoría externa. En particular, se conserva pendiente la trazabilidad completa de red de SEC-05 y varias rutas comerciales/multiactor no se volvieron a ejecutar de extremo a extremo. A11Y-01…04 y PERF-01/03/04 permanecen NOT RUN porque teclado, lector de pantalla, reflujo/tamaño táctil, LCP/CLS, 20 interacciones y medios/red limitada no se midieron con evidencia suficiente en esta misión.
+Los P0 en estado BLOCKED, NOT RUN o FAIL siguen abiertos. DASH-02 pasó por la regresión F-CORTE exacta. CAT-02 falla en la propagación a web tras editar P-COPA; no se cambió el criterio ni se expuso el producto sintético para forzar el resultado. A11Y-01…04 y PERF-01/03/04 permanecen NOT RUN porque las evidencias parciales no cubren el caso completo. PERF-02 se conserva como medición local del servidor de desarrollo, no rendimiento de producción.

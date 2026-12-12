@@ -35,13 +35,29 @@ contiene nombres vacíos, no credenciales. No compartas archivos `.env*` reales.
 el dominio canónico esté confirmado. En local, metadata y sitemap usan
 `http://localhost:3000`.
 
-### Identidad oficial (Misión 11)
+### Identidad y recursos oficiales del concurso (Misiones 11 y 13)
 
 El detalle de tokens, contrastes, licencia, inspección del SVG, alcance de
 medios y hallazgos pendientes está en
 [`docs/BRAND_INTEGRATION.md`](docs/BRAND_INTEGRATION.md).
 Google Fonts entrega Open Sans al navegador cuando hay conexión; si no, se usa
 la pila de sistema. El OTF Myriad Pro no se distribuye.
+
+El organizador autorizó fotografías y videos optimizados para uso en el
+concurso. Para preparar derivados locales, desde `aplicacion` ejecuta:
+
+```powershell
+node scripts/prepare-contest-media.mjs
+$env:ROSI_CONTEST_MEDIA_LOCAL_PREVIEW = '1'
+```
+
+Después inicia el servidor con la base SQLite desechable según los pasos
+siguientes. La ruta multimedia solo responde en `next dev`, con la opción
+anterior y mediante loopback. Los derivados y originales permanecen fuera de
+Git. El reproductor no solicita video hasta que el usuario lo reproduce.
+Esta autorización es solo para el concurso; no publicar ni desplegar fotos o
+videos hasta obtener autorización expresa del propietario. No incluir ni
+distribuir `MyriadPro-Bold.otf`.
 
 ### Ejecutar con base local desechable (PowerShell)
 
@@ -115,5 +131,6 @@ No usar precios, recetas, stock, horarios, contacto ni colores del Vibe Pack com
 datos reales hasta que una fuente oficial los confirme. Los datos comerciales de
 demostración deberán identificarse como tales y cargarse desde la base de datos.
 Las fotografías originales, manuales privados y fuentes no autorizadas no deben
-versionarse; usar únicamente derivados web oficiales y autorizados cuando se
-apruebe su incorporación.
+versionarse. Los derivados generados para el preview autorizado del concurso
+residen localmente fuera del repositorio; su autorización no cubre publicación
+comercial ni almacenamiento remoto.
