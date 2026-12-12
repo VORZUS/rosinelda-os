@@ -1,6 +1,6 @@
 # Matriz de aceptación · cierre definitivo local
 
-Actualizada el 2026-12-12 en el cierre definitivo local. Fuente canónica: `../../documentacion/acceptance-tests.json` (68 casos). Se conserva la definición y todos los pasos originales de aceptación. Un `PASS` requiere evidencia automatizada o de navegador que cubra el criterio; no implica un entorno externo ni aprobación del torneo. `BLOCKED` refleja una dependencia aprobada aún ausente; `NOT RUN` indica que no se cubrió el criterio completo. Un `FAIL` registra una ejecución cuyo resultado contradice el criterio.
+Actualizada el 2026-12-12 en Operación Omega. Fuente canónica: `../../documentacion/acceptance-tests.json` (68 casos). Se conserva la definición y todos los pasos originales de aceptación. Un `PASS` requiere evidencia automatizada o de navegador que cubra el criterio; no implica un entorno externo ni aprobación del torneo. `BLOCKED` refleja una dependencia aprobada aún ausente; `NOT RUN` indica que no se cubrió el criterio completo. Un `FAIL` registra una ejecución cuyo resultado contradice el criterio.
 
 | ID | Caso | Prioridad | Estado | Evidencia / límite |
 |---|---|---:|---|---|
@@ -31,7 +31,7 @@ Actualizada el 2026-12-12 en el cierre definitivo local. Fuente canónica: `../.
 | DASH-01 | Ventas y total por medio | P0 | PASS | Dashboard antes de anular mostró 1 venta, ingresos netos USD 5,75 y pago efectivo; después excluyó la factura anulada. |
 | DASH-02 | Corte del día en Guayaquil | P0 | PASS | `tests/integration/dashboard.test.ts`, caso F-CORTE ejecutado en la suite: consulta del 11-12-2026 devuelve exactamente 222¢ y una factura, excluyendo 111¢ del 10 y del 12. SQLite desechable, hora local Guayaquil. |
 | DASH-03 | Intentos rechazados y anulación | P0 | PASS | Intento CARD/REJECTED excluido de ingresos; dashboard posterior mostró 1 anulada, 0 ventas e ingresos netos USD 0,00. |
-| DASH-04 | Vacío, sin falsos números | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| DASH-04 | Vacío, sin falsos números | P1 | PASS | En SQLite desechable, Dashboard mostró ingresos $0,00, 0 anuladas y estado de inventario vacío. El adaptador devolvió 503 al actualizar. La tabla y el cero anterior siguieron visibles, se anunció el error y Reintentar restauró la lectura. IAB en localhost con ROSI_QA_READ_FAULT y marcador dashboard. |
 | ROL-01 | Permisos del administrador | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
 | ROL-02 | Cajero vende y consulta | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
 | ROL-03 | Cajero no puede escribir en servidor | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
@@ -53,15 +53,15 @@ Actualizada el 2026-12-12 en el cierre definitivo local. Fuente canónica: `../.
 | UX-01 | Móvil 360×800 y 390×844 | P0 | BLOCKED | Catálogo a 360×800 y 390×844 sin scroll general, botón de menú de 44 px, fotos visibles y ficha sin reproducir video. Contacto navegable con datos vigentes aún pendientes; falta completar recorrido integral en ambos tamaños. Navegador local M14. |
 | UX-02 | Tablet 768×1024 y orientación horizontal | P1 | PASS | Selección y recálculo a 768×1024, rotación a 1024×768 sin perder dos unidades o los 575¢ y checkout observado con factura única. Segunda ejecución íntegra en vertical emitió una factura por 575¢ y vuelto de 425¢, sin recortes de los controles. Navegador IAB en ambas orientaciones y lectura HTTP de la factura horizontal. Base desechable. |
 | UX-03 | Escritorio, caja y administración | P0 | PASS | ADMIN editó el catálogo a 1366×768 y 1440×900, y abrió el dashboard. Chrome confirmó zoom real de 200 % en caja y factura, ancho útil y scroll de 471 CSS px. La vista previa mostró una factura de una página con importes y sin acciones administrativas. Navegador integrado y Chrome local. Venta y factura sintéticas. |
-| UX-04 | Carga, error y reintento | P1 | NOT RUN | Sin evidencia suficiente; no ejecutado. |
+| UX-04 | Carga, error y reintento | P1 | PASS | En caja se observaron carga de 1,5 s, error 503 con botón Reintentar lectura, búsqueda sin coincidencias tras recuperar y una única factura 001001 al cobrar. El reintento de lectura no envió cobros. IAB local con adaptador pos, catálogo y checkout reales. |
 | A11Y-01 | Flujo completo con teclado | P1 | PASS | Se recorrió por teclado el menú móvil con ciclo, Escape y retorno, y el formulario con Tab usuario → contraseña → Entrar. En caja se activaron por teclado selección, reducción, revisión de pedido, confirmación y reintento. Revisar pedido enfocó su título y la anulación completó con Enter. El cobro utiliza un panel en la página. Navegador IAB y Chrome locales. La vista previa de impresión se cerró con Escape. |
 | A11Y-02 | Contraste y estados sin depender de color | P1 | NOT RUN | Se conservan cálculos WCAG de pares de tokens en `BRAND_INTEGRATION.md`; no se comprobó cada estado completo ni escala de grises para rechazo/éxito/stock bajo. |
 | A11Y-03 | Lectura de formularios y mensajes | P1 | NOT RUN | DOM/roles del menú y campos revisados parcialmente; Narrator/lector de pantalla no disponible en las herramientas de esta sesión. No se ejecutó el flujo de formulario/error con lector. |
 | A11Y-04 | Reflujo, objetivos táctiles y movimiento | P1 | NOT RUN | Parcial: catálogo sin desbordamiento general a 320 px y botón de menú de 44×44; a 390 px la portada/detalle tampoco desborda. El menú respeta reduced motion según preferencia activa del navegador. No se cubrieron todas las pantallas, excepciones WCAG ni la interacción oficial (sin especificación). |
-| PERF-01 | Portada móvil y catálogo con caché fría | P1 | NOT RUN | Cinco recargas locales a 390×844 sin perfil F-PERF: mediana LCP portada 224 ms y catálogo 488 ms. Catálogo CLS 0 en las cinco muestras posteriores al arreglo de carga. Fotos observadas hasta 44.248 bytes y cero videos iniciales. No se confirmó caché fría o throttling reglamentario. PerformanceObserver en desarrollo. Muestras con fixture comercial local de QA, no F-PERF ni datos de campo. |
+| PERF-01 | Portada móvil y catálogo con caché fría | P1 | NOT RUN | Ahora hay fixture verificado con 50 productos y 100 ventas conciliadas, reutilizable en SQLite. Las métricas observadas antes de Omega proceden de desarrollo sin caché fría ni red/CPU del recorrido F-PERF. Sigue pendiente repetir con el perfil exacto. tests/integration/performance-fixture.test.ts, verificación local del volumen. |
 | PERF-02 | Latencia API bajo carga pequeña aislada | P1 | PASS | 30 lecturas por ruta, hasta 3 concurrentes; 200/200, p95 catálogo 33,661 ms y dashboard 73,016 ms; perfil dev local. CSV en docs/qa/perf02-local.csv. |
-| PERF-03 | Interacciones de caja y estabilidad visual | P1 | NOT RUN | 20 cambios consecutivos de cantidad en caja móvil dieron mediana de 21 ms de clic a primer cambio del panel y siguiente frame. No se ejecutó el perfil F-PERF completo ni se midió formalmente la estabilidad entre selección y confirmación. scripts/qa/browser-observation.js, IAB en desarrollo a 390×844. |
-| PERF-04 | Medios por demanda y manejo de cuota | P2 | NOT RUN | Se verificaron hashes y tamaños de 63 WebP asociados al manifiesto. Ficha con preload none, readyState 0 y cero videos en la traza inicial. HTTP con límite de descarga devolvió 200 WebP, 206 MP4 por rango y 404 para medio ausente. Falta el escenario completo de caché, cambio de ancho de banda y errores en navegador. Índice local, Resource Timing y curl local. |
+| PERF-03 | Interacciones de caja y estabilidad visual | P1 | NOT RUN | Se conserva la mediana de 21 ms de la muestra anterior, fuera del perfil completo. El nuevo fixture verifica el volumen requerido. Pendiente trazar las veinte interacciones con el perfil de red y CPU y registrar desplazamientos antes de confirmar. Fixture F-PERF y evidencia de cierre anterior. |
+| PERF-04 | Medios por demanda y manejo de cuota | P2 | NOT RUN | Se reprodujo foto ausente con 404, placeholder accesible y menú funcional. Antes de abrir video no había elemento; al abrir preload=none y readyState 0. Catálogo: 19 fotos lazy, 14 alejadas aún sin carga y 19 fuentes distintas. WebP 640 bajo límite de curl de 10 KiB/s: 22.742 bytes en 2,03 s. MP4 con rango: 206. Falta una traza de red completa en navegador con ancho de banda limitado para certificar ausencia de solicitudes redundantes. IAB, adaptador photo y curl.exe. Los 2.147.306 bytes del conjunto optimizado se conservan como presupuesto local. |
 | ADM-01 | Elegibilidad y entrega oficial | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
 | ADM-02 | Vibe Pack exacto e interacción | P0 | BLOCKED | BLOCKED: sigue pendiente el material/permiso específico indicado en la matriz M12; no se sustituye con material o requisitos inventados. |
 | ADM-03 | Repo, README y commits | P0 | PASS | PASS según prueba automatizada local y evidencia asociada en la matriz de release M12; la aprobación no implica cobertura remota. |
@@ -75,9 +75,9 @@ Actualizada el 2026-12-12 en el cierre definitivo local. Fuente canónica: `../.
 
 ## Conteo
 
-- PASS: 52
+- PASS: 56
 - BLOCKED: 8
-- NOT RUN: 8
+- NOT RUN: 4
 - FAIL: 0
 
 ## Evidencia M12

@@ -1,6 +1,6 @@
 # ROSINELDA OS · informe de desarrollo local
 
-> **Estado vigente del cierre definitivo:** 52 PASS, 8 BLOCKED, 8 NOT RUN y 0 FAIL. P0 42/50. La suite local completa ejecutó 115 pruebas sin omisiones. Los registros previos son históricos.
+> **Estado vigente de Operación Omega:** 56 PASS, 8 BLOCKED, 4 NOT RUN y 0 FAIL. P0 42/50. Suite local completa con 117 pruebas sin omisiones.
 
 **Actualizado:** 2026-12-11 · **Fase:** Misión 13, aceptación/QA local · **Rama:** `feature/transaction-engine`
 
@@ -366,3 +366,12 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 - Resource Timing mostró solo loopback en pago, factura y medios. Node registró loopback durante el ensayo y un intento de consulta del actualizador de Next a npm durante el arranque de desarrollo, previo al flujo, sin auditoría de dependencias. Se retiró la fuente remota de la interfaz. La regresión de fallo inducido verificó 503 y registro correlacionados con UUID y sin información del driver.
 - Muestras de desarrollo, no F-PERF: cinco recargas móviles, LCP mediano 224 ms en portada y 488 ms en catálogo. La corrección del estado de carga redujo la muestra de CLS 0,28 a 0 en las cinco recargas observadas. Veinte cambios de cantidad en caja dieron mediana de 21 ms de clic a mutación y siguiente frame. La navegación por teclado y el cobro en ambas orientaciones de tablet pasaron. Reflujo a 320 y movimiento reducido tienen evidencia parcial. Quedan pendientes el perfil de carga formal, lector de pantalla, estados completos en escala de grises y medir todos los objetivos táctiles.
 - Vitest 115/115 con Catalog Data original local activado. Pasaron lint, typecheck, build y diff check. SQLite 0001–0003, checksums, rollback ante referencias inválidas y restauración de PRAGMA verificados. npm audit pendiente de registro autorizado. El checklist concentra publicación, Turso, Blob, Vercel, pitch y rollback. Las operaciones externas permanecen pendientes de autorización.
+
+## Operación Omega · 2026-12-12
+
+- Candidato local preparado, **98/100** estimado. Aceptación **56/68 (82,4 %)**: 56 PASS, 8 BLOCKED, 4 NOT RUN y 0 FAIL. P0 42 PASS y 8 BLOCKED, P1 14 PASS y 3 NOT RUN, P2 1 NOT RUN.
+- DASH-04 y UX-04 pasaron en navegador con fallo 503 de lectura, estado vacío verificable, recuperación y una factura. A11Y-02 y A11Y-04 pasaron las comprobaciones locales de contraste y reflujo, sin certificar accesibilidad integral. Se corrigieron el fallback nativo del formulario antes de hidratación, el reintento de lectura, la asociación del error de efectivo y el montaje diferido de video.
+- F-PERF ya tiene 50 productos y 100 ventas conciliadas verificadas. Quedan pendientes A11Y-03 y PERF-01/03/04 con las condiciones completas y pasos en RELEASE_HARDENING. La foto ausente y los 19 recursos lazy, de los que 14 seguían sin cargar fuera de pantalla, se observaron en navegador. La medición previa de PERF-02 conserva su alcance histórico.
+- Verificación CLI SQLite 0001–0003, sin pendientes ni huérfanos. Registro STAGED de WebP sintético comprobado localmente. Comandos de aprobación, conexión, verificación y promoción preparados para un destino autorizado. Videos de publicación siguen limitados al preview local hasta disponer de alcance y entrega remota segura.
+- Vitest 117/117, lint, typecheck, build y diff check pasaron. npm audit pendiente de acceso al registro. El repo local excluye originales, fuentes comerciales y bases; no hubo push, despliegue, migración remota ni subida.
+- Commits de implementación: `17715b4` (recuperación y accesibilidad) y `ba8ab19` (mantenimiento, multimedia y F-PERF). La guía operativa está en DEPLOYMENT_CHECKLIST.md.

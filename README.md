@@ -146,4 +146,8 @@ Para QA usa una SQLite desechable y el seed descrito arriba. Las imágenes priva
 
 ### Verificación y entrega
 
-El candidato local incluye la demostración simulada y una factura imprimible. La matriz registra 52 de 68 criterios aprobados, incluidos 42 de 50 P0. Consulta el [checklist único](docs/DEPLOYMENT_CHECKLIST.md) y la [evidencia de cierre](docs/RELEASE_HARDENING.md) para reproducir el escenario y gestionar la entrega autorizada.
+El candidato local incluye la demostración simulada y una factura imprimible. La matriz registra 56 de 68 criterios aprobados, incluidos 42 de 50 P0. Consulta el [checklist único](docs/DEPLOYMENT_CHECKLIST.md) y la [evidencia de cierre](docs/RELEASE_HARDENING.md) para reproducir el escenario y gestionar la entrega autorizada.
+
+### Operación Omega
+
+La verificación local registró 56/68 criterios aprobados, incluidos 42/50 P0. El registro de vacíos y fallos recuperables se reproduce con el adaptador local descrito en [Release hardening](docs/RELEASE_HARDENING.md). El [checklist único](docs/DEPLOYMENT_CHECKLIST.md) contiene el orden de ejecución para autorizar publicación, migrar, registrar imágenes privadas y validar la entrega. El guion maestro de 3:45 se conserva en la documentación local del concurso.
