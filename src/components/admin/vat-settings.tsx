@@ -3,30 +3,13 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { fetchCsrfToken } from "@/lib/auth/csrf";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/form";
 
 type SettingsPayload = { data: { vatBps: number; currencyCode?: string } };
 type UpdatePayload = { data?: { vatBps: number }; error?: { message?: string } };
 
-function csrfCookie() {
-  const pair = document.cookie
-    .split(";")
-    .map((item) => item.trim())
-    .find((item) => item.startsWith("rosinelda_csrf="));
-  return pair?.slice("rosinelda_csrf=".length) ?? "";
-}
-
-async function csrfToken() {
-  const current = csrfCookie();
-  if (current) return current;
-  const response = await fetch("/api/v1/auth/csrf", { cache: "no-store" });
-  const result = (await response.json()) as { token?: string };
-  if (!response.ok || !result.token) {
-    throw new Error("No se pudo preparar la solicitud segura.");
-  }
-  return result.token;
-}
 
 export function VatSettings() {
   const [vatPercent, setVatPercent] = useState("15");
@@ -81,7 +64,7 @@ export function VatSettings() {
     setError("");
     setMessage("");
     try {
-      const token = await csrfToken();
+      const token = await fetchCsrfToken();
       const response = await fetch("/api/v1/admin/settings/vat", {
         method: "PUT",
         cache: "no-store",

@@ -9,6 +9,7 @@ import {
 } from "./cookies";
 
 const CSRF_COOKIE_MAX_AGE_SECONDS = 60 * 60;
+export const csrfTokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
 export function jsonResponse(
   body: unknown,
@@ -34,6 +35,7 @@ export function errorResponse(
 
 export function internalErrorResponse() {
   const requestId = randomUUID();
+  console.error("ROSINELDA_SERVICE_UNAVAILABLE", { requestId });
   return errorResponse(
     503,
     "SERVICE_UNAVAILABLE",
@@ -59,9 +61,11 @@ function isSameOrigin(request: Request) {
   if (!origin) return false;
 
   try {
-    const requestOrigin = new URL(request.url).origin;
-    const configuredOrigin = process.env.APP_ORIGIN?.replace(/\/+$/, "");
-    return origin === (configuredOrigin || requestOrigin);
+    const configuredOrigin = process.env.APP_ORIGIN?.trim().replace(/\/+$/, "");
+    if (process.env.NODE_ENV === "production" && !configuredOrigin?.startsWith("https://")) {
+      return false;
+    }
+    return origin === (configuredOrigin || new URL(request.url).origin);
   } catch {
     return false;
   }
@@ -69,7 +73,7 @@ function isSameOrigin(request: Request) {
 
 export function hasValidCsrf(request: Request) {
   if (!isSameOrigin(request)) return false;
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+  if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
     return false;
   }
 
@@ -78,8 +82,8 @@ export function hasValidCsrf(request: Request) {
   if (
     !cookieToken ||
     !headerToken ||
-    !/^[A-Za-z0-9_-]{43}$/.test(cookieToken) ||
-    !/^[A-Za-z0-9_-]{43}$/.test(headerToken)
+    !csrfTokenPattern.test(cookieToken) ||
+    !csrfTokenPattern.test(headerToken)
   ) {
     return false;
   }
@@ -96,6 +100,7 @@ export function csrfCookie(token: string, secure: boolean) {
     `${CSRF_COOKIE_NAME}=${token}`,
     "Path=/",
     `Max-Age=${CSRF_COOKIE_MAX_AGE_SECONDS}`,
+    "HttpOnly",
     "SameSite=Strict",
     ...(secure ? ["Secure"] : []),
   ].join("; ");

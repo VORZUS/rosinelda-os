@@ -19,25 +19,10 @@ interface LoginResponse {
 
 export function SignInForm() {
   const router = useRouter();
-  const [csrfToken, setCsrfToken] = useState("");
-  const [csrfError, setCsrfError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
   const errorRef = useRef<HTMLParagraphElement>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchCsrfToken()
-      .then((token) => {
-        if (active) setCsrfToken(token);
-      })
-      .catch(() => {
-        if (active) setCsrfError("No se pudo preparar el acceso. Recarga la página.");
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (errorMessage) errorRef.current?.focus();
@@ -45,15 +30,13 @@ export function SignInForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
     setErrorMessage("");
-    if (!csrfToken) {
-      setErrorMessage("No se pudo validar la solicitud. Recarga la página.");
-      return;
-    }
-
     const formData = new FormData(event.currentTarget);
+    submittingRef.current = true;
     setSubmitting(true);
     try {
+      const csrfToken = await fetchCsrfToken();
       const response = await fetch("/api/v1/auth/session", {
         method: "POST",
         credentials: "same-origin",
@@ -86,6 +69,7 @@ export function SignInForm() {
     } catch {
       setErrorMessage("No se pudo conectar. Inténtalo nuevamente.");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -101,11 +85,6 @@ export function SignInForm() {
           tabIndex={-1}
         >
           {errorMessage}
-        </p>
-      ) : null}
-      {csrfError ? (
-        <p className="rounded-control border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
-          {csrfError}
         </p>
       ) : null}
 
@@ -146,15 +125,13 @@ export function SignInForm() {
 
       <button
         className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
-        disabled={submitting || !csrfToken || Boolean(csrfError)}
+        disabled={submitting}
         type="submit"
       >
         {submitting ? "Verificando…" : "Entrar"}
       </button>
       <p aria-live="polite" className="min-h-5 text-xs text-muted">
-        {!csrfToken && !csrfError
-          ? "Preparando acceso seguro…"
-          : "Las credenciales se verifican de forma segura en el servidor."}
+        Las credenciales se verifican de forma segura en el servidor.
       </p>
     </form>
   );

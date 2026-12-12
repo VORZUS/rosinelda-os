@@ -1,4 +1,13 @@
-export async function fetchCsrfToken() {
+let pendingToken: Promise<string> | undefined;
+
+export function fetchCsrfToken(): Promise<string> {
+  pendingToken ??= requestToken().finally(() => {
+    pendingToken = undefined;
+  });
+  return pendingToken;
+}
+
+async function requestToken() {
   const response = await fetch("/api/v1/auth/csrf", {
     cache: "no-store",
     credentials: "same-origin",

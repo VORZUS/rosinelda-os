@@ -1,5 +1,5 @@
 import { createServerDatabaseClient } from "@/server/db/client";
-import { errorResponse, jsonResponse } from "@/server/auth/http";
+import { errorResponse, internalErrorResponse, jsonResponse } from "@/server/auth/http";
 import { requireRequestRole } from "@/server/auth/next";
 import { getDashboardSummary } from "@/server/dashboard/summary";
 import { guayaquilToday, parseGuayaquilRange } from "@/server/dashboard/dates";
@@ -22,6 +22,6 @@ export async function GET(request: Request) {
     const data = await getDashboardSummary(client, range);
     return jsonResponse({ data: { ...data, fromDate, toDate, timeZone: "America/Guayaquil" } });
   } catch {
-    return errorResponse(503, "DASHBOARD_UNAVAILABLE", "No se pudo cargar el resumen persistido.");
+    return internalErrorResponse();
   }
 }

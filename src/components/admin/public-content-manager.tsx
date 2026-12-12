@@ -4,24 +4,13 @@ import { useEffect, useState } from "react";
 import { Megaphone, Plus, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { fetchCsrfToken } from "@/lib/auth/csrf";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/form";
 
 interface Promotion { id: string; title: string; description: string; startsAt: string; endsAt: string; status: "DRAFT" | "PUBLISHED"; }
 interface Content { title: string; body: string; published: boolean; }
 
-function csrfCookie() {
-  return document.cookie.split(";").map((entry) => entry.trim()).find((entry) => entry.startsWith("rosinelda_csrf="))?.slice("rosinelda_csrf=".length) ?? "";
-}
-
-async function csrfToken() {
-  const existing = csrfCookie();
-  if (existing) return existing;
-  const response = await fetch("/api/v1/auth/csrf", { cache: "no-store" });
-  const result = (await response.json()) as { token?: string };
-  if (!response.ok || !result.token) throw new Error("No se pudo preparar la solicitud segura.");
-  return result.token;
-}
 
 function guayaquilInputToUtc(value: string) {
   return new Date(`${value}:00-05:00`).toISOString();
@@ -65,7 +54,7 @@ export function PublicContentManager() {
   }, []);
 
   async function request(url: string, method: string, body: unknown) {
-    const token = await csrfToken();
+    const token = await fetchCsrfToken();
     const response = await fetch(url, { method, cache: "no-store", credentials: "same-origin", headers: { "content-type": "application/json", "x-csrf-token": token }, body: JSON.stringify(body) });
     const result = (await response.json()) as { data?: unknown; error?: { message?: string } };
     if (!response.ok) throw new Error(result.error?.message ?? "No se pudo guardar el contenido.");

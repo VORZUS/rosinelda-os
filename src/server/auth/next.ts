@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { createServerDatabaseClient } from "../db/client";
 import {
@@ -15,6 +16,7 @@ import {
 import { errorResponse, internalErrorResponse, readCookie } from "./http";
 
 export async function requirePageRole(allowed: readonly AuthRole[]) {
+  await connection();
   const cookieJar = await cookies();
   const token = cookieJar.get(SESSION_COOKIE_NAME)?.value;
   if (!token) redirect("/auth/login");
