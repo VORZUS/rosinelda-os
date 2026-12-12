@@ -5,6 +5,7 @@ import type { Client, Transaction } from "@libsql/client";
 
 import { AuthError, assertRole, type AuthenticatedUser } from "../auth/service";
 import { assertCurrentTransactionRole } from "../auth/transaction-authorization";
+import { mediaIdPattern, publicImagePrefix } from "../../lib/media/public-image";
 import type {
   CategoryCreateInput,
   CategoryUpdateInput,
@@ -346,6 +347,7 @@ export async function createProduct(
   try {
     await assertActiveAdmin(transaction, actor, now);
     const id = input.slug;
+    await assertPublishedImage(transaction, input.imageAssetId);
     const commercialStatus =
       input.priceCents !== null || input.description.length > 0
         ? "CONFIRMED"
@@ -355,9 +357,9 @@ export async function createProduct(
         INSERT INTO products (
           id, category_id, sku, slug, name, description, price_cents,
           sellable, catalog_state, source_kind, commercial_status,
-          source_ids_json, source_metadata_json
+          source_ids_json, source_metadata_json, image_asset_id
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 'MANUAL', ?, '[]', '{}')
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 'MANUAL', ?, '[]', '{}', ?)
       `,
       args: [
         id,
@@ -369,6 +371,7 @@ export async function createProduct(
         input.priceCents,
         input.catalogState,
         commercialStatus,
+        input.imageAssetId ?? null,
       ],
     });
     await writeAudit(
@@ -447,6 +450,17 @@ async function assertProductSellable(
   }
 }
 
+async function assertPublishedImage(transaction: Transaction, id: string | null | undefined) {
+  if (id == null) return;
+  const { rows } = await transaction.execute({
+    sql: "SELECT 1 FROM media_assets WHERE id = ? AND state = 'PUBLISHED'",
+    args: [id],
+  });
+  if (rows.length === 0) {
+    throw new CatalogError("Selecciona una imagen aprobada.", 400, "INVALID_MEDIA");
+  }
+}
+
 export async function updateProduct(
   client: Client,
   actor: AuthenticatedUser,
@@ -468,6 +482,7 @@ export async function updateProduct(
     });
     const existing = selected.rows[0];
     if (!existing) throw new CatalogError("No se encontró el producto.", 404, "NOT_FOUND");
+    await assertPublishedImage(transaction, changes.imageAssetId);
 
     const sourceKind = String(existing.source_kind);
     const priceCents = Object.hasOwn(changes, "priceCents")
@@ -535,6 +550,7 @@ export async function updateProduct(
       ["priceCents", "price_cents"],
       ["catalogState", "catalog_state"],
       ["sellable", "sellable"],
+      ["imageAssetId", "image_asset_id"],
     ] as const) {
       if (Object.hasOwn(changes, inputKey)) {
         const value = changes[inputKey];
@@ -994,9 +1010,11 @@ export async function listSellableProducts(client: Client) {
   const result = await client.execute(`
     SELECT p.id, p.sku, p.slug, p.name, p.price_cents, p.category_id,
            p.commercial_status,
-           c.name AS category_name, p.sort_order
+           c.name AS category_name, p.sort_order, m.id AS published_image_id
     FROM products p
     JOIN categories c ON c.id = p.category_id AND c.status = 'ACTIVE'
+    LEFT JOIN media_assets m ON m.id = p.image_asset_id AND m.state = 'PUBLISHED'
+      AND p.source_kind <> 'SYNTHETIC'
     WHERE p.sellable = 1 AND p.catalog_state = 'ACTIVE'
     ORDER BY c.sort_order, p.sort_order, p.name, p.id
   `);
@@ -1027,6 +1045,7 @@ export async function listSellableProducts(client: Client) {
   }
   return result.rows.map((row) => {
     const id = String(row.id);
+    const imageId = String(row.published_image_id ?? "");
     const priceCents = Number(row.price_cents);
     if (!Number.isSafeInteger(priceCents) || priceCents < 0) {
       throw new Error(`Sellable product ${id} has an invalid price.`);
@@ -1037,6 +1056,8 @@ export async function listSellableProducts(client: Client) {
       slug: String(row.slug),
       name: String(row.name),
       priceCents,
+      imageUrl: process.env.ROSI_BLOB_PUBLIC_MEDIA === "1" && mediaIdPattern.test(imageId)
+        ? publicImagePrefix + imageId : null,
       categoryId: String(row.category_id),
       categoryName: String(row.category_name),
       commercialStatus: String(row.commercial_status),

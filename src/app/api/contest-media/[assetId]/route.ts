@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 
@@ -34,8 +34,7 @@ function unavailable() {
 }
 
 function requestIsLocal(request: NextRequest) {
-  const host = request.headers.get("host")?.split(":")[0]?.toLowerCase();
-  return isLocalContestMediaEnabled() && host !== undefined && loopbackHosts.has(host);
+  return isLocalContestMediaEnabled() && loopbackHosts.has(request.nextUrl.hostname);
 }
 
 async function readIndex() {
@@ -43,10 +42,17 @@ async function readIndex() {
   return JSON.parse(await readFile(indexPath, "utf8")) as LocalMediaIndex;
 }
 
-function safeResourcePath(relativePath: string) {
-  const absolutePath = path.resolve(resourceRoot, relativePath);
-  if (!absolutePath.startsWith(`${resourceRoot}${path.sep}`)) return null;
-  return absolutePath;
+async function safeResourcePath(root: string, relativePath: string) {
+  try {
+    if (path.isAbsolute(relativePath)) return null;
+    const rootPath = await realpath(root);
+    const candidate = await realpath(path.resolve(rootPath, relativePath));
+    const relative = path.relative(rootPath, candidate);
+    if (!relative || relative.split(path.sep)[0] === ".." || path.isAbsolute(relative)) return null;
+    return candidate;
+  } catch {
+    return null;
+  }
 }
 
 function mediaHeaders(contentType: string, size: number) {
@@ -81,10 +87,15 @@ export async function GET(
     if (![320, 640, 1280].includes(requestedWidth)) return unavailable();
     const variant = photo.variants.find((entry) => entry.width === requestedWidth);
     if (!variant) return unavailable();
-    const absolutePath = safeResourcePath(`media-optimized/${variant.path}`);
+    if (typeof variant.path !== "string" || !variant.path.endsWith(".webp")) return unavailable();
+    const absolutePath = await safeResourcePath(mediaRoot, variant.path);
     if (!absolutePath) return unavailable();
     try {
-      const bytes = await readFile(absolutePath);
+      // Contest resources are outside the deployment and available only in development.
+      const file = await stat(/* turbopackIgnore: true */ absolutePath);
+      if (!file.isFile() || file.size < 12 || file.size > 5_000_000) return unavailable();
+      const bytes = await readFile(/* turbopackIgnore: true */ absolutePath);
+      if (bytes.toString("ascii", 0, 4) !== "RIFF" || bytes.toString("ascii", 8, 12) !== "WEBP") return unavailable();
       return new NextResponse(bytes, { headers: mediaHeaders("image/webp", bytes.byteLength) });
     } catch {
       return unavailable();
@@ -92,13 +103,16 @@ export async function GET(
   }
 
   const video = index.videos.find((asset) => asset.id === assetId);
-  if (!video) return unavailable();
-  const absolutePath = safeResourcePath(video.source.file);
+  if (!video || video.source.mime !== "video/mp4" || typeof video.source.file !== "string" ||
+      !/\.mp4$/i.test(video.source.file)) return unavailable();
+  const absolutePath = await safeResourcePath(resourceRoot, video.source.file);
   if (!absolutePath) return unavailable();
 
   let fileSize: number;
   try {
-    fileSize = (await stat(absolutePath)).size;
+    const file = await stat(/* turbopackIgnore: true */ absolutePath);
+    fileSize = file.size;
+    if (!file.isFile() || fileSize !== video.source.bytes || fileSize <= 0) return unavailable();
   } catch {
     return unavailable();
   }
@@ -123,7 +137,7 @@ export async function GET(
       start = Number(match[1]);
       if (match[2]) end = Math.min(Number(match[2]), fileSize - 1);
     }
-    if (start >= fileSize || end < start) {
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= fileSize || end < start) {
       return new NextResponse(null, {
         status: 416,
         headers: { "Content-Range": `bytes */${fileSize}`, "Cache-Control": "no-store" },
@@ -132,8 +146,8 @@ export async function GET(
     status = 206;
   }
 
-  const headers = new Headers(mediaHeaders(video.source.mime || "video/mp4", end - start + 1));
+  const headers = new Headers(mediaHeaders("video/mp4", end - start + 1));
   if (status === 206) headers.set("Content-Range", `bytes ${start}-${end}/${fileSize}`);
-  const stream = createReadStream(absolutePath, { start, end });
+  const stream = createReadStream(/* turbopackIgnore: true */ absolutePath, { start, end });
   return new Response(Readable.toWeb(stream) as ReadableStream, { status, headers });
 }

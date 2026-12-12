@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ProductPhoto } from "@/components/public/product-photo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/form";
@@ -27,6 +28,7 @@ type PosProduct = {
   slug: string;
   name: string;
   priceCents: number;
+  imageUrl?: string | null;
   categoryId: string;
   categoryName: string;
   commercialStatus: string;
@@ -628,6 +630,9 @@ export function PosCatalog() {
                 {filteredProducts.map((product) => (
                   <li key={product.id}>
                     <article className="flex h-full flex-col rounded-card border border-border bg-surface p-4 transition-colors hover:bg-surface-muted/50 sm:p-5">
+                      {product.imageUrl ? (
+                        <ProductPhoto alt="" imageUrl={product.imageUrl} className="mb-3 aspect-[4/3] max-h-28" sizes="112px" />
+                      ) : null}
                       <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-accent">{product.categoryName}</p>
                       <h3 className="mt-2 text-lg font-bold text-primary">{product.name}</h3>
                       <p className="mt-1 text-xs text-muted">{product.sku}</p>

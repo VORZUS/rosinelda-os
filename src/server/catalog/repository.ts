@@ -5,6 +5,7 @@ import { CatalogDataSchema } from "../../lib/catalog/schema";
 import type { CatalogCategory, CatalogData, CatalogProduct } from "../../lib/catalog/schema";
 import type { Client } from "@libsql/client";
 import { createServerDatabaseClient } from "../db/client";
+import { mediaIdPattern, publicImagePrefix } from "../../lib/media/public-image";
 
 type Row = Record<string, unknown>;
 
@@ -118,9 +119,10 @@ export class DatabaseCatalogRepository {
       client.execute({ sql: `
         SELECT p.id, p.category_id, p.slug, p.name, p.description, p.price_cents,
                p.catalog_state, p.source_kind, p.commercial_status, p.source_ids_json,
-               p.source_metadata_json, p.sort_order, p.sellable
+               p.source_metadata_json, p.sort_order, p.sellable, m.id AS published_image_id
         FROM products p
         JOIN categories c ON c.id = p.category_id
+        LEFT JOIN media_assets m ON m.id = p.image_asset_id AND m.state = 'PUBLISHED'
         WHERE p.catalog_state = 'ACTIVE'
           AND (p.source_kind <> 'SYNTHETIC' OR ? = 1)
           AND c.status IN ('ACTIVE', 'PROPOSED')
@@ -168,7 +170,10 @@ export class DatabaseCatalogRepository {
       const sourceIds = jsonArray(row.source_ids_json, `product ${id} source IDs`);
       const isSellable = Number(row.sellable) === 1;
       const priceCents = nullableInteger(row.price_cents, `product ${id} price`);
-      const imageUrl = null;
+      const imageId = String(row.published_image_id ?? "");
+      const imageUrl = process.env.ROSI_BLOB_PUBLIC_MEDIA === "1" &&
+        row.source_kind !== "SYNTHETIC" && mediaIdPattern.test(imageId)
+        ? publicImagePrefix + imageId : null;
       return {
         id,
         slug: String(row.slug),
@@ -204,7 +209,7 @@ export class DatabaseCatalogRepository {
           : null,
         imageUrl,
         mediaStatus:
-          metadata.mediaStatus === "no_disponible"
+          imageUrl ? "publicado" : metadata.mediaStatus === "no_disponible"
             ? "no_disponible"
             : "pendiente_autorizacion",
         historicalReferences: references as CatalogProduct["historicalReferences"],

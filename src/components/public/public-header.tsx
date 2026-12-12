@@ -138,6 +138,7 @@ export function PublicHeader() {
             {...backdropMotion}
           >
             <button
+              aria-hidden="true"
               aria-label="Cerrar menú"
               className="absolute inset-0 size-full cursor-default bg-primary/45"
               onClick={() => setMenuOpen(false)}

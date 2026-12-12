@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isPublicImagePath } from "../media/public-image";
 
 const sourceIdSchema = z.string().regex(/^R\d+$/);
 const nullableStringSchema = z.string().nullable();
@@ -30,7 +31,7 @@ export const CatalogProductSchema = z
     availability: z.boolean().nullable(),
     portions: z.number().int().positive().nullable(),
     variants: z.array(z.string()).nullable(),
-    imageUrl: z.url().nullable(),
+    imageUrl: z.string().refine((value) => isPublicImagePath(value) || z.url().safeParse(value).success).nullable(),
     mediaStatus: z.enum([
       "pendiente_autorizacion",
       "publicado",
@@ -228,7 +229,7 @@ export const CatalogDataSchema = z
 
       if (
         catalog.source.publicationAuthorized !== true &&
-        product.imageUrl !== null
+        product.imageUrl !== null && !isPublicImagePath(product.imageUrl)
       ) {
         context.addIssue({
           code: "custom",

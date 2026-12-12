@@ -43,6 +43,7 @@ export const productCreateSchema = z
     description: z.string().trim().max(4000).default(""),
     priceCents: z.number().int().min(0).max(100_000_000).nullable().default(null),
     catalogState: z.enum(["DRAFT", "ACTIVE"]).default("DRAFT"),
+    imageAssetId: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/).nullable().optional(),
   })
   .strict();
 
@@ -63,6 +64,7 @@ export const productUpdateSchema = z
     commercialStatus: z.enum(["PENDING_CONFIRMATION", "CONFIRMED"]).optional(),
     catalogState: z.enum(["DRAFT", "ACTIVE", "INACTIVE"]).optional(),
     sellable: z.boolean().optional(),
+    imageAssetId: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/).nullable().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0);

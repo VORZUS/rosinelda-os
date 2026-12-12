@@ -338,6 +338,7 @@ export function CatalogManagement() {
                     slug: data.get("slug"),
                     name: data.get("name"),
                     categoryId: data.get("categoryId"),
+                    imageAssetId: String(data.get("imageAssetId") ?? "").trim() || null,
                     priceCents:
                       String(data.get("priceCents") ?? "").trim() === ""
                         ? null
@@ -371,6 +372,10 @@ export function CatalogManagement() {
               <div>
                 <Label className="mb-1.5 block" htmlFor="product-price">Precio confirmado (centavos USD)</Label>
                 <Input id="product-price" max={100000000} min={0} name="priceCents" type="number" />
+              </div>
+              <div>
+                <Label className="mb-1.5 block" htmlFor="product-image">ID de imagen aprobada (opcional)</Label>
+                <Input id="product-image" maxLength={128} name="imageAssetId" autoComplete="off" />
               </div>
               <div className="flex items-end">
                 <Button className="w-full" disabled={saving || categories.length === 0} type="submit">

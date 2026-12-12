@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import { ImageOff } from "lucide-react";
 
@@ -28,12 +31,15 @@ export function ProductPhoto({
   const localImageUrl = localPreview
     ? `/api/contest-media/${encodeURIComponent(assetId)}?width=1280`
     : null;
+  const currentSource = localImageUrl ?? imageUrl;
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const imageFailed = currentSource !== null && failedSource === currentSource;
 
   return (
     <div
       className={`relative isolate overflow-hidden rounded-[1.25rem] bg-surface-muted ${className ?? ""}`}
     >
-      {localImageUrl && assetId ? (
+      {!imageFailed && localImageUrl && assetId ? (
         <picture className="absolute inset-0 block size-full">
           <source
             sizes={sizes}
@@ -50,12 +56,13 @@ export function ProductPhoto({
             fetchPriority={priority ? "high" : "auto"}
             height={intrinsicHeight ?? 720}
             loading={priority ? "eager" : "lazy"}
+            onError={() => setFailedSource(localImageUrl)}
             sizes={sizes}
             src={localImageUrl}
             width={intrinsicWidth ?? 1280}
           />
         </picture>
-      ) : imageUrl ? (
+      ) : !imageFailed && imageUrl ? (
         <Image
           alt={alt}
           className="object-cover"
@@ -63,11 +70,12 @@ export function ProductPhoto({
           priority={priority}
           sizes={sizes}
           src={imageUrl}
+          onError={() => setFailedSource(imageUrl)}
           unoptimized
         />
       ) : (
         <div
-          aria-label="Fotografía oficial pendiente"
+          aria-label={imageFailed ? "Fotografía no disponible" : "Fotografía oficial pendiente"}
           className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border bg-gradient-to-br from-surface-muted via-surface to-accent-soft/70 px-4 text-center text-muted"
           role="img"
         >
@@ -75,7 +83,7 @@ export function ProductPhoto({
             <ImageOff aria-hidden="true" size={23} />
           </span>
           <span className="text-xs font-medium leading-5">
-            Fotografía oficial pendiente
+            {imageFailed ? "Fotografía no disponible" : "Fotografía oficial pendiente"}
           </span>
         </div>
       )}
