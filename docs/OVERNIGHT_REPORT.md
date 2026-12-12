@@ -328,6 +328,7 @@ Evidencia principal para PASS: `tests/unit/money.test.ts`, `tests/unit/catalog.t
 
 - Rutas revisadas: `/`, `/catalogo`, `/catalogo/copa-rosinelda`, `/pos`, `/admin/catalog` y APIs locales de preview de foto/video. `/admin` es la ruta del dashboard; `/admin/dashboard` no existe.
 - Actualizados: `docs/ACCEPTANCE_MATRIX_M12.md`, `docs/BRAND_INTEGRATION.md`, `docs/RELEASE_HARDENING.md`, `README.md`, `../../documentacion/DESIGN_MASTER.md` y `../../documentacion/acceptance-tests.json`. Creada `docs/DEPLOYMENT_CHECKLIST.md`.
+- Commits M13 separados: `24e2569` (regresión DASH-02), `35aa8ed` (medios y menú candidato) y `025eb55` (matriz y documentación). La matriz canónica `../../documentacion/acceptance-tests.json` está fuera del repositorio Git de `aplicacion`; quedó actualizada localmente.
 - Antes de entrega/despliegue: corregir CAT-02 sin hacer públicos productos demo, completar accesibilidad/rendimiento con herramientas, resolver bloqueos P0 oficiales, autorizar publicación multimedia, implementar/revisar migrador remoto y método seguro para crear el primer administrador. Open Sans sigue activa; Myriad Pro no se distribuye; interacción específica continúa sin detalle.
 
 ### Verificaciones de cierre Misión 13
