@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { fetchCsrfToken } from "@/lib/auth/csrf";
@@ -17,12 +17,17 @@ interface LoginResponse {
   };
 }
 
+const subscribeToHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export function SignInForm() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
 
   useEffect(() => {
     if (errorMessage) errorRef.current?.focus();
@@ -75,7 +80,7 @@ export function SignInForm() {
   }
 
   return (
-    <form className="space-y-5" onSubmit={submit}>
+    <form className="space-y-5" method="post" onSubmit={submit}>
       {errorMessage ? (
         <p
           aria-live="assertive"
@@ -125,7 +130,7 @@ export function SignInForm() {
 
       <button
         className="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
-        disabled={submitting}
+        disabled={!hydrated || submitting}
         type="submit"
       >
         {submitting ? "Verificando…" : "Entrar"}

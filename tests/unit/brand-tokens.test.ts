@@ -32,6 +32,13 @@ function contrast(first: string, second: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+function blendOverWhite(hex: string, opacity: number) {
+  const channels = hex.slice(1).match(/.{2}/g)!;
+  return "#" + channels.map((channel) =>
+    Math.round(255 * (1 - opacity) + parseInt(channel, 16) * opacity).toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 describe("official Rosinelda brand tokens", () => {
   it("keeps every organizer-confirmed HEX exact", () => {
     for (const [token, expected] of Object.entries(officialColors)) {
@@ -56,5 +63,16 @@ describe("official Rosinelda brand tokens", () => {
     for (const background of backgrounds) {
       expect(contrast(primary, background)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("keeps tinted QA status labels and key focus indicators distinguishable", () => {
+    const white = tokenValue("--ros-white");
+    const primary = tokenValue("--ros-brown");
+    const danger = tokenValue("--ros-red");
+    expect(contrast(white, primary)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(white, danger)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(danger, blendOverWhite(danger, 0.10))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(primary, blendOverWhite(primary, 0.10))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(danger, tokenValue("--ros-beige"))).toBeGreaterThanOrEqual(3);
   });
 });

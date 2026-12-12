@@ -230,6 +230,7 @@ export function PosCatalog() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [pageError, setPageError] = useState("");
+  const [readAttempt, setReadAttempt] = useState(0);
   const [saleError, setSaleError] = useState("");
   const [priceChanged, setPriceChanged] = useState(false);
   const [activeSale, setActiveSale] = useState<CheckoutResult | null>(null);
@@ -297,7 +298,7 @@ export function PosCatalog() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [readAttempt]);
 
   const filteredProducts = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("es");
@@ -535,9 +536,16 @@ export function PosCatalog() {
   return (
     <div className="space-y-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
       {pageError ? (
-        <p aria-live="assertive" className="rounded-control border border-danger/30 bg-danger/5 p-3 text-sm text-danger" role="alert">
-          {pageError}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
+          <p role="alert">{pageError}</p>
+          <Button disabled={loading || submitting} onClick={() => {
+            setLoading(true);
+            setPageError("");
+            setReadAttempt((attempt) => attempt + 1);
+          }} variant="secondary">
+            Reintentar lectura
+          </Button>
+        </div>
       ) : null}
       {pendingOperation ? (
         <div className="rounded-control border border-warning/40 bg-warning/5 p-4">
@@ -721,6 +729,8 @@ export function PosCatalog() {
                   <Input
                     autoComplete="off"
                     id="pos-cash-received"
+                    aria-describedby={cashReceived.trim() !== "" && paymentCashCents === null ? "pos-cash-format-error" : undefined}
+                    aria-invalid={cashReceived.trim() !== "" && paymentCashCents === null}
                     inputMode="decimal"
                     onChange={(event) => {
                       setCashReceived(event.target.value);
@@ -730,6 +740,11 @@ export function PosCatalog() {
                     placeholder="0,00"
                     value={cashReceived}
                   />
+                  {cashReceived.trim() !== "" && paymentCashCents === null ? (
+                    <p className="mt-1 text-sm text-danger" id="pos-cash-format-error" role="status">
+                      Ingresa el efectivo con hasta dos decimales, por ejemplo 5,75.
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
               {paymentMethod === "CARD" ? (

@@ -144,7 +144,7 @@ export function AppShell({ active, children, role = "ADMIN" }: AppShellProps) {
             </Link>
             <button
               aria-label="Cerrar navegación"
-              className="flex size-10 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus lg:hidden"
+              className="flex size-11 shrink-0 items-center justify-center rounded-control text-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus lg:hidden"
               onClick={closeMobileNavigation}
               type="button"
             >
@@ -205,7 +205,7 @@ export function AppShell({ active, children, role = "ADMIN" }: AppShellProps) {
                 aria-label={
                   mobileNavOpen ? "Cerrar navegación" : "Abrir navegación"
                 }
-                className="flex size-10 shrink-0 items-center justify-center rounded-control border border-border bg-surface text-foreground hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+                className="flex size-11 shrink-0 items-center justify-center rounded-control border border-border bg-surface text-foreground hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
                 onClick={() => setMobileNavOpen((open) => !open)}
                 ref={menuButtonRef}
                 type="button"

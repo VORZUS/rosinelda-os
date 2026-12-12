@@ -6,6 +6,7 @@ import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
 
 import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
+import { localReadFault } from "@/server/qa/read-fault";
 
 type LocalMediaIndex = {
   photos: Array<{
@@ -83,6 +84,8 @@ export async function GET(
 
   const photo = index.photos.find((asset) => asset.id === assetId);
   if (photo) {
+    const fault = await localReadFault("photo");
+    if (fault) return fault;
     const requestedWidth = Number(request.nextUrl.searchParams.get("width") ?? "640");
     if (![320, 640, 1280].includes(requestedWidth)) return unavailable();
     const variant = photo.variants.find((entry) => entry.width === requestedWidth);

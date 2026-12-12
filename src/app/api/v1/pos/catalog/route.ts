@@ -2,10 +2,13 @@ import { jsonResponse } from "@/server/auth/http";
 import { authorizePosUser, catalogHttpError } from "@/server/catalog/http";
 import { listSellableProducts } from "@/server/catalog/management";
 import { createServerDatabaseClient } from "@/server/db/client";
+import { localReadFault } from "@/server/qa/read-fault";
 
 export async function GET(request: Request) {
   const access = await authorizePosUser(request);
   if (!access.ok) return access.response;
+  const fault = await localReadFault("pos");
+  if (fault) return fault;
   try {
     const client = await createServerDatabaseClient();
     const products = await listSellableProducts(client);

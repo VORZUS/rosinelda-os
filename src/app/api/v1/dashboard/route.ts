@@ -3,10 +3,13 @@ import { errorResponse, internalErrorResponse, jsonResponse } from "@/server/aut
 import { requireRequestRole } from "@/server/auth/next";
 import { getDashboardSummary } from "@/server/dashboard/summary";
 import { guayaquilToday, parseGuayaquilRange } from "@/server/dashboard/dates";
+import { localReadFault } from "@/server/qa/read-fault";
 
 export async function GET(request: Request) {
   const access = await requireRequestRole(request, ["ADMIN"]);
   if (!access.ok) return access.response;
+  const fault = await localReadFault("dashboard");
+  if (fault) return fault;
 
   const search = new URL(request.url).searchParams;
   const today = guayaquilToday();
