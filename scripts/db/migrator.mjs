@@ -123,7 +123,9 @@ export async function runMigrations(
       // Hrana may use a different connection for each standalone execute.
       // Keep the PRAGMA, table rebuild, validation and ledger on one stream.
       // Inserting version zero deliberately fails the ledger CHECK if a guard fails.
-      await client.executeMultiple(`
+      let failure;
+      try {
+        await client.executeMultiple(`
         PRAGMA foreign_keys = OFF;
         BEGIN IMMEDIATE;
         INSERT INTO schema_migrations (version, filename, checksum, applied_at)
@@ -137,7 +139,20 @@ export async function runMigrations(
         WHERE EXISTS (SELECT 1 FROM pragma_foreign_key_check);
         COMMIT;
         PRAGMA foreign_keys = ON;
-      `);
+        `);
+      } catch (error) {
+        failure = error;
+      }
+      try {
+        // A failed SQLite sequence can return its connection with foreign_keys off.
+        // A remote client closes the failed stream; verify the next connection too.
+        await configureAndVerifyPragmas(client);
+      } catch (error) {
+        failure = failure
+          ? new AggregateError([failure, error], `Migration ${migration.filename} failed and could not restore PRAGMAs.`)
+          : error;
+      }
+      if (failure) throw failure;
       newlyApplied.push(migration.version);
       continue;
     }
