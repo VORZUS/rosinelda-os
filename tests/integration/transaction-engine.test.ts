@@ -17,6 +17,7 @@ import {
   type PaymentInput,
 } from "../../src/server/transactions/engine";
 import { updateProduct } from "../../src/server/catalog/management";
+import { DatabaseCatalogRepository } from "../../src/server/catalog/repository";
 import {
   configureAndVerifyPragmas,
   runMigrations,
@@ -52,6 +53,23 @@ const qaCart: CheckoutInput = {
   customer: { kind: "FINAL" },
   payment: { method: "CARD", simulationToken: "sim_rejected" },
 };
+
+it("CAT-03 removes an inactive product from the QA catalog and new sales while preserving its invoice", async () => {
+  await withDatabase(async (client) => {
+    const catalog = new DatabaseCatalogRepository(async () => client, () => true);
+    expect(await catalog.getProductBySlug("p-copa")).toMatchObject({ availability: true });
+    const input: CheckoutInput = { ...qaCart, payment: { method: "CASH", cashReceivedCents: 1000 } };
+    const sale = await checkout(client, cashier, input, "cat03-original-sale", now);
+    expect(sale.invoice).toBeTruthy();
+    const original = await getInvoice(client, cashier, sale.invoice!.invoiceId);
+    await updateProduct(client, admin, "P-COPA", { catalogState: "INACTIVE" }, now + 1);
+    expect(await catalog.getProductBySlug("p-copa")).toBeNull();
+    await expect(checkout(client, cashier, input, "cat03-new-sale-0001", now + 2))
+      .rejects.toMatchObject({ code: "PRODUCT_UNAVAILABLE" });
+    expect(original.invoice.lines).toMatchObject([{ name: "Copa QA Azul", unitPriceCents: 300 }]);
+    expect(await getInvoice(client, cashier, sale.invoice!.invoiceId)).toEqual(original);
+  });
+});
 
 async function withDatabase(test: (client: Client) => Promise<void>) {
   const client = createClient({ url: "file::memory:", intMode: "number" });

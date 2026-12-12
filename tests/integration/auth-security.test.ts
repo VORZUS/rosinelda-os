@@ -1,5 +1,5 @@
 import { createClient } from "@libsql/client";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { configureAndVerifyPragmas, runMigrations } from "../../scripts/db/migrator.mjs";
 import { seedDemoData } from "../../scripts/db/seed.mjs";
@@ -23,8 +23,10 @@ import {
   clearSessionCookie,
   csrfCookie,
   hasValidCsrf,
+  internalErrorResponse,
   newCsrfToken,
   sessionCookie,
+  sourceAddress,
 } from "../../src/server/auth/http";
 import {
   authCookieOptions,
@@ -44,6 +46,33 @@ const sessionSecret = Buffer.from(
   "rosinelda-auth-test-secret-never-for-deployment",
   "utf8",
 );
+
+it("uses a validated edge address only in the managed production runtime", () => {
+  const req = new Request("http://localhost/auth", {
+    headers: { "x-forwarded-for": "192.0.2.10", "x-vercel-forwarded-for": "192.0.2.11" },
+  });
+  try {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("VERCEL", "1");
+    expect(sourceAddress(req)).toBe("unknown");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(sourceAddress(req)).toBe("192.0.2.11");
+    expect(sourceAddress(new Request("http://localhost/auth", {
+      headers: { "x-vercel-forwarded-for": "192.0.2.11, 192.0.2.12" },
+    }))).toBe("unknown");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("returns a generic internal error with correlation and no stack", async () => {
+  const response = internalErrorResponse();
+  expect(response.status).toBe(503);
+  expect(response.headers.get("x-request-id")).toMatch(/^[a-f0-9-]{36}$/);
+  expect(await response.json()).toEqual({ error: {
+    code: "SERVICE_UNAVAILABLE", message: "El servicio no está disponible. Inténtalo nuevamente.",
+  } });
+});
 
 async function withAuthDatabase(
   test: (client: ReturnType<typeof createClient>) => Promise<void>,

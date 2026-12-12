@@ -203,9 +203,10 @@ export async function authenticate(
 ): Promise<LoginResult> {
   const loginIdentifier = input.loginIdentifier.trim().toLocaleLowerCase("en-US");
   const buckets = rateLimitBuckets(loginIdentifier, sourceAddress, secret);
+  const trustedBuckets = sourceAddress === "unknown" ? [buckets.login] : [buckets.login, buckets.address];
   const retryAfter = await readRateLimit(
     client,
-    [buckets.login, buckets.address],
+    trustedBuckets,
     now,
   );
   if (retryAfter > 0) {
@@ -234,7 +235,7 @@ export async function authenticate(
   ) {
     const lockedFor = await recordAuthenticationFailure(
       client,
-      [buckets.login, buckets.address],
+      trustedBuckets,
       now,
     );
     return lockedFor > 0
@@ -255,7 +256,7 @@ export async function authenticate(
   try {
     const concurrentLock = await readRateLimit(
       transaction,
-      [buckets.login, buckets.address],
+      trustedBuckets,
       now,
     );
     if (concurrentLock > 0) {

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 import {
   CSRF_COOKIE_NAME,
   SESSION_COOKIE_NAME,
@@ -124,8 +125,10 @@ export function clearSessionCookie(secure: boolean) {
 }
 
 export function sourceAddress(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim().slice(0, 128) || "unknown";
+  const edgeAddress = process.env.VERCEL === "1" && process.env.NODE_ENV === "production"
+    ? request.headers.get("x-vercel-forwarded-for")?.trim()
+    : undefined;
+  return edgeAddress && isIP(edgeAddress) ? edgeAddress : "unknown";
 }
 
 export function csrfFailureResponse() {
