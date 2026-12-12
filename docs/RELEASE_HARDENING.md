@@ -111,3 +111,11 @@ La matriz canónica conserva pasos y resultados esperados originales. Estado de 
 ## Misión 14 · verificación del primer bloque
 
 La vista QA del catálogo muestra productos ficticios etiquetados en las rutas normales cuando se habilita en desarrollo con SQLite desechable. CAT-02 pasó vía HTTP local e integración. `tests/integration/db-maintenance.test.ts` cubre confirmación del destino, migración con un solo flujo sobre SQLite, integridad referencial e historial, y creación única del administrador con hash y auditoría. Los comandos CLI aplicaron y repitieron migraciones locales, crearon un administrador y rechazaron el segundo intento. El ensayo remoto y los restantes controles de seguridad y aceptación quedan fuera de este punto de control.
+
+## Misión 14 · validación final local
+
+El flujo comercial se ejecutó por HTTP con datos ficticios y SQLite desechable. Se comprobó rechazo sin efectos, reintento idempotente, factura única, conciliación y reposición exacta. CAT-03 conserva la factura al retirar el producto. SEC-06 verificó entrada inválida, mensajes genéricos y recuperación. El control de límites acepta solo la IP validada de Vercel en el runtime gestionado. En local se limita por identificador. El proxy de imágenes consulta publicación y asociación antes de abrir el proveedor. El video local conserva solicitud por rangos, y las rutas de archivo resuelven el destino real dentro del directorio autorizado.
+
+La regresión de Blob emula el proveedor e invoca el controlador de la app. La comprobación de acceso directo al objeto privado requiere sandbox futuro. Quedan pendientes la cobertura de red de SEC-05 y el fallo inducido y revisión completa de logs de SEC-04. El helper de error se probó con 503 genérico y UUID, y el índice de Git solo contiene .env.example entre los archivos .env. Estos resultados parciales y el rechazo CSRF del navegador integrado no se usaron para aprobar criterios incompletos.
+
+Vitest 109 aprobadas, 1 omitida. Lint, typecheck, build y git diff --check pasaron. No se ejecutó npm audit porque la red del registro no estaba autorizada. El resultado es un candidato local con 11 P0 abiertos. Consultar la matriz y el checklist antes de considerar una entrega.
