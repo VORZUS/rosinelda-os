@@ -3,7 +3,7 @@ import { ProductPhoto } from "@/components/public/product-photo";
 import { contestProductMedia } from "@/lib/media/contest-release";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, IceCreamBowl, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, IceCreamBowl } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 
@@ -62,66 +62,21 @@ async function PublicHomeContent() {
 
   return (
     <PublicFrame>
-      <section className="relative isolate overflow-hidden bg-surface text-foreground">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-12 top-2 hidden size-[30rem] rounded-full border-[3px] border-primary/20 lg:block"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-14 hidden size-[23rem] rounded-full border-2 border-info/50 lg:block"
-        />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-20">
-          <FadeIn className="relative z-10">
-            <p className="inline-flex items-center gap-2 rounded-full bg-caution-soft px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
-              <Sparkles aria-hidden="true" className="text-accent" size={15} />
-              Heladería artesanal
-            </p>
-            <h1 className="mt-6 max-w-2xl font-editorial text-5xl font-extrabold leading-[1.02] tracking-[-0.055em] text-primary sm:text-6xl lg:text-7xl">
-              De la paila a la copa
-            </h1>
-            <span aria-hidden="true" className="mt-6 block h-2 w-28 rounded-full bg-accent" />
-            <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              Descubre las copas, bebidas y antojos de La Rosinelda en Ibarra.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-6 text-sm font-extrabold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none"
-                href="/catalogo"
-              >
-                Ver catálogo
-                <ArrowRight aria-hidden="true" size={17} />
-              </Link>
-              <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-control border-2 border-primary px-5 text-sm font-bold text-primary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                href="#historia"
-              >
-                De dónde viene nuestra inspiración
-              </Link>
-            </div>
-          </FadeIn>
-
-          <FadeIn className="relative mx-auto w-full max-w-xl" delay={0.08}>
-            <div className="relative rounded-[2rem] bg-background p-3 sm:p-5">
-              <div aria-hidden="true" className="absolute -right-3 -top-3 size-16 rounded-full border-[5px] border-caution-soft sm:-right-5 sm:-top-5 sm:size-24" />
-              {hero ? (
-                <PailoHero source={contestProductMedia("brand", "pailo")}>
-                  <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority
-                    className="aspect-[5/4] shadow-card"
-                    imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
-                </PailoHero>
-              ) : (
-              <div aria-hidden="true" className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[1.5rem] border-2 border-primary bg-caution-soft shadow-card">
-                <div className="absolute size-[72%] rounded-full border-2 border-primary/25" />
-                <div className="absolute size-[56%] rounded-full bg-surface" />
-                <IceCreamBowl className="relative size-[42%] text-accent" strokeWidth={1.35} />
-              </div>
-              )}
-              <div className="absolute bottom-8 left-8 rounded-control border-2 border-primary bg-caution-soft px-4 py-3 text-xs font-bold leading-5 text-primary shadow-card sm:bottom-11 sm:left-11">
-                El placer de saborear · Ibarra
-              </div>
-            </div>
-          </FadeIn>
+      <section className="cinema-hero">
+        <div className="cinema-layout">
+          <div className="cinema-copy">
+            <p className="cinema-kicker">Ibarra <span aria-hidden="true">·</span> Desde 1988</p>
+            <h1>De la paila <br /><em>a la copa</em></h1>
+            <p className="cinema-intro">Tradición artesanal, experiencia inteligente.</p>
+            <Link className="cinema-cta" href="/catalogo">Explorar el catálogo <ArrowRight aria-hidden="true" size={19} /></Link>
+          </div>
+          <PailoHero source={contestProductMedia("brand", "pailo")}>
+            {hero ? (
+              <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority fit="contain"
+                className="size-full !rounded-none !bg-[#2b170e]" sizes="(max-width: 960px) 100vw, 64vw"
+                imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
+            ) : <div className="grid size-full place-items-center bg-primary"><IceCreamBowl aria-hidden="true" size={84} /></div>}
+          </PailoHero>
         </div>
       </section>
 
@@ -154,7 +109,7 @@ async function PublicHomeContent() {
 
       <section
         aria-labelledby="historia-title"
-        className="scroll-mt-24 bg-background"
+        className="scroll-mt-24 bg-[#eee0cb]"
         id="historia"
       >
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-8 lg:py-24">
@@ -168,7 +123,7 @@ async function PublicHomeContent() {
               className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl"
               id="historia-title"
             >
-              El oficio detrás de cada copa
+              El oficio de hacer una copa
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
               La Rosinelda funciona en Ibarra desde 1988, según el portal turístico municipal. «De la paila a la copa» conecta la preparación artesanal con el momento de compartir un helado.
@@ -193,7 +148,7 @@ async function PublicHomeContent() {
                   className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
                   id="catalogo-title"
                 >
-                  Descubre el catálogo
+                  Una vuelta por la vitrina
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
                   {catalog.products.length} productos y{" "}

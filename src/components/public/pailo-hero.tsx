@@ -4,72 +4,67 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 
 export function PailoHero({ children, source }: { children: ReactNode; source: string }) {
-  const frame = useRef<HTMLDivElement>(null);
+  const pausedByUser = useRef(false);
   const video = useRef<HTMLVideoElement>(null);
-  const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const player = video.current;
+    if (!player) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const container = frame.current;
-    if (!container || connection?.saveData) return;
-    let visible = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    function update() {
-      clearTimeout(timer);
-      if (motion.matches) {
-        setEnabled(false);
-        setReady(false);
-      } else if (visible && document.readyState === "complete") {
-        timer = setTimeout(() => setEnabled(true), 800);
-      }
+    function applyPreference() {
+      if (motion.matches) player?.pause();
     }
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (!visible) video.current?.pause();
-      update();
-    }, { threshold: 0.25 });
-    observer.observe(container);
-    window.addEventListener("load", update);
-    motion.addEventListener("change", update);
+      if (!entry.isIntersecting) player.pause();
+      else if (!motion.matches && !connection?.saveData && !pausedByUser.current) {
+        player.muted = true;
+        if (!player.getAttribute("src")) player.src = source;
+        void player.play().catch(() => {});
+      }
+    }, { threshold: 0.15 });
+    observer.observe(player);
+    motion.addEventListener("change", applyPreference);
     return () => {
-      clearTimeout(timer);
       observer.disconnect();
-      window.removeEventListener("load", update);
-      motion.removeEventListener("change", update);
+      motion.removeEventListener("change", applyPreference);
     };
-  }, []);
+  }, [source]);
 
   function toggle() {
     const player = video.current;
     if (!player) return;
-    if (player.paused) void player.play().catch(() => setPaused(true));
-    else player.pause();
+    if (!player.paused) { pausedByUser.current = true; player.pause(); return; }
+    pausedByUser.current = false;
+    if (!player.getAttribute("src") || failed) {
+      setFailed(false);
+      player.muted = true;
+      player.src = source;
+    }
+    void player.play().catch(() => {});
   }
 
   return (
-    <div ref={frame} className="relative">
-      {children}
-      {enabled && !failed && (
-        <video ref={video} aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 size-full rounded-[1.25rem] object-cover ${ready ? "opacity-100" : "opacity-0"}`}
-          autoPlay muted loop playsInline preload="none" src={source}
-          onPlaying={() => { setReady(true); setPaused(false); }} onPause={() => setPaused(true)}
-          onError={() => setFailed(true)} />
-      )}
-      {enabled && ready && !failed && (
-        <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-2 sm:inset-x-3 sm:top-3">
-          <span className="rounded-control bg-primary px-2 py-1 text-xs font-semibold text-white">PAILO · personaje conceptual · video con IA</span>
-          <button type="button" onClick={toggle}
-            aria-label={paused ? "Reproducir video de PAILO" : "Pausar video de PAILO"}
-            className="grid size-11 shrink-0 place-items-center rounded-control bg-primary text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-          </button>
-        </div>
-      )}
-    </div>
+    <figure className="cinema-screen">
+      <div className="relative aspect-video">
+        {children}
+        <video ref={video} aria-hidden="true" muted loop playsInline preload="none"
+          className={`pointer-events-none absolute inset-0 size-full bg-[#2b170e] object-contain transition-opacity duration-500 motion-reduce:transition-none ${ready && !failed ? "opacity-100" : "opacity-0"}`}
+          onPlaying={() => { setReady(true); setPlaying(true); }}
+          onPause={() => setPlaying(false)}
+          onError={() => { setFailed(true); setPlaying(false); }} />
+      </div>
+      <figcaption className="cinema-caption">
+        <span><strong>PAILO</strong> <span className="text-white/75">· personaje conceptual · video con IA</span></span>
+        <button type="button" onClick={toggle} aria-label={playing ? "Pausar video de PAILO" : "Reproducir video de PAILO"}
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-white/50 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+        </button>
+        {failed && <span className="sr-only" role="status">El video no está disponible. Puedes volver a intentarlo.</span>}
+      </figcaption>
+    </figure>
   );
 }

@@ -98,7 +98,7 @@ async function ProductPageContent({
           Volver al catálogo
         </Link>
 
-        <div className="mt-7 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
+        <div className="editorial-detail mt-7 grid items-start gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
           <FadeIn>
             <ProductGallery title={product.name} video={video} poster={poster} description={officialVideo && "videoDescription" in official ? official.videoDescription : media?.videoDescription}>
             <ProductPhoto
