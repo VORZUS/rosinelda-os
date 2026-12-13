@@ -132,7 +132,7 @@ async function ProductPageContent({
               <div>
                 <dt className="sr-only">Disponibilidad</dt>
                 <dd className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted">
-                  <span aria-hidden="true" className={`size-1.5 rounded-full ${product.availability === true ? "bg-[#7DCBE3]" : "bg-current"}`} />
+                  <span aria-hidden="true" className={`size-1.5 rounded-full ${product.availability === true ? "bg-[var(--season-status,#7DCBE3)]" : "bg-current"}`} />
                   {product.availability === null ? "Disponibilidad por confirmar" : product.availability ? "Disponible" : "No disponible"}
                 </dd>
               </div>

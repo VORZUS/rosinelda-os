@@ -36,7 +36,7 @@ export function ProductCard({
         <ProductPhoto
           alt={frame ? `Fotograma del video de ${product.name}` : (official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? product.name}
           assetId={media?.photoId ?? (documentedVideo || officialPhoto ? "product-photo-" + product.id : undefined)}
-          className="aspect-[4/3] bg-[#eee0cb]"
+          className="aspect-[4/3] bg-[var(--season-thumbnail,#eee0cb)]"
           imageUrl={product.imageUrl}
           intrinsicHeight={media?.photoHeight}
           intrinsicWidth={media?.photoWidth}

@@ -263,7 +263,7 @@ dialog[open] {
 }
 
 .editorial-product { position: relative; }
-.product-preview-video { position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 4/3; border-radius: 1.25rem; object-fit: cover; object-position: center; background: #eee0cb; opacity: 0; pointer-events: none; }
+.product-preview-video { position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 4/3; border-radius: 1.25rem; object-fit: cover; object-position: center; background: var(--season-thumbnail, #eee0cb); opacity: 0; pointer-events: none; }
 .product-preview-video[data-playing="true"] { opacity: 1; transition: opacity .16s linear; }
 @media (prefers-reduced-motion: reduce) { .product-preview-video[data-playing="true"] { transition: none; } }
 
@@ -385,20 +385,109 @@ dialog[open] {
 .public-editorial #historia { background: var(--surface-muted); }
 .public-editorial > footer { background: #2b1917; border-color: #8f294e; color: #fff1db; }
 .public-editorial > footer :is(p, a) { color: #fff1db; }
-[data-season]:not([data-season=classic]) {
+/* The approved prototype supplies navigation, surface, action and light colors.
+   The other seasons derive navigation and action from their existing palettes. */
+.public-editorial[data-season]:not([data-season=classic]) {
+  --season-nav: var(--season-nav-approved, color-mix(in srgb, var(--season-bg) 68%, var(--season-glow)));
+  --season-line: color-mix(in srgb, var(--season-highlight) 27%, var(--season-bg));
+  --season-overlay: color-mix(in srgb, var(--season-nav) 88%, transparent);
+  --season-thumbnail: color-mix(in srgb, var(--season-bg) 78%, var(--season-highlight));
+  --season-status: var(--season-highlight);
+  --season-map-depth: var(--season-bg);
+  --season-map-block: var(--season-glow);
+  --season-map-street: color-mix(in srgb, var(--season-highlight) 48%, var(--season-glow));
+  --season-map-label: var(--season-highlight);
+  --season-map-dash: var(--season-nav);
+  --season-map-pin-ring: var(--season-action-ink);
+
   --background: var(--season-bg);
   --surface: var(--season-glow);
-  --surface-muted: color-mix(in srgb, var(--season-glow) 70%, var(--season-bg));
+  --surface-muted: color-mix(in srgb, var(--season-glow) 85%, var(--season-highlight));
+  --foreground: color-mix(in srgb, white 92%, var(--season-highlight));
+  --muted: color-mix(in srgb, white 78%, var(--season-highlight));
+  --border: var(--season-line);
+  --primary: var(--season-highlight);
+  --primary-hover: color-mix(in srgb, var(--season-highlight) 75%, white);
+  --primary-foreground: #121018;
   --accent: var(--season-highlight);
+  --accent-soft: color-mix(in srgb, var(--season-glow) 82%, var(--season-highlight));
+  --focus: var(--season-highlight);
 }
-.season-ribbon, .season-preference { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; padding: .5rem 1rem; background: var(--season-bg); color: var(--season-highlight); font-size: .85rem; font-weight: 700; }
-.season-preference select { min-height: 2.75rem; background: var(--season-bg); color: white; border: 1px solid var(--season-highlight); border-radius: .4rem; padding-inline: .5rem; }
-[data-season]:not([data-season=classic]) :is(.cinema-hero, .evo-promotions, .editorial-masthead, .evo-contact) { background: radial-gradient(ellipse at 85% 15%, var(--season-glow), transparent 68%), var(--season-bg); }
-[data-season]:not([data-season=classic]) .evo-campaign-feature .evo-campaign-copy { background: linear-gradient(125deg,var(--season-glow),var(--season-bg)); }
-[data-season]:not([data-season=classic]) .evo-featured { background: linear-gradient(125deg,var(--season-glow),var(--season-bg)); }
-[data-season]:not([data-season=classic]) :is(.evo-strip, .season-ribbon) { background: var(--season-bg); }
-[data-season]:not([data-season=classic]) :is(.cinema-copy h1 em, .cinema-kicker, .evo-strip span) { color: var(--season-highlight); }
-[data-season]:not([data-season=classic]) .cinema-hero::before { display: block; inset: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; background: var(--season-pattern) repeat; background-size: 110px; opacity: .12; }
+
+.public-editorial[data-season]:not([data-season=classic]) > :is(header, footer) {
+  background: var(--season-nav);
+  border-color: var(--season-action);
+  color: var(--foreground);
+}
+.public-editorial[data-season]:not([data-season=classic]) > footer :is(a, p) { color: var(--foreground); }
+.public-editorial[data-season]:not([data-season=classic]) > footer a:focus-visible { outline-color: var(--focus); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-nav { color: var(--foreground); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.evo-nav a:hover, .evo-brand small, .cinema-kicker, .cinema-copy h1 em) { color: var(--accent); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-logo { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 42%, transparent)); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-nav a:focus-visible { outline-color: var(--focus); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-menu { color: var(--foreground); border-color: var(--border); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-nav .evo-locate { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-nav .evo-locate:hover { background: var(--primary-hover); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-locate span { background: var(--season-nav); color: var(--accent); }
+.public-editorial[data-season]:not([data-season=classic]) [aria-controls="public-navigation-dialog"]:hover { background: var(--surface-muted); }
+.public-editorial[data-season]:not([data-season=classic]) #public-navigation-dialog { --border: var(--season-line); background: var(--season-nav); border-color: var(--season-action); }
+.public-editorial[data-season]:not([data-season=classic]) header button[tabindex="-1"] { background: color-mix(in srgb, var(--season-nav) 65%, transparent); }
+
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-hero, .editorial-masthead),
+.public-editorial[data-season]:not([data-season=classic]) #contacto {
+  color: var(--foreground);
+  background: radial-gradient(ellipse at 80% 35%, var(--surface), transparent 70%), var(--background);
+}
+.public-editorial[data-season]:not([data-season=classic]) .cinema-hero::before { display: block; inset: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; background: var(--season-pattern) repeat; background-size: 110px; opacity: .12; }
+.public-editorial[data-season]:not([data-season=classic]) .editorial-masthead h1 { color: var(--foreground); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-intro, .editorial-masthead p:not(.cinema-kicker)) { color: var(--muted); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-cta:not(.cinema-cta-outline), [aria-label="Filtrar por categoría"] button[aria-pressed=true]) {
+  background: var(--season-action);
+  color: var(--season-action-ink);
+}
+.public-editorial[data-season]:not([data-season=classic]) .cinema-cta:not(.cinema-cta-outline):hover { text-decoration: underline; text-underline-offset: .2em; }
+.public-editorial[data-season]:not([data-season=classic]) .cinema-cta-outline { color: var(--foreground); border-color: var(--border); }
+.public-editorial[data-season]:not([data-season=classic]) .cinema-cta-outline:hover { background: var(--surface-muted); }
+.public-editorial[data-season]:not([data-season=classic]) .cinema-cta:focus-visible { outline-color: var(--focus); }
+.public-editorial[data-season]:not([data-season=classic]) .cinema-stamp { background: var(--primary); color: var(--primary-foreground); border-color: var(--season-action); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-screen, .evo-featured, .editorial-product, .evo-campaign-feature, .evo-campaign-ticket) { border-color: var(--border); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-screen, .featured-film, .cinema-screen video, .featured-film video) { background-color: var(--season-nav); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-caption > span:first-child, .cinema-caption > button, .featured-film-controls button) { background-color: var(--season-overlay); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-caption strong, .featured-film-controls button[aria-pressed=true]) { color: var(--accent); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.cinema-caption > button, .featured-film-controls button) { border-color: var(--border); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-featured { background: linear-gradient(125deg, var(--season-nav), var(--surface) 70%); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-strip { background: var(--primary); color: var(--primary-foreground); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-strip span:nth-child(2) { color: inherit; }
+
+.public-editorial[data-season]:not([data-season=classic]) .evo-promotions {
+  background: radial-gradient(ellipse at 10% 20%, var(--surface), transparent 75%), var(--background);
+  color: var(--foreground);
+}
+.public-editorial[data-season]:not([data-season=classic]) .evo-promotions h2 { color: var(--foreground); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.evo-campaign-feature, .evo-campaign-ticket, .evo-campaign-image) { background: var(--surface); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-campaign-feature .evo-campaign-copy { background: linear-gradient(135deg, var(--season-nav), var(--surface)); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.evo-campaign-day, .evo-campaign-price strong, .evo-campaign-copy a) { color: var(--accent); }
+.public-editorial[data-season]:not([data-season=classic]) :is(.evo-campaign-copy p, .evo-campaign-price) { color: var(--muted); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-campaign-price { border-color: var(--border); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-campaign-feature .evo-campaign-price { background: var(--season-overlay); }
+.public-editorial[data-season]:not([data-season=classic]) .evo-campaign-placeholder { color: var(--accent); background: radial-gradient(ellipse at center, var(--surface), var(--background)); }
+.public-editorial[data-season]:not([data-season=classic]) .editorial-product:hover { border-color: var(--focus); }
+
+.public-editorial[data-season]:not([data-season=classic]) #contacto :is(.visit-details, .visit-line, .map-boutique, .map-boutique-head, figcaption, .map-head-link) { border-color: var(--border); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto :is(.visit-eyebrow, .visit-line svg, .visit-line dt, h2 em, .map-brand small, .map-head-link, figcaption a, .map-disclosure) { color: var(--accent); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto .visit-buttons .cinema-cta:not(.cinema-cta-outline) { background: var(--season-action); color: var(--season-action-ink); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto .map-boutique { background: var(--background); color: var(--foreground); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto :is(.map-boutique-head, .map-boutique figcaption) { background: var(--season-nav); color: var(--muted); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto .map-head-link:hover { background: var(--surface-muted); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto :is(.static-plan, .static-logo, .map-disclosure) { background: var(--season-nav); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto .static-logo { border-color: var(--season-action); box-shadow: 0 0 0 5px color-mix(in srgb, var(--season-action) 20%, transparent), 0 7px 15px #0007; }
+.public-editorial[data-season]:not([data-season=classic]) #contacto .static-logo::after { border-top-color: var(--season-action); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto .static-marker-label { background: var(--season-nav); color: var(--foreground); border-color: var(--season-action); }
+.public-editorial[data-season]:not([data-season=classic]) #contacto .static-marker:hover .static-marker-label { background: var(--season-action); color: var(--season-action-ink); }
+
+.public-editorial[data-season]:not([data-season=classic]) .public-demo-note { color: var(--muted); background: var(--surface); }
+.season-ribbon, .season-preference { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; padding: .5rem 1rem; background: var(--season-nav, var(--season-bg)); color: var(--season-highlight); font-size: .85rem; font-weight: 700; }
+.season-preference select { min-height: 2.75rem; background: var(--season-nav, var(--season-bg)); color: white; border: 1px solid var(--season-highlight); border-radius: .4rem; padding-inline: .5rem; }
 @media (prefers-reduced-motion: no-preference) { [data-season-motion=true] .season-ribbon > span { animation: season-motif .6s ease both; } }
 @keyframes season-motif { from { opacity: 0; transform: translateY(.25rem) rotate(-12deg); } to { opacity: 1; transform: none; } }
 @media (min-width: 1024px) { .evo-nav { display: grid; grid-template-columns: 1fr auto 1fr auto; } .evo-nav-left,.evo-nav-right { display: flex; } .evo-nav-right { justify-content: flex-end; } .evo-brand { justify-self: center; } .cinema-layout { grid-template-columns: .9fr 1.1fr; } }
