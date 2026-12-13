@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
+  Check,
   Minus,
   Plus,
   Search,
@@ -223,6 +224,9 @@ export function PosCatalog() {
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [receiptPaper, setReceiptPaper] = useState<InvoicePaper>("58");
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const receiptDialog = useRef<HTMLDialogElement>(null);
+  const closeReceipt = useRef<HTMLButtonElement>(null);
   const [expressCode, setExpressCode] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [query, setQuery] = useState("");
@@ -304,6 +308,13 @@ export function PosCatalog() {
       active = false;
     };
   }, [readAttempt]);
+
+  useEffect(() => {
+    if (receiptOpen && receiptDialog.current && !receiptDialog.current.open) {
+      receiptDialog.current.showModal();
+      closeReceipt.current?.focus();
+    }
+  }, [receiptOpen]);
 
   const fixtureSlug = "copa-ficticia-qa-jurado-2026";
   const productCategories = [...new Map(products.filter(p => p.slug !== fixtureSlug).map(p => [p.categoryId, p.categoryName]))];
@@ -448,9 +459,11 @@ export function PosCatalog() {
       removeStoredJson(openSaleStorageKey);
     }
 
-    if (result.invoice) {
+    if (result.payment.status === "APPROVED" && result.invoice) {
       setCart({});
       setExpressCode(null);
+      setCashReceived("");
+      setReceiptOpen(true);
       await fetchInvoice(result.invoice.invoiceId);
     }
   }
@@ -532,6 +545,11 @@ export function PosCatalog() {
   }
 
   const activeCartCount = cartLines.reduce((sum, line) => sum + line.quantity, 0);
+  const approvedInvoice = activeSale?.payment.status === "APPROVED" ? activeSale.invoice : null;
+  const printableInvoice = invoiceDetail?.invoice.invoiceId === approvedInvoice?.invoiceId ? invoiceDetail?.invoice : undefined;
+  const amounts = activeSale?.payment.status === "REJECTED" ? historicalSaleAmounts(activeSale.amounts) : preview.calculation;
+  const cashChange = amounts && paymentMethod === "CASH" && paymentCashCents !== null && paymentCashCents >= amounts.totalCents
+    ? paymentCashCents - amounts.totalCents : null;
 
   function reviewOrder() {
     const orderPanel = document.getElementById("pos-order-panel");
@@ -543,7 +561,7 @@ export function PosCatalog() {
   }
 
   return (
-    <div className="space-y-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="space-y-4 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
       <ExpressCounter invoiceId={activeSale?.invoice?.invoiceId} blocked={loading || submitting || Boolean(pendingOperation) || pendingStorageBlocked || openSaleBlocked ||
         activeSale?.payment.status === "REJECTED" || Object.keys(cart).length > 0}
         recover={(code, quote) => {
@@ -597,9 +615,9 @@ export function PosCatalog() {
           Hay una operación previa sin una identidad verificable. Se conserva bloqueada; no inicies otro cobro ni borres el estado de esta pestaña.
         </p>
       ) : null}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(21rem,0.65fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.62fr)]">
         <Card className="overflow-hidden border-t-4 border-t-primary">
-          <CardHeader className="gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between lg:px-5 lg:py-3">
             <div>
               <CardTitle>Productos habilitados para venta</CardTitle>
               <p className="mt-1 text-sm text-muted">
@@ -628,7 +646,7 @@ export function PosCatalog() {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="lg:px-5 lg:pb-4">
             {loading ? (
               <div aria-live="polite" className="grid min-h-[70vh] content-start gap-3 pt-2 xl:min-h-64" role="status">
                 <p className="text-sm text-muted">Cargando catálogo de caja…</p>
@@ -644,18 +662,18 @@ export function PosCatalog() {
                 title={products.length === 0 ? "Sin productos vendibles" : "Sin coincidencias"}
               />
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+              <ul className="grid gap-3 sm:grid-cols-2 min-[1320px]:grid-cols-3">
                 {filteredProducts.map((product) => (
                   <li key={product.id}>
-                    <article className="flex h-full flex-col rounded-card border border-border bg-surface p-4 transition-colors hover:bg-surface-muted/50 sm:p-5">
+                    <article className="flex h-full flex-col rounded-card border border-border bg-surface p-4 transition-colors hover:bg-surface-muted/50 lg:p-3.5">
                       {product.imageUrl ? (
-                        <ProductPhoto alt="" imageUrl={product.imageUrl} className="mb-3 aspect-[4/3] max-h-28" sizes="112px" />
+                        <ProductPhoto alt="" imageUrl={product.imageUrl} className="mb-2 aspect-[4/3] max-h-24" sizes="112px" />
                       ) : null}
                       <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-accent">{product.categoryName}</p>
-                      <h3 className="mt-2 text-lg font-bold text-primary">{product.name}</h3>
+                      <h3 className="mt-1.5 text-base font-bold text-primary">{product.name}</h3>
                       <p className="mt-1 text-xs text-muted">{product.sku}</p>
-                      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-                        <p className="text-xl font-extrabold tabular-nums text-primary">{formatPrice(product.priceCents)}</p>
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2.5">
+                        <p className="text-lg font-extrabold tabular-nums text-primary">{formatPrice(product.priceCents)}</p>
                         {product.commercialStatus === "DEMONSTRATION" ? (
                           <span className="rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">Demostración</span>
                         ) : null}
@@ -664,7 +682,7 @@ export function PosCatalog() {
                         {product.available ? "Disponible según receta y stock" : "Sin existencias suficientes"}
                       </p>
                       <Button
-                        className="mt-4 w-full"
+                        className="mt-3 w-full" size="sm"
                         disabled={!product.available || submitting || pendingOperation !== null || expressCode !== null || activeSale?.payment.status === "REJECTED"}
                         onClick={() => changeQuantity(product.id, 1)}
                         variant="secondary"
@@ -680,11 +698,11 @@ export function PosCatalog() {
           </CardContent>
         </Card>
 
-        <Card className="scroll-mt-24 overflow-hidden border-t-4 border-t-accent lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7rem)] lg:flex-col lg:self-start" id="pos-order-panel">
-          <CardHeader className="shrink-0 bg-caution-soft/60">
+        <Card className="scroll-mt-24 overflow-hidden border-t-4 border-t-accent lg:sticky lg:top-[4.75rem] lg:flex lg:max-h-[calc(100dvh-5.5rem)] lg:flex-col lg:self-start" id="pos-order-panel">
+          <CardHeader className="shrink-0 bg-caution-soft/60 lg:p-4">
             <CardTitle className="text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" id="pos-order-title" tabIndex={-1}>Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
           </CardHeader>
-          <CardContent className="space-y-5 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+          <CardContent className="space-y-3 pt-3 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-4 lg:pb-3">
             {cartLines.length === 0 ? (
               <EmptyState
                 className="min-h-36 rounded-control border border-dashed border-border bg-surface-muted/50"
@@ -693,26 +711,26 @@ export function PosCatalog() {
                 title="Pedido vacío"
               />
             ) : (
-              <ul className="space-y-3">
+              <ul className="space-y-2">
                 {cartLines.map(({ product, quantity }) => (
-                  <li className="flex items-center gap-3 border-b border-border pb-3" key={product.id}>
+                  <li className="flex items-center gap-2 border-b border-border pb-2" key={product.id}>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{product.name}</p>
                       <p className="text-xs text-muted">{formatPrice(product.priceCents)} c/u</p>
                     </div>
                     <div aria-label={`Cantidad de ${product.name}`} className="flex items-center gap-1">
-                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, -1)} className="size-11 shrink-0" size="icon" variant="ghost">
+                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, -1)} className="size-11 shrink-0 lg:size-9" size="icon" variant="ghost">
                         <Minus aria-hidden="true" size={15} />
                       </Button>
                       <span className="min-w-7 text-center text-sm tabular-nums">{quantity}</span>
-                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, 1)} className="size-11 shrink-0" size="icon" variant="ghost">
+                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, 1)} className="size-11 shrink-0 lg:size-9" size="icon" variant="ghost">
                         <Plus aria-hidden="true" size={15} />
                       </Button>
                       <Button aria-label={`Quitar ${product.name} del pedido`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => setCart((current) => {
                         const next = { ...current };
                         delete next[product.id];
                         return next;
-                      })} className="size-11 shrink-0" size="icon" variant="ghost">
+                      })} className="size-11 shrink-0 lg:size-9" size="icon" variant="ghost">
                         <Trash2 aria-hidden="true" size={15} />
                       </Button>
                     </div>
@@ -721,11 +739,12 @@ export function PosCatalog() {
               </ul>
             )}
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div>
                 <Label htmlFor="pos-discount">Descuento (%)</Label>
                 <Input
                   disabled={activeSale?.payment.status === "REJECTED" || pendingOperation !== null}
+                  className="lg:min-h-9"
                   id="pos-discount"
                   inputMode="decimal"
                   max="100"
@@ -742,7 +761,7 @@ export function PosCatalog() {
               <div>
                 <Label htmlFor="pos-payment-method">Medio de pago</Label>
                 <select
-                  className="mt-1 min-h-11 w-full rounded-control border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                  className="mt-1 min-h-11 w-full rounded-control border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-focus lg:min-h-9"
                   id="pos-payment-method"
                   onChange={(event) => {
                     setPaymentMethod(event.target.value as PaymentMethod);
@@ -761,6 +780,7 @@ export function PosCatalog() {
                   <Label htmlFor="pos-cash-received">Efectivo recibido (USD)</Label>
                   <Input
                     autoComplete="off"
+                    className="lg:min-h-9"
                     id="pos-cash-received"
                     aria-describedby={cashReceived.trim() !== "" && paymentCashCents === null ? "pos-cash-format-error" : undefined}
                     aria-invalid={cashReceived.trim() !== "" && paymentCashCents === null}
@@ -784,7 +804,7 @@ export function PosCatalog() {
                 <div>
                   <Label htmlFor="pos-card-simulation">Resultado de simulación</Label>
                   <select
-                    className="mt-1 min-h-11 w-full rounded-control border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                    className="mt-1 min-h-11 w-full rounded-control border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-focus lg:min-h-9"
                     id="pos-card-simulation"
                     onChange={(event) => {
                       setCardToken(event.target.value as "sim_approved" | "sim_rejected");
@@ -803,6 +823,7 @@ export function PosCatalog() {
                   <Label htmlFor="pos-transfer-ref">Referencia ficticia</Label>
                   <Input
                     autoComplete="off"
+                    className="lg:min-h-9"
                     id="pos-transfer-ref"
                     maxLength={48}
                     onChange={(event) => {
@@ -820,40 +841,17 @@ export function PosCatalog() {
             {preview.error ? (
               <p className="text-sm text-danger" role="alert">{preview.error}</p>
             ) : null}
-            {(activeSale?.payment.status === "REJECTED" || preview.calculation) ? (
-              (() => { const amounts = activeSale?.payment.status === "REJECTED" ? historicalSaleAmounts(activeSale.amounts) : preview.calculation!; return (
-              <dl className="space-y-2 border-t border-border pt-4 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Subtotal</dt>
-                  <dd className="tabular-nums">{formatPrice(amounts.subtotalCents)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Descuento</dt>
-                  <dd className="tabular-nums">−{formatPrice(amounts.discountCents)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Base imponible</dt>
-                  <dd className="tabular-nums">{formatPrice(amounts.taxableBaseCents)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">IVA ({(vatRateBps / 100).toFixed(2)}%)</dt>
-                  <dd className="tabular-nums">{formatPrice(amounts.taxCents)}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-4 rounded-control bg-primary px-4 py-3 text-lg font-extrabold text-primary-foreground">
-                  <dt>Total</dt>
-                  <dd className="tabular-nums">{formatPrice(amounts.totalCents)}</dd>
-                </div>
-                {paymentMethod === "CASH" && paymentCashCents !== null &&
-                paymentCashCents >= (activeSale?.payment.status === "REJECTED"
-                  ? activeSale.amounts.totalCents
-                  : preview.calculation?.totalCents ?? Number.POSITIVE_INFINITY) ? (
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-muted">Vuelto</dt>
-                    <dd className="tabular-nums">{formatPrice(paymentCashCents - (activeSale?.payment.status === "REJECTED" ? activeSale.amounts.totalCents : preview.calculation!.totalCents))}</dd>
-                  </div>
-                ) : null}
-              </dl>); })()
-            ) : null}
+            {amounts && (
+              <details id="pos-amount-details" className="rounded-control border border-border px-3 text-sm">
+                <summary className="cursor-pointer py-2 font-semibold text-primary">Ver desglose</summary>
+                <dl className="space-y-1.5 border-t border-border py-2 tabular-nums">
+                  <div className="flex justify-between gap-3"><dt>Subtotal</dt><dd>{formatPrice(amounts.subtotalCents)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt>Descuento</dt><dd>−{formatPrice(amounts.discountCents)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt>Base imponible</dt><dd>{formatPrice(amounts.taxableBaseCents)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt>IVA ({(vatRateBps / 100).toFixed(2)}%)</dt><dd>{formatPrice(amounts.taxCents)}</dd></div>
+                </dl>
+              </details>
+            )}
 
             {saleError ? (
               <>
@@ -879,21 +877,18 @@ export function PosCatalog() {
               </div>
             ) : null}
           </CardContent>
-          <div className="shrink-0 space-y-2 border-t border-border bg-surface p-4">
-            {activeSale?.payment.status === "APPROVED" && activeSale.invoice && cartLines.length === 0 && (
-              <div key={activeSale.invoice.invoiceId} className="space-y-2 rounded-control border border-success/30 bg-success/5 p-3">
-                <p role="status" className="flex items-center gap-2 font-bold text-success">
-                  <span aria-hidden="true" className="receipt-approved-icon grid size-6 place-items-center rounded-full bg-success text-white">✓</span>
-                  Pago aprobado
-                </p>
-                {invoiceDetail?.invoice.invoiceId === activeSale.invoice.invoiceId ? (
-                  <ReceiptPrinter invoice={invoiceDetail.invoice} paper={receiptPaper} onPaper={setReceiptPaper}/>
-                ) : receiptError ? <Button variant="secondary"
-                  onClick={() => {
-                    setReceiptError("");
-                    void fetchInvoice(activeSale.invoice!.invoiceId);
-                  }}>Reintentar cargar comprobante</Button> : <p className="text-xs text-muted">Cargando comprobante…</p>}
+          <div className="shrink-0 space-y-2 border-t border-border bg-surface p-3 lg:px-4">
+            {amounts && (
+              <div data-testid="pos-payment-total" className="flex items-center justify-between gap-3 rounded-control bg-primary px-3 py-2 text-base font-bold text-primary-foreground">
+                <span>Total</span><span className="tabular-nums">{formatPrice(amounts.totalCents)}</span>
               </div>
+            )}
+            {cashChange !== null && <p className="flex justify-between text-sm"><span>Vuelto</span><strong>{formatPrice(cashChange)}</strong></p>}
+            {amounts && paymentMethod === "CASH" && paymentCashCents === null && (
+              <p className="text-xs text-muted">Ingresa el efectivo recibido para cobrar.</p>
+            )}
+            {approvedInvoice && cartLines.length === 0 && (
+              <Button variant="secondary" className="w-full" onClick={() => setReceiptOpen(true)}>Ver último comprobante</Button>
             )}
             <Button
               className="w-full"
@@ -922,6 +917,31 @@ export function PosCatalog() {
           </div>
         </Card>
       </div>
+
+      {approvedInvoice && receiptOpen && (
+        <dialog ref={receiptDialog} onClose={() => setReceiptOpen(false)} aria-labelledby="pos-receipt-title"
+          className="pos-receipt-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(26rem,calc(100%_-_2rem))] overflow-y-auto rounded-card border border-border bg-surface text-foreground shadow-card">
+          <div className="space-y-4 p-5 sm:p-6">
+            <header className="flex items-center gap-3">
+              <span className="receipt-approved-icon grid size-11 shrink-0 place-items-center rounded-full bg-success text-white" aria-hidden="true"><Check size={25}/></span>
+              <div>
+                <h2 id="pos-receipt-title" className="text-xl font-extrabold text-success">Pago aprobado</h2>
+                <p className="text-sm text-muted">{formatInvoiceNumber(approvedInvoice.series, approvedInvoice.fiscalYear, approvedInvoice.sequenceNumber)}</p>
+              </div>
+            </header>
+            <dl className="space-y-1.5 rounded-control bg-surface-muted p-3">
+              <div className="flex justify-between gap-3 font-bold"><dt>Importe cobrado</dt><dd>{formatPrice(activeSale!.amounts.totalCents)}</dd></div>
+              {activeSale?.payment.cashChangeCents != null && (
+                <div className="flex justify-between gap-3 text-sm"><dt>Vuelto</dt><dd>{formatPrice(activeSale.payment.cashChangeCents)}</dd></div>
+              )}
+            </dl>
+            {printableInvoice ? <ReceiptPrinter invoice={printableInvoice} paper={receiptPaper} onPaper={setReceiptPaper}/>
+              : receiptError ? <Button variant="secondary" onClick={() => {setReceiptError(""); void fetchInvoice(approvedInvoice.invoiceId);}}>Reintentar cargar comprobante</Button>
+                : <p role="status" className="text-sm text-muted">Cargando comprobante…</p>}
+            <Button ref={closeReceipt} variant="outline" className="w-full" onClick={() => receiptDialog.current?.close()}>Nueva venta</Button>
+          </div>
+        </dialog>
+      )}
 
       {activeSale?.invoice ? (
         <Card>
