@@ -11,6 +11,7 @@ import { GET } from "../../src/app/api/v1/media/[assetId]/route";
 const provider = vi.hoisted(() => ({ database: vi.fn(), get: vi.fn() }));
 vi.mock("../../src/server/db/client", () => ({ createServerDatabaseClient: provider.database }));
 vi.mock("@vercel/blob", () => ({ get: provider.get }));
+vi.mock("next/server", () => ({ connection: vi.fn().mockResolvedValue(undefined) }));
 
 it("serves only vetted images attached to active public products", async () => {
   const client = createClient({ url: "file::memory:" });
