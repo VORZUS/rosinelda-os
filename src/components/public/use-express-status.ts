@@ -11,6 +11,23 @@ export function orderStatusText(status: OrderStatus["status"]) {
   return status === "READY" ? "Listo para retirar" : expressLabels[status];
 }
 
+class ExpressStatusError extends Error {
+  constructor(message: string, readonly missing: boolean) { super(message); }
+}
+
+export async function readExpressStatus(code: string, signal: AbortSignal): Promise<OrderStatus> {
+  const response = await fetch(expressEndpoint, {cache: "no-store", headers: {"x-express-code": code},
+    signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)])});
+  const result = await response.json();
+  if (!response.ok || result.data?.code !== code || !Object.hasOwn(expressLabels, result.data?.status) ||
+    !Number.isFinite(result.data.expiresAt) ||
+    (result.data.orderNumber !== undefined && (!Number.isSafeInteger(result.data.orderNumber) || result.data.orderNumber < 1)) ||
+    (result.data.turn !== null && (!Number.isSafeInteger(result.data.turn) || result.data.turn < 1))) {
+    throw new ExpressStatusError(result.error?.message ?? "No se pudo verificar el estado.", response.status === 404);
+  }
+  return result.data as OrderStatus;
+}
+
 export function useExpressStatus(code?: string, attempt = 0) {
   const [order, setOrder] = useState<OrderStatus>();
   const [error, setError] = useState("");
@@ -34,25 +51,17 @@ export function useExpressStatus(code?: string, attempt = 0) {
       active = true;
       if (!loaded) setLoading(true);
       try {
-        const response = await fetch(expressEndpoint, {cache: "no-store",
-          headers: {"x-express-code": target}, signal: AbortSignal.any([lifecycle.signal, AbortSignal.timeout(12_000)])});
-        const result = await response.json();
+        const next = await readExpressStatus(target, lifecycle.signal);
         if (lifecycle.signal.aborted) return;
-        if (!response.ok || result.data?.code !== target || !Object.hasOwn(expressLabels, result.data?.status) ||
-          !Number.isFinite(result.data.expiresAt) ||
-          (result.data.orderNumber !== undefined && (!Number.isSafeInteger(result.data.orderNumber) || result.data.orderNumber < 1)) ||
-          (result.data.turn !== null && (!Number.isSafeInteger(result.data.turn) || result.data.turn < 1))) {
-          if (response.status === 404) terminal = true;
-          setError(result.error?.message ?? "No se pudo verificar el estado.");
-          return;
-        }
-        const next = result.data as OrderStatus;
         loaded = true;
         terminal = next.status === "CANCELLED" || next.status === "EXPIRED" || next.status === "DELIVERED";
         setOrder(next);
         setError("");
-      } catch {
-        if (!lifecycle.signal.aborted) setError("No se pudo actualizar el estado. Comprueba la conexión.");
+      } catch (failure) {
+        if (!lifecycle.signal.aborted) {
+          if (failure instanceof ExpressStatusError && failure.missing) terminal = true;
+          setError(failure instanceof ExpressStatusError ? failure.message : "No se pudo actualizar el estado. Comprueba la conexión.");
+        }
       } finally {
         active = false;
         if (!lifecycle.signal.aborted) setLoading(false);

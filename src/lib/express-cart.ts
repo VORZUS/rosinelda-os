@@ -56,23 +56,6 @@ export function progressIndex(status: string) {
   return steps.findIndex(step => step === status);
 }
 
-export function makeTicketDocument(ticket: {
-  code: string; status: string; qr: string; expires: string; turn?: number | null; orderNumber?: number; payable?: boolean;
-  totals: [string, string, string]; lines: {quantity: number; name: string}[];
-}) {
-  const escape = (value: string) => value.replace(/[&<>"]/g, character =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]!);
-  const qr = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(ticket.qr) ? ticket.qr : "";
-  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ticket Rosinelda Express</title>
-<style>body{margin:1rem;font:16px system-ui;color:#241b17;background:#fff}main{max-width:25rem;margin:auto;padding:1.2rem;border:1px solid #775346;border-radius:1rem}header,figure{text-align:center}code{overflow-wrap:anywhere}img{display:block;width:224px;max-width:100%;margin:1rem auto}dl{border-top:1px dashed;padding-top:.7rem}dl div{display:flex;justify-content:space-between}dd{margin:0}</style>
-<main><header><p>LA ROSINELDA EXPRESS</p><h1>${ticket.orderNumber ? `Orden #${ticket.orderNumber}` : "Tu pedido"}</h1><p>${escape(ticket.status)}</p>${ticket.turn != null ? `<p>Turno ${ticket.turn}</p>` : ""}</header>
-<figure><code>${escape(ticket.code)}</code>${qr ? `<img src="${qr}" alt="QR con el código del pedido">` : ""}</figure>
-<ul>${ticket.lines.map(line => `<li>${line.quantity} × ${escape(line.name)}</li>`).join("")}</ul>
-<dl>${["Subtotal", "IVA", "Total"].map((label, index) => `<div><dt>${label}</dt><dd>${escape(ticket.totals[index])}</dd></div>`).join("")}</dl>
-${ticket.payable !== false ? `<p>Vigencia: ${escape(ticket.expires)} (hora de Ecuador continental).</p><p>Presenta este QR en caja para pagar y activar tu turno.</p>` : ""}
-<p>Este ticket no es una factura.</p></main></html>`;
-}
-
 export function expressTrigger(cartCount: number, ticket?: {quote: {lines: {quantity: number}[]}}) {
   const count = cartCount || ticket?.quote.lines.reduce((sum, line) => sum + line.quantity, 0) || 0;
   const label = cartCount === 0 && ticket ? "Ver ticket" : "Ver mi pedido";
@@ -86,4 +69,27 @@ export function mergeExpressHistory<T extends {code: string}>(tickets: readonly 
     seen.add(ticket.code);
     return true;
   });
+}
+
+type TicketStatus = {code: string; status: string; expiresAt: number; orderNumber?: number; turn?: number | null};
+
+export function dueExpressTickets(tickets: readonly TicketStatus[], now: number) {
+  return tickets.filter(ticket => ticket.status === "PENDING" && ticket.expiresAt <= now).map(ticket => ticket.code);
+}
+
+export function reconcileExpressHistory<T extends TicketStatus>(tickets: readonly T[], updates: readonly TicketStatus[]): readonly T[] {
+  const byCode = new Map(updates.map(update => [update.code, update]));
+  let changed = false;
+  const next = tickets.flatMap(ticket => {
+    const update = byCode.get(ticket.code);
+    if (ticket.status === "EXPIRED" || update?.status === "EXPIRED") {
+      changed = true;
+      return [];
+    }
+    if (!update || (ticket.status === update.status && ticket.expiresAt === update.expiresAt &&
+      ticket.orderNumber === update.orderNumber && ticket.turn === update.turn)) return [ticket];
+    changed = true;
+    return [{...ticket, ...update}];
+  });
+  return changed ? next : tickets;
 }

@@ -47,19 +47,6 @@ describe("Express premium", () => {
   });
 });
 
-it("saves a self-contained ticket including the QR and escapes text from the catalog", async () => {
-  const { makeTicketDocument } = await import("@/lib/express-cart");
-  const html = makeTicketDocument({
-    code: "ABC123", status: "Pendiente de pago", qr: "data:image/png;base64,abc=",
-    expires: "13:00", totals: ["$3,00", "$0,45", "$3,45"],
-    lines: [{quantity: 1, name: '<script>alert("test")</script>'}],
-  });
-  expect(html).toContain('src="data:image/png;base64,abc="');
-  expect(html).toContain("ABC123");
-  expect(html).toContain("&lt;script&gt;");
-  expect(html).not.toContain("<script>");
-});
-
 it("labels the saved ticket with its own quantity instead of the cleared cart", async () => {
   const { expressTrigger } = await import("@/lib/express-cart");
   const ticket = { quote: { lines: [{quantity: 1}, {quantity: 2}] } };
@@ -76,4 +63,24 @@ it("retains multiple distinct tickets, migrates the last legacy ticket once and 
   expect(mergeExpressHistory(tickets, {code:"3"}).map(ticket=>ticket.code)).toEqual(["3","5","4","2","1","old"]);
   expect(mergeExpressHistory(tickets).length).toBe(6);
   expect(mergeExpressHistory(Array.from({length:150},(_,i)=>({code:String(i)}))).length).toBe(30);
+});
+
+it("removes only server-confirmed expired tickets, including legacy snapshots", async () => {
+  const { reconcileExpressHistory, dueExpressTickets } = await import("@/lib/express-cart");
+  const tickets = [
+    {code:"paid", status:"PENDING", expiresAt:10, quote:"keep me"},
+    {code:"expired", status:"PENDING", expiresAt:10},
+    {code:"unknown", status:"PENDING", expiresAt:10},
+    {code:"active", status:"PENDING", expiresAt:30},
+    {code:"delivered", status:"DELIVERED", expiresAt:5},
+    {code:"old", status:"EXPIRED", expiresAt:5},
+  ];
+  expect(dueExpressTickets(tickets, 10)).toEqual(["paid","expired","unknown"]);
+  const result = reconcileExpressHistory(tickets, [
+    {code:"paid", status:"PAID", expiresAt:10, turn:4},
+    {code:"expired", status:"EXPIRED", expiresAt:10},
+  ]);
+  expect(result.map(ticket=>ticket.code)).toEqual(["paid","unknown","active","delivered"]);
+  expect(result[0]).toMatchObject({status:"PAID",quote:"keep me",turn:4});
+  expect(dueExpressTickets(result, 10)).toEqual(["unknown"]);
 });
