@@ -15,5 +15,5 @@ describe("comprobante térmico", () => {
 
 it("keeps physical pickup calls distinct from web pickup calls at the same number", () => {
   expect(receiptPickupLabel({expressOrderNumber:58,sequenceNumber:13})).toBe("Orden #58");
-  expect(receiptPickupLabel({expressOrderNumber:null,sequenceNumber:58})).toBe("Caja #58");
+  expect(receiptPickupLabel({expressOrderNumber:null,sequenceNumber:58})).toBe("Turno #58");
 });
