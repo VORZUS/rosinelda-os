@@ -46,8 +46,8 @@ export function CatalogBrowser({
           : ""}
         {localContestPreview
           ? "Fotografías del Vibe Pack visibles en esta vista local del concurso. "
-          : "La vista local del concurso puede usar las fotografías del Vibe Pack. "}
-        La publicación comercial requiere autorización del propietario.
+          : "Las fotografías disponibles se utilizan con permiso para el concurso. "}
+        Los precios y existencias marcados como demostración son ficticios.
       </StatusNotice>
 
       <div className="grid gap-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">

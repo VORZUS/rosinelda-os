@@ -1,3 +1,5 @@
+import manifest from "@/lib/media/contest-release.json";
+import { contestProductMedia } from "@/lib/media/contest-release";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -76,6 +78,10 @@ async function ProductPageContent({
 
   if (!category) notFound();
   const media = contestAssetsByProductId[product.id];
+  const official = manifest[product.id as keyof typeof manifest];
+  const officialPhoto = product.imageUrl === "/api/v1/media/vibe-" + product.id;
+  const officialVideo = process.env.ROSI_BLOB_PUBLIC_MEDIA === "1" &&
+    official && "video" in official.assets && product.identificationStatus === "documentada";
 
   const commercialStatus =
     product.commercialStatus === "demostracion" ? "de demostración" : product.commercialStatus === "pendiente_confirmacion"
@@ -96,13 +102,14 @@ async function ProductPageContent({
         <div className="mt-7 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
           <FadeIn>
             <ProductPhoto
-              alt={media?.photoAlt ?? `Fotografía oficial pendiente para ${product.name}`}
+              alt={(officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
               assetId={media?.photoId}
               className="aspect-[4/3] border border-border shadow-card"
               imageUrl={product.imageUrl}
               intrinsicHeight={media?.photoHeight}
               intrinsicWidth={media?.photoWidth}
               localContestPreview={isLocalContestMediaEnabled()}
+              responsiveSource={officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </FadeIn>
@@ -183,7 +190,8 @@ async function ProductPageContent({
 
             <ContestVideo
               assetId={media?.videoId ?? null}
-              description={media?.videoDescription ?? null}
+              description={officialVideo && "videoDescription" in official ? official.videoDescription : media?.videoDescription ?? null}
+              releaseProductId={officialVideo ? product.id : undefined}
               posterPhotoId={media?.videoPosterPhotoId ?? null}
               title={product.name}
             />

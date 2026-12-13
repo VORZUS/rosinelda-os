@@ -14,6 +14,7 @@ interface ProductPhotoProps {
   intrinsicWidth?: number | null;
   intrinsicHeight?: number | null;
   localContestPreview?: boolean;
+  responsiveSource?: string;
 }
 
 export function ProductPhoto({
@@ -26,12 +27,14 @@ export function ProductPhoto({
   intrinsicWidth = null,
   intrinsicHeight = null,
   localContestPreview = false,
+  responsiveSource,
 }: ProductPhotoProps) {
   const localPreview = localContestPreview && assetId !== null;
   const localImageUrl = localPreview
     ? `/api/contest-media/${encodeURIComponent(assetId)}?width=1280`
     : null;
-  const currentSource = localImageUrl ?? imageUrl;
+  const currentSource = localImageUrl ?? responsiveSource ?? imageUrl;
+  const responsiveSet = responsiveSource ? [320, 640, 1280].map(width => responsiveSource.replace(/640$/, String(width)) + " " + width + "w").join(", ") : null;
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const imageFailed = currentSource !== null && failedSource === currentSource;
 
@@ -62,6 +65,11 @@ export function ProductPhoto({
             width={intrinsicWidth ?? 1280}
           />
         </picture>
+      ) : !imageFailed && responsiveSource && responsiveSet ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Blob already serves the three optimized variants.
+        <img alt={alt} className="absolute inset-0 size-full object-cover" decoding="async"
+          fetchPriority={priority ? "high" : "auto"} loading={priority ? "eager" : "lazy"}
+          onError={() => setFailedSource(responsiveSource)} sizes={sizes} src={responsiveSource} srcSet={responsiveSet} />
       ) : !imageFailed && imageUrl ? (
         <Image
           alt={alt}

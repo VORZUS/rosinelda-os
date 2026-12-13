@@ -184,8 +184,8 @@ export const CatalogDataSchema = z
       productSlugs.add(product.slug);
 
       if (
-        (product.identificationStatus === "demostracion") !==
-        (product.commercialStatus === "demostracion")
+        product.identificationStatus === "demostracion" &&
+        product.commercialStatus !== "demostracion"
       ) {
         context.addIssue({
           code: "custom",

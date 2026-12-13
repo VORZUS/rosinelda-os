@@ -23,6 +23,15 @@ describe("catalog data", () => {
       .toBe(true);
   });
 
+  it("allows documented products with explicitly fictitious commercial data", () => {
+    const sample = structuredClone(catalog);
+    sample.products[0].commercialStatus = "demostracion";
+    sample.products[0].priceCents = 300;
+    expect(CatalogDataSchema.safeParse(sample).success).toBe(true);
+    sample.products[0].commercialStatus = "pendiente_confirmacion";
+    expect(CatalogDataSchema.safeParse(sample).success).toBe(false);
+  });
+
   it("keeps unconfirmed commercial, media, and contact values null", () => {
     expect(
       catalog.products.every(

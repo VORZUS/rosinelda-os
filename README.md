@@ -37,11 +37,15 @@ el dominio canónico esté confirmado. En local, metadata y sitemap usan
 
 ### Identidad y medios
 
-La documentación histórica de la integración se conserva en
-[`docs/BRAND_INTEGRATION.md`](docs/BRAND_INTEGRATION.md). Este candidato usa
-una pila tipográfica local y un icono genérico de heladería en la navegación.
-El SVG oficial, las fotos, los clips y la fuente comercial permanecen en el
-proyecto privado mientras se define el alcance de su publicación.
+El logotipo, las variantes WebP, los pósteres y los videos del Drive oficial
+se sirven desde Vercel Blob privado mediante rutas de la aplicación. Su uso
+está autorizado para VibeThon 2026. Los archivos de marca y originales se
+conservan fuera de Git. El menú lateral animado es la interacción confirmada.
+Open Sans se distribuye con su licencia OFL.
+
+[Producción](https://rosinelda-os.vercel.app/) identifica los precios, recetas,
+existencias y cobros de demostración. Los datos de contacto publicados citan
+el directorio turístico municipal.
 
 ### Ejecutar con base local desechable (PowerShell)
 
@@ -80,6 +84,18 @@ Estas credenciales son exclusivamente para bases locales desechables o QA
 aislada; no son cuentas reales y nunca deben usarse en producción. La primera
 siembra hashea la contraseña con scrypt; volver a ejecutar el seed no cambia
 contraseñas existentes.
+
+En [producción](https://rosinelda-os.vercel.app/auth/login), el usuario ficticio
+`jurado-demo` es CASHIER. La contraseña se entrega al jurado por el canal
+privado de la organización. Puede operar caja y consultar sus comprobantes.
+La evaluación de ADMIN se muestra en el recorrido de demostración. Las cuentas
+locales de la tabla permiten probar ambos roles en una base propia.
+
+## Inteligencia artificial y mapa de datos
+
+Se utilizó Codex para implementar cambios, revisar el código, ejecutar pruebas
+y preparar el despliegue. Consulta el [mapa de las tablas, sus relaciones y la
+transacción de venta](docs/architecture.md#resumen-de-entrega).
 
 ## Diseño y alcance
 

@@ -1,3 +1,5 @@
+import manifest from "@/lib/media/contest-release.json";
+import { contestProductMedia } from "@/lib/media/contest-release";
 import Link from "next/link";
 
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/schema";
@@ -14,7 +16,7 @@ export function ProductCard({
   category: CatalogCategory;
   localContestPreview?: boolean;
 }) {
-  const isDemo = product.identificationStatus === "demostracion";
+  const isDemo = product.commercialStatus === "demostracion";
   const commercialStatus =
     isDemo ? "de demostración" : product.commercialStatus === "pendiente_confirmacion"
       ? "pendiente de confirmación"
@@ -26,6 +28,8 @@ export function ProductCard({
         ? "Dato manual"
         : "Confirmado";
   const media = contestAssetsByProductId[product.id];
+  const official = manifest[product.id as keyof typeof manifest];
+  const officialPhoto = product.imageUrl === "/api/v1/media/vibe-" + product.id;
 
   return (
     <article className="group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
@@ -35,13 +39,14 @@ export function ProductCard({
         href={`/catalogo/${product.slug}`}
       >
         <ProductPhoto
-          alt={media?.photoAlt ?? `Fotografía oficial pendiente para ${product.name}`}
+          alt={(officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
           assetId={media?.photoId}
           className="aspect-[4/3] border border-border"
           imageUrl={product.imageUrl}
           intrinsicHeight={media?.photoHeight}
           intrinsicWidth={media?.photoWidth}
           localContestPreview={localContestPreview}
+          responsiveSource={officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
         />
         <div className="flex items-start justify-between gap-3 pt-4">
