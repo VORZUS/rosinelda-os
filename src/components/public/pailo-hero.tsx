@@ -17,9 +17,13 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     function applyPreference() {
       if (!player) return;
-      if (motion.matches || document.hidden) player.pause();
+      if (motion.matches || document.hidden) {
+        player.autoplay = false;
+        player.pause();
+      }
       else if (!connection?.saveData && !pausedByUser.current) {
         player.muted = true;
+        player.autoplay = true;
         if (!player.getAttribute("src")) player.src = source;
         void player.play().catch(() => {});
       }
@@ -36,12 +40,13 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
   function toggle() {
     const player = video.current;
     if (!player) return;
-    if (!player.paused) { pausedByUser.current = true; player.pause(); return; }
+    if (!player.paused) { pausedByUser.current = true; player.autoplay = false; player.pause(); return; }
     pausedByUser.current = false;
     if (!player.getAttribute("src") || failed) {
       setFailed(false);
       player.muted = true;
       player.src = source;
+      player.load();
     }
     void player.play().catch(() => {});
   }
@@ -57,7 +62,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
           onError={() => { setFailed(true); setPlaying(false); }} />
       </div>
       <figcaption className="cinema-caption">
-        <span><strong>PAILO</strong> <span className="text-white/75">· personaje conceptual · video con IA</span></span>
+        <span>El placer de saborear</span>
         <button type="button" onClick={toggle} aria-label={playing ? "Pausar video de PAILO" : "Reproducir video de PAILO"}
           className="grid size-11 shrink-0 place-items-center rounded-full border border-white/50 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}

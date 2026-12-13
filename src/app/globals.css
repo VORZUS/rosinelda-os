@@ -253,7 +253,7 @@ dialog[open] {
 }
 
 .editorial-product { position: relative; }
-.product-preview-video { position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 4/3; border-radius: 1.25rem; object-fit: contain; background: #231810; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.product-preview-video { position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 4/3; border-radius: 1.25rem; object-fit: cover; object-position: center; background: #eee0cb; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .product-preview-video.is-visible { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .product-preview-video { transition: none; } }
 
@@ -262,7 +262,7 @@ dialog[open] {
 .evo-nav { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1280px; min-height: 106px; margin: auto; padding: 10px 24px; color: #f8e9d4; }
 .evo-brand { display: flex; align-items: center; gap: 2px; font-size: 1.25rem; font-weight: 800; letter-spacing: -.04em; }
 .evo-brand small { display: block; font-size: .58rem; letter-spacing: .12em; font-weight: 600; }
-.evo-logo { width: 72px; height: 72px; object-fit: contain; background: transparent; }
+.evo-logo { width: 92px; height: 92px; object-fit: contain; background: transparent; filter: drop-shadow(0 0 6px #ffc7a763); }
 .evo-nav-left,.evo-nav-right { display: none; align-items: center; gap: 24px; font-size: .85rem; font-weight: 700; }
 .evo-nav a:focus-visible { outline: 2px solid #fbd356; outline-offset: 4px; }
 .evo-nav a:hover { color: #ffc1d8; }
@@ -325,6 +325,14 @@ dialog[open] {
 .evo-campaign-ticket { grid-template-columns: minmax(0, 1fr) auto; border: 1px solid #b47a5e9c; border-radius: 15px; background: linear-gradient(125deg,var(--surface),var(--background)); }
 .evo-campaign-ticket .evo-campaign-image { width: clamp(80px, 13vw, 150px); aspect-ratio: 1; align-self: center; margin: 8px; }
 .evo-campaign-ticket h3 { font: 400 1.45rem/1.1 Georgia,serif; margin-bottom: .5rem; }
+.evo-campaign-day { display: inline-block; margin-bottom: .65rem; color: #ffdfb4; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.evo-campaign-feature { position: relative; }
+.evo-campaign-price { display: grid; align-content: center; gap: .2rem; padding: .6rem .8rem; color: #fff1db; }
+.evo-campaign-price strong { font-size: 1.3rem; color: #ffdfb4; }
+.evo-campaign-feature .evo-campaign-price { position: absolute; right: .75rem; bottom: .75rem; border-radius: .75rem; background: #381720f2; }
+.evo-campaign-ticket:has(.evo-campaign-price) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.evo-campaign-ticket:has(.evo-campaign-price) .evo-campaign-image { grid-column: 1; grid-row: 1; }
+.evo-campaign-ticket:has(.evo-campaign-price) .evo-campaign-copy { padding: .7rem .25rem; }
 @media (min-width: 768px) { .evo-campaign-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .evo-campaign-feature { grid-template-columns: 46% 54%; } }
 @media (max-width: 640px) { .evo-campaign-header { align-items: start; flex-direction: column; } .evo-campaign-copy { padding: 17px; } }
 @media (min-width: 768px) { .evo-featured { grid-template-columns: 1.15fr 1fr; } }
@@ -367,6 +375,6 @@ dialog[open] {
 @media (prefers-reduced-motion: no-preference) { [data-season-motion=true] .season-ribbon > span { animation: season-motif .6s ease both; } }
 @keyframes season-motif { from { opacity: 0; transform: translateY(.25rem) rotate(-12deg); } to { opacity: 1; transform: none; } }
 @media (min-width: 1024px) { .evo-nav { display: grid; grid-template-columns: 1fr auto 1fr auto; } .evo-nav-left,.evo-nav-right { display: flex; } .evo-nav-right { justify-content: flex-end; } .evo-brand { justify-self: center; } .cinema-layout { grid-template-columns: .9fr 1.1fr; } }
-@media (max-width: 640px) { .evo-nav { min-height: 78px; padding: 8px 16px; } .evo-logo { width: 56px; height: 56px; } .cinema-layout { padding: 40px 16px; gap: 28px; } }
+@media (max-width: 640px) { .evo-nav { min-height: 84px; padding: 8px 16px; } .evo-logo { width: 68px; height: 68px; } .cinema-layout { padding: 40px 16px; gap: 28px; } }
 @media (max-width: 640px) { .evo-nav { justify-content: center; } .evo-menu { position: absolute; right: 16px; } .evo-brand span { display: none; } .cinema-stamp { top: -.65rem; right: -.35rem; width: 4.1rem; font-size: 1.2rem; } .evo-strip { letter-spacing: .07em; font-size: .65rem; } }
 @media (min-width: 1024px) { .evo-nav { padding-block: 2px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .evo-menu { position: absolute; right: .5rem; } .evo-nav-right { padding-right: 2.25rem; } .cinema-layout { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); } .cinema-copy h1 { font-size: clamp(3.25rem, 5.5vw, 5.35rem); } }

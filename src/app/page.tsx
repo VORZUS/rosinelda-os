@@ -61,6 +61,14 @@ async function PublicHomeContent() {
   const localMedia = isLocalContestMediaEnabled();
   const hero = catalog.products.find(product => product.id === "copa-rosinelda" &&
     (localMedia || product.imageUrl === "/api/v1/media/vibe-copa-rosinelda"));
+  const cover = catalog.products.find(product => product.id === "copa-tropical" && (localMedia || product.imageUrl));
+  const demoCampaign = publicContent.promotions.some(promotion => promotion.title === "Promoción ficticia del concurso");
+  const promotions = publicContent.promotions.filter(promotion => promotion.title !== "Promoción ficticia del concurso");
+  const campaignProducts = [
+    { id: "copa-amor", day: "Martes dulces", title: "Copa Amor", description: "Un antojo para disfrutar entre semana.", before: "$4,50", price: "$3,75", saving: "Ahorra $0,75 por copa" },
+    { id: "copa-payaso", day: "Domingos · En familia", title: "Domingo de sonrisas.", description: "Copa Payaso", before: "$3,25", price: "$2,75", saving: "Ahorra $0,50" },
+    { id: "crepes", day: "Tardes · Para compartir", title: "La hora más dulce.", description: "Frozen + crepe", before: "$8,00", price: "$6,90", saving: "Combo de 2 productos" },
+  ];
 
   return (
     <PublicFrame>
@@ -76,11 +84,11 @@ async function PublicHomeContent() {
             </div>
           </div>
           <PailoHero source={contestProductMedia("brand", "pailo")}>
-            {hero ? (
-              <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority fit="contain"
+            {cover ? (
+              <ProductPhoto alt={cover.name} priority fit="cover"
                 className="size-full !rounded-none !bg-[#2b170e]" sizes="(max-width: 960px) 100vw, 64vw"
-                assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
-                imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
+                assetId={"product-photo-" + cover.id} localContestPreview={localMedia}
+                imageUrl={cover.imageUrl} responsiveSource={cover.imageUrl === "/api/v1/media/vibe-" + cover.id ? contestProductMedia(cover.id, "photo-640") : undefined} />
             ) : <div className="grid size-full place-items-center bg-primary"><IceCreamBowl aria-hidden="true" size={84} /></div>}
           </PailoHero>
         </div>
@@ -96,7 +104,7 @@ async function PublicHomeContent() {
           </div>
           <ProductPhoto alt={hero.name} assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
             imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")}
-            className="aspect-[16/10] !rounded-none !bg-[#2b170e]" fit="contain" />
+            className="aspect-[16/10] !rounded-none" fit="cover" />
         </div>
       </section>}
 
@@ -119,8 +127,28 @@ async function PublicHomeContent() {
             </div>
             <p className="max-w-xs text-sm text-muted">Descubre nuestras propuestas para compartir.</p>
             </div>
-            {publicContent.promotions.length ? <div className="evo-campaign-grid">
-              {publicContent.promotions.map((promotion, index) => {
+            {demoCampaign && <>
+              <div className="evo-campaign-grid">
+                {campaignProducts.map((offer, index) => {
+                  const product = catalog.products.find(item => item.id === offer.id);
+                  if (!product) return null;
+                  return <article className={index === 0 ? "evo-campaign-feature" : "evo-campaign-ticket"} key={offer.id}>
+                    <div className="evo-campaign-copy">
+                      <span className="evo-campaign-day">{offer.day}</span>
+                      <h3>{offer.title}</h3>
+                      <p>{offer.description}</p>
+                      <Link className="mt-3 inline-block font-semibold underline underline-offset-4" href={`/catalogo/${product.slug}`}>Descubrir ↗</Link>
+                    </div>
+                    <ProductPhoto alt={product.name} imageUrl={product.imageUrl} assetId={"product-photo-" + product.id}
+                      localContestPreview={localMedia} className="evo-campaign-image !rounded-none" fit="cover" />
+                    <div className="evo-campaign-price"><small>Antes <del>{offer.before}</del></small><strong>{offer.price}</strong><small>{offer.saving}</small></div>
+                  </article>;
+                })}
+              </div>
+              <p className="mx-auto mt-4 max-w-[1040px] text-xs text-muted">Precios y promociones ilustrativos para la demostración. No son ofertas vigentes del local.</p>
+            </>}
+            {promotions.length ? <div className="evo-campaign-grid">
+              {promotions.map((promotion, index) => {
                 const product = catalog.products.find(item => item.id === promotion.productId);
                 const imageUrl = promotion.assetId ? `/api/v1/media/${encodeURIComponent(promotion.assetId)}` : product?.imageUrl;
                 return <article className={index === 0 ? "evo-campaign-feature" : "evo-campaign-ticket"} key={promotion.id}>
@@ -135,7 +163,7 @@ async function PublicHomeContent() {
                     : index === 0 && <div className="evo-campaign-image evo-campaign-placeholder" aria-hidden="true"><IceCreamBowl size={76} strokeWidth={1} /></div>}
                 </article>;
               })}
-            </div> : <p className="mt-4 text-muted">Por ahora no hay promociones disponibles.</p>}
+            </div> : !demoCampaign && <p className="mt-4 text-muted">Por ahora no hay promociones disponibles.</p>}
           </div>
       </section>
 
@@ -200,7 +228,7 @@ async function PublicHomeContent() {
             <ProductGrid
               categories={catalog.categories}
               localContestPreview={localMedia}
-              products={catalog.products.slice(0, 3)}
+              products={catalog.products}
             />
           </FadeIn>
         </div>
