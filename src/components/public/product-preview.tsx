@@ -28,7 +28,7 @@ export function ProductPreview({ children, source, title }: { children: ReactNod
   }, [active]);
 
   return (
-    <div onPointerEnter={event => { if (event.pointerType === "mouse") start(false); }}
+    <div className="relative" onPointerEnter={event => { if (event.pointerType === "mouse") start(false); }}
       onPointerLeave={event => { if (event.pointerType === "mouse") { setActive(false); setVisible(false); } }}>
       {children}
       {source && <button type="button"

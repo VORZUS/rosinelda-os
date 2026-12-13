@@ -22,8 +22,10 @@ export function ProductCard({
   const frame = ["mocaccino", "granizado-natural"].includes(product.id) && product.identificationStatus === "documentada";
   const officialPhoto = product.imageUrl === "/api/v1/media/vibe-" + product.id;
 
-  const video = official && "video" in official.assets && product.identificationStatus === "documentada"
-    ? contestProductMedia(product.id, "video") : undefined;
+  const documentedVideo = official && "video" in official.assets && product.identificationStatus === "documentada";
+  const video = localContestPreview && (media?.videoId || documentedVideo)
+    ? "/api/contest-media/" + (media?.videoId ?? "video-" + product.id)
+    : documentedVideo ? contestProductMedia(product.id, "video") : undefined;
 
   return (
     <article className="editorial-product group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
@@ -34,8 +36,8 @@ export function ProductCard({
         href={`/catalogo/${product.slug}`}
       >
         <ProductPhoto
-          alt={frame ? `Fotograma del video de ${product.name}` : (officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
-          assetId={media?.photoId}
+          alt={frame ? `Fotograma del video de ${product.name}` : (official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? product.name}
+          assetId={media?.photoId ?? (documentedVideo || officialPhoto ? "product-photo-" + product.id : undefined)}
           className="aspect-[4/3] bg-[#eee0cb]"
           imageUrl={product.imageUrl}
           intrinsicHeight={media?.photoHeight}

@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/navigation/app-shell";
 import { VatSettings } from "@/components/admin/vat-settings";
+import { SeasonSettingsForm } from "@/components/admin/season-settings-form";
 import { requirePageRole } from "@/server/auth/next";
 
 export const metadata = { title: "Configuración · ROSINELDA OS" };
@@ -19,6 +20,7 @@ export default async function AdminSettingsPage() {
           </p>
         </div>
         <VatSettings />
+        <SeasonSettingsForm />
       </div>
     </AppShell>
   );

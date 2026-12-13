@@ -48,7 +48,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
 
   return (
     <figure className="cinema-screen">
-      <div className="relative aspect-video">
+      <div className="relative aspect-[16/10]">
         {children}
         <video ref={video} aria-hidden="true" muted loop playsInline preload="none"
           className={`pointer-events-none absolute inset-0 size-full bg-[#2b170e] object-contain transition-opacity duration-500 motion-reduce:transition-none ${ready && !failed ? "opacity-100" : "opacity-0"}`}
@@ -64,6 +64,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
         </button>
         {failed && <span className="sr-only" role="status">El video no está disponible. Puedes volver a intentarlo.</span>}
       </figcaption>
+      <span className="cinema-stamp" aria-hidden="true">1988<small>Desde</small></span>
     </figure>
   );
 }
