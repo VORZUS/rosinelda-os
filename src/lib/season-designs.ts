@@ -2,17 +2,17 @@ import type { SeasonId } from "./seasons";
 
 export const seasonDesigns = {
   classic: { background: "#351c26", highlight: "#ffc1d8", glow: "#75183e", motif: "✦" },
-  christmas: { background: "#14271f", highlight: "#F4D99C", glow: "#20372c", motif: "❄" },
-  newYear: { background: "#16151c", highlight: "#FBD356", glow: "#292332", motif: "✷" },
-  halloween: { background: "#211423", highlight: "#FFC084", glow: "#35203a", motif: "☾" },
-  valentine: { background: "#331321", highlight: "#FFB5D1", glow: "#481d30", motif: "♥" },
-  carnival: { background: "#12363d", highlight: "#FBD356", glow: "#20474b", motif: "◆" },
-  holyWeek: { background: "#30271e", highlight: "#D9C090", glow: "#49382b", motif: "✦" },
-  mothersDay: { background: "#3c2131", highlight: "#F7C4D9", glow: "#553044", motif: "✿" },
-  fathersDay: { background: "#162a37", highlight: "#F0C495", glow: "#263e4b", motif: "◇" },
-  ibarraFestivities: { background: "#35191b", highlight: "#FBD356", glow: "#4d2b27", motif: "✴" },
-  ecuadorFestivities: { background: "#18283c", highlight: "#FBD356", glow: "#2e4058", motif: "◆" },
-  dayOfTheDead: { background: "#302337", highlight: "#E0B4DC", glow: "#47354c", motif: "✾" },
+  christmas: { background: "#14271f", highlight: "#F4D99C", glow: "#20372c", navigation: "#152b24", action: "#BB1F34", motif: "❄" },
+  newYear: { background: "#16151c", highlight: "#FBD356", glow: "#292332", navigation: "#1d1928", action: "#C69C50", motif: "✷" },
+  halloween: { background: "#211423", highlight: "#FFC084", glow: "#35203a", navigation: "#2b1532", action: "#CF6C2B", motif: "☾" },
+  valentine: { background: "#331321", highlight: "#FFB5D1", glow: "#481d30", navigation: "#50152f", action: "#E81F76", motif: "♥" },
+  carnival: { background: "#12363d", highlight: "#FBD356", glow: "#20474b", navigation: "#174650", action: "#BB1F34", motif: "◆" },
+  holyWeek: { background: "#30271e", highlight: "#D9C090", glow: "#49382b", navigation: "#3b3025", action: "#875C38", motif: "✦" },
+  mothersDay: { background: "#3c2131", highlight: "#F7C4D9", glow: "#553044", navigation: "#50283b", action: "#C84777", motif: "✿" },
+  fathersDay: { background: "#162a37", highlight: "#F0C495", glow: "#263e4b", navigation: "#1b3444", action: "#875C38", motif: "◇" },
+  ibarraFestivities: { background: "#35191b", highlight: "#FBD356", glow: "#4d2b27", navigation: "#4c2022", action: "#BB1F34", motif: "✴" },
+  ecuadorFestivities: { background: "#18283c", highlight: "#FBD356", glow: "#2e4058", navigation: "#233651", action: "#BB1F34", motif: "◆" },
+  dayOfTheDead: { background: "#302337", highlight: "#E0B4DC", glow: "#47354c", navigation: "#3e2b43", action: "#875C38", motif: "✾" },
   epiphany: { background: "#23354f", highlight: "#fff0a3", glow: "#4b6381", motif: "★" },
   innocentsDance: { background: "#39234c", highlight: "#fbc287", glow: "#5b4178", motif: "◈" },
   womensDay: { background: "#3c254b", highlight: "#e3beff", glow: "#783d8e", motif: "✿" },
@@ -31,7 +31,7 @@ export const seasonDesigns = {
   blackFriday: { background: "#292734", highlight: "#fff0c0", glow: "#534956", motif: "◆" },
   cyberMonday: { background: "#1b3048", highlight: "#a1faff", glow: "#375c80", motif: "▧" },
   anniversary: { background: "#442333", highlight: "#ffd2e4", glow: "#884161", motif: "✸" },
-} satisfies Record<SeasonId, { background: string; highlight: string; glow: string; motif: string }>;
+} satisfies Record<SeasonId, { background: string; highlight: string; glow: string; motif: string; navigation?: string; action?: string }>;
 
 export const seasonHeadlines = {
   classic: ["Sabores que", "dejan huella."],

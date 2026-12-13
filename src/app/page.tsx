@@ -86,7 +86,7 @@ async function PublicHomeContent() {
           <AutoplayFilm title="PAILO" caption="El placer de saborear" source={contestProductMedia("brand", "pailo")}>
             {cover ? (
               <ProductPhoto alt={cover.name} priority fit="cover"
-                className="size-full !rounded-none !bg-[#2b170e]" sizes="(max-width: 960px) 100vw, 64vw"
+                className="size-full !rounded-none !bg-[var(--season-nav,#2b170e)]" sizes="(max-width: 960px) 100vw, 64vw"
                 assetId={"product-photo-" + cover.id} localContestPreview={localMedia}
                 imageUrl={cover.imageUrl} responsiveSource={cover.imageUrl === "/api/v1/media/vibe-" + cover.id ? contestProductMedia(cover.id, "photo-640") : undefined} />
             ) : <div className="grid size-full place-items-center bg-primary"><IceCreamBowl aria-hidden="true" size={84} /></div>}

@@ -63,27 +63,27 @@ export function PublicContactSection({ contact }: { contact: CatalogContact }) {
           </div>
           <div className="map-stage static-plan">
             <svg aria-label="Plano orientativo del sector Yacucalle, no a escala" className="visit-plan" role="img" viewBox="0 0 680 460" xmlns="http://www.w3.org/2000/svg">
-            <defs><pattern height="34" id="blocktexture" patternUnits="userSpaceOnUse" width="34"><path d="M2 2H30V30H2Z" fill="#493025" fillOpacity=".35" stroke="#875C38" strokeOpacity=".12"></path></pattern><radialGradient id="mapglow"><stop stopColor="#493024"></stop><stop offset="1" stopColor="#20150F"></stop></radialGradient></defs>
+            <defs><pattern height="34" id="blocktexture" patternUnits="userSpaceOnUse" width="34"><path d="M2 2H30V30H2Z" fill="var(--season-map-block, #493025)" fillOpacity=".35" stroke="var(--season-map-street, #875C38)" strokeOpacity=".12"></path></pattern><radialGradient id="mapglow"><stop stopColor="var(--season-map-block, #493024)"></stop><stop offset="1" stopColor="var(--season-map-depth, #20150F)"></stop></radialGradient></defs>
             <rect fill="url(#mapglow)" height="460" width="680"></rect>
             <g transform="rotate(-10 340 230)">
             <rect fill="url(#blocktexture)" height="700" width="900" x="-100" y="-100"></rect>
-            <g fill="none" stroke="#20150F" strokeWidth="18">
+            <g fill="none" stroke="var(--season-map-depth, #20150F)" strokeWidth="18">
             <path d="M100 -100V600 M215 -100V600 M340 -100V600 M480 -100V600 M595 -100V600 M-100 70H800 M-100 180H800 M-100 310H800 M-100 420H800"></path>
-            </g><g fill="none" stroke="#875C38" strokeWidth="8">
+            </g><g fill="none" stroke="var(--season-map-street, #875C38)" strokeWidth="8">
             <path d="M100 -100V600 M215 -100V600 M340 -100V600 M480 -100V600 M595 -100V600 M-100 70H800 M-100 180H800 M-100 420H800"></path>
-            </g><path d="M-100 310H800" fill="none" stroke="#D9C090" strokeWidth="14"></path>
-            <path d="M-100 310H800" stroke="#61340E" strokeDasharray="9 8" strokeWidth="1"></path>
-            <g fill="#D9C090" fontSize="13" fontWeight="600">
+            </g><path d="M-100 310H800" fill="none" stroke="var(--season-map-label, #D9C090)" strokeWidth="14"></path>
+            <path d="M-100 310H800" stroke="var(--season-map-dash, #61340E)" strokeDasharray="9 8" strokeWidth="1"></path>
+            <g fill="var(--season-map-label, #D9C090)" fontSize="13" fontWeight="600">
             <text transform="rotate(90 351 88)" x="351" y="88">Bartolomé García</text>
             <text transform="rotate(90 491 87)" x="491" y="87">Calixto Suárez</text>
             <text transform="rotate(-90 111 250)" x="111" y="250">Sector Yacucalle</text>
             <text x="239" y="172">Luis Toro Moreno</text>
             <text fontSize="14" x="80" y="300">Av. Teodoro Gómez de la Torre</text>
             </g>
-            <circle cx="340" cy="270" fill="#E81F76" opacity=".13" r="35"></circle><circle cx="340" cy="270" fill="#E81F76" r="13" stroke="#FFFFFF" strokeWidth="2"></circle>
+            <circle cx="340" cy="270" fill="var(--season-action, #E81F76)" opacity=".13" r="35"></circle><circle cx="340" cy="270" fill="var(--season-action, #E81F76)" r="13" stroke="var(--season-map-pin-ring, #FFFFFF)" strokeWidth="2"></circle>
             </g>
-            <g fill="none" stroke="#D9C090" strokeWidth="1.5" transform="translate(615 37)"><circle cx="0" cy="0" r="21"></circle><path d="M0 -13L-6 7L0 3L6 7Z" fill="#D9C090"></path><text fill="#D9C090" fontSize="10" stroke="none" textAnchor="middle" x="0" y="-27">N</text></g>
-            <text fill="#D9C090" fontSize="11" x="20" y="434">IBARRA · IMBABURA</text>
+            <g fill="none" stroke="var(--season-map-label, #D9C090)" strokeWidth="1.5" transform="translate(615 37)"><circle cx="0" cy="0" r="21"></circle><path d="M0 -13L-6 7L0 3L6 7Z" fill="var(--season-map-label, #D9C090)"></path><text fill="var(--season-map-label, #D9C090)" fontSize="10" stroke="none" textAnchor="middle" x="0" y="-27">N</text></g>
+            <text fill="var(--season-map-label, #D9C090)" fontSize="11" x="20" y="434">IBARRA · IMBABURA</text>
             </svg>
 
             <a className="static-marker" href={maps} aria-label="Abrir ubicación de La Rosinelda en Google Maps" rel="noopener noreferrer" target="_blank">
