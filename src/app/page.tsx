@@ -58,8 +58,9 @@ async function PublicHomeContent() {
     })(),
   ]);
 
+  const localMedia = isLocalContestMediaEnabled();
   const hero = catalog.products.find(product => product.id === "copa-rosinelda" &&
-    product.imageUrl === "/api/v1/media/vibe-copa-rosinelda");
+    (localMedia || product.imageUrl === "/api/v1/media/vibe-copa-rosinelda"));
 
   return (
     <PublicFrame>
@@ -78,7 +79,7 @@ async function PublicHomeContent() {
             {hero ? (
               <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority fit="contain"
                 className="size-full !rounded-none !bg-[#2b170e]" sizes="(max-width: 960px) 100vw, 64vw"
-                assetId={"product-photo-" + hero.id} localContestPreview={isLocalContestMediaEnabled()}
+                assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
                 imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
             ) : <div className="grid size-full place-items-center bg-primary"><IceCreamBowl aria-hidden="true" size={84} /></div>}
           </PailoHero>
@@ -93,7 +94,7 @@ async function PublicHomeContent() {
             {hero.description && <p className="mt-3 text-muted">{hero.description}</p>}
             <Link className="cinema-cta cinema-cta-outline" href={`/catalogo/${hero.slug}`}>Descubrir más <ArrowRight aria-hidden="true" size={18} /></Link>
           </div>
-          <ProductPhoto alt={hero.name} assetId={"product-photo-" + hero.id} localContestPreview={isLocalContestMediaEnabled()}
+          <ProductPhoto alt={hero.name} assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
             imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")}
             className="aspect-[16/10] !rounded-none !bg-[#2b170e]" fit="contain" />
         </div>
@@ -128,7 +129,9 @@ async function PublicHomeContent() {
                     <p className="whitespace-pre-line">{promotion.description}</p>
                     {product && <Link className="mt-3 inline-block font-semibold underline underline-offset-4" href={`/catalogo/${product.slug}`}>Descubrir {product.name} ↗</Link>}
                   </div>
-                  {imageUrl ? <ProductPhoto alt={product?.name ?? promotion.title} imageUrl={imageUrl} className="evo-campaign-image !rounded-none" fit={index === 0 ? "cover" : "contain"} />
+                  {imageUrl || (localMedia && product) ? <ProductPhoto alt={product?.name ?? promotion.title} imageUrl={imageUrl ?? null}
+                    assetId={!promotion.assetId && product ? "product-photo-" + product.id : undefined}
+                    localContestPreview={localMedia} className="evo-campaign-image !rounded-none" fit={index === 0 ? "cover" : "contain"} />
                     : index === 0 && <div className="evo-campaign-image evo-campaign-placeholder" aria-hidden="true"><IceCreamBowl size={76} strokeWidth={1} /></div>}
                 </article>;
               })}
@@ -196,7 +199,7 @@ async function PublicHomeContent() {
           <FadeIn delay={0.12}>
             <ProductGrid
               categories={catalog.categories}
-              localContestPreview={isLocalContestMediaEnabled()}
+              localContestPreview={localMedia}
               products={catalog.products.slice(0, 3)}
             />
           </FadeIn>

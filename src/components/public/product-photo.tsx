@@ -58,7 +58,7 @@ export function ProductPhoto({
           {/* This local-only endpoint serves manifest-approved responsive WebP variants. */}
           <img
             alt={alt}
-            className="absolute inset-0 size-full object-contain"
+            className={`absolute inset-0 size-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
             decoding="async"
             fetchPriority={priority ? "high" : "auto"}
             height={intrinsicHeight ?? 720}
@@ -77,7 +77,7 @@ export function ProductPhoto({
       ) : !imageFailed && imageUrl ? (
         <Image
           alt={alt}
-          className="object-cover"
+          className={fit === "contain" ? "object-contain" : "object-cover"}
           fill
           priority={priority}
           sizes={sizes}
