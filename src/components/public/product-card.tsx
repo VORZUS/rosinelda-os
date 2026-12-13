@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/schema";
 import { contestAssetsByProductId } from "@/lib/media/contest-assets.generated";
 
+import { ExpressAdd } from "./express-cart";
 import { ProductPhoto } from "./product-photo";
 
 export function ProductCard({
@@ -59,6 +60,9 @@ export function ProductCard({
           </div>
         </div>
       </Link>
+      <ExpressAdd product={{ id: product.id, name: product.name, priceCents: product.priceCents ?? 0,
+        available: product.availability === true && product.priceCents !== null && product.identificationStatus !== "demostracion",
+        image: officialPhoto || frame ? contestProductMedia(product.id, frame && !officialPhoto ? "poster-320" : "photo-320") : product.imageUrl }} />
     </ProductPreview>
   );
 }

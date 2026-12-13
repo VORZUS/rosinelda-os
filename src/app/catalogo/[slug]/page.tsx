@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ExpressAdd } from "@/components/public/express-cart";
 import { ProductGallery } from "@/components/public/product-gallery";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
@@ -138,6 +139,9 @@ async function ProductPageContent({
               </div>
             </dl>
             {product.description && <p className="max-w-prose text-base leading-7 text-muted">{product.description}</p>}
+            <ExpressAdd product={{ id: product.id, name: product.name, priceCents: product.priceCents ?? 0,
+              available: product.availability === true && product.priceCents !== null && product.identificationStatus !== "demostracion",
+              image: officialPhoto || frame ? contestProductMedia(product.id, frame && !officialPhoto ? "poster-320" : "photo-320") : product.imageUrl }} />
             <Link className="cinema-cta mt-0! w-fit" href="/catalogo">
               Explorar más productos <ArrowUpRight aria-hidden="true" size={16} />
             </Link>

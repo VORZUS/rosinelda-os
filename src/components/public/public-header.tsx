@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, MapPin, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ExpressCartTrigger } from "./express-cart";
 import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 
 const navigation = [
@@ -88,6 +89,7 @@ export function PublicHeader() {
         <nav aria-label="Explorar" className="evo-nav-right">
           <Link href="/#historia">Nosotros</Link>
           <Link className="evo-locate" href="/#contacto"><span><MapPin aria-hidden="true" size={18} /></span>Ubícanos</Link>
+          <ExpressCartTrigger />
         </nav>
         <Button aria-controls="public-navigation-dialog" aria-expanded={menuOpen}
           aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} className="evo-menu"
