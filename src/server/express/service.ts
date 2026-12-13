@@ -52,19 +52,20 @@ export async function createExpressOrder(db: Client, items: ExpressItems, reques
     const quote = { lines, vatBps, subtotalCents: total.subtotalCents, vatCents: total.taxCents, totalCents: total.totalCents };
     const code = randomBytes(12).toString("hex").toUpperCase();
     const expiresAt = now + settings.ttlMinutes * 60_000;
-    await tx.execute({
-      sql: "INSERT INTO express_orders (code,request_key,items_json,quote_json,created_at,expires_at,updated_at) VALUES (?,?,?,?,?,?,?)",
+    const { rows: [created] } = await tx.execute({
+      sql: "INSERT INTO express_orders (code,request_key,items_json,quote_json,created_at,expires_at,updated_at) VALUES (?,?,?,?,?,?,?) RETURNING *",
       args: [code, requestKey, snapshot, JSON.stringify(quote), now, expiresAt, now],
     });
+    if (!created) throw new Error("Express insert did not return the order.");
     await tx.commit();
-    return { code, status: "PENDING", turn: null, expiresAt, quote };
+    return publicOrder(created, now, true);
   } finally { tx.close(); }
 }
 
 export function publicOrder(row: Row, now = Date.now(), withQuote = false) {
   const status = row.status === "PENDING" && row.sale_id == null && Number(row.expires_at) <= now ? "EXPIRED" : String(row.status);
   return {
-    code: String(row.code), status,
+    code: String(row.code), status, orderNumber: Number(row.turn),
     turn: ["PAID", "PREPARING", "READY", "DELIVERED"].includes(status) ? Number(row.turn) : null,
     expiresAt: Number(row.expires_at),
     ...(withQuote ? { quote: JSON.parse(String(row.quote_json)) as unknown } : {}),

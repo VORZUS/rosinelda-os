@@ -5,7 +5,7 @@ import { expressLabels } from "@/lib/express";
 
 export const expressEndpoint = "/api/v1/express";
 const POLL_INTERVAL = 15_000;
-export type OrderStatus = {code: string; status: keyof typeof expressLabels; turn: number | null; expiresAt: number};
+export type OrderStatus = {code: string; status: keyof typeof expressLabels; turn: number | null; orderNumber?: number; expiresAt: number};
 
 export function orderStatusText(status: OrderStatus["status"]) {
   return status === "READY" ? "Listo para retirar" : expressLabels[status];
@@ -40,6 +40,7 @@ export function useExpressStatus(code?: string, attempt = 0) {
         if (lifecycle.signal.aborted) return;
         if (!response.ok || result.data?.code !== target || !Object.hasOwn(expressLabels, result.data?.status) ||
           !Number.isFinite(result.data.expiresAt) ||
+          (result.data.orderNumber !== undefined && (!Number.isSafeInteger(result.data.orderNumber) || result.data.orderNumber < 1)) ||
           (result.data.turn !== null && (!Number.isSafeInteger(result.data.turn) || result.data.turn < 1))) {
           if (response.status === 404) terminal = true;
           setError(result.error?.message ?? "No se pudo verificar el estado.");

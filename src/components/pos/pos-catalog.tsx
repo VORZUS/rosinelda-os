@@ -678,11 +678,11 @@ export function PosCatalog() {
           </CardContent>
         </Card>
 
-        <Card className="scroll-mt-24 overflow-hidden border-t-4 border-t-accent lg:sticky lg:top-24 lg:self-start" id="pos-order-panel">
-          <CardHeader className="bg-caution-soft/60">
+        <Card className="scroll-mt-24 overflow-hidden border-t-4 border-t-accent lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7rem)] lg:flex-col lg:self-start" id="pos-order-panel">
+          <CardHeader className="shrink-0 bg-caution-soft/60">
             <CardTitle className="text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" id="pos-order-title" tabIndex={-1}>Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-5 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
             {cartLines.length === 0 ? (
               <EmptyState
                 className="min-h-36 rounded-control border border-dashed border-border bg-surface-muted/50"
@@ -876,6 +876,8 @@ export function PosCatalog() {
                 <p className="mt-1 text-xs text-muted">El pedido y sus importes históricos están congelados. Para cambiarlo, finaliza esta venta con otro pago y luego inicia una venta nueva.</p>
               </div>
             ) : null}
+          </CardContent>
+          <div className="shrink-0 space-y-2 border-t border-border bg-surface p-4">
             <Button
               className="w-full"
               disabled={
@@ -900,7 +902,7 @@ export function PosCatalog() {
                 {submitting ? "Procesando…" : "Reintentar pago en esta venta"}
               </Button>
             ) : null}
-          </CardContent>
+          </div>
         </Card>
       </div>
 

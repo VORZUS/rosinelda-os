@@ -55,6 +55,7 @@ export function ExpressTracking() {
     {loading && !order && <p role="status" className="mt-3 text-sm text-muted">Consultando…</p>}
     {order && <div className="mt-6 border-t border-dashed border-border pt-5">
       <div aria-live="polite" className="flex flex-wrap items-center gap-3">
+        {order.orderNumber !== undefined && <strong>Orden #{order.orderNumber}</strong>}
         <strong className="rounded-full border border-border px-3 py-1">{statusText}</strong>
         {order.turn != null && <span className="text-sm">Turno <strong>{order.turn}</strong></span>}
       </div>

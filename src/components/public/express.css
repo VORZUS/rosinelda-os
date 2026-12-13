@@ -26,3 +26,10 @@
   .express-drawer[open] { animation-name: express-slide; }
 }
 @media (prefers-reduced-motion: reduce) { .express-drawer[open] { animation: none; } }
+
+.express-ticket-details:not([open]) .express-hide-details,
+.express-ticket-details[open] .express-show-details { display: none; }
+.express-drawer:has(.express-ticket-details:not([open])) .express-drawer-content { height: auto; min-height: 0; }
+@media (min-width: 1024px) {
+  .express-drawer:has(.express-ticket-details:not([open])) { bottom: auto; height: auto; max-height: 100dvh; border-radius: 0 0 0 1.25rem; }
+}
