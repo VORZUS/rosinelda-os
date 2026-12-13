@@ -54,14 +54,15 @@ export function ExpressCounter({ recover, blocked, invoiceId }: {
 
   function lookup(event: FormEvent) {
     event.preventDefault();
+    if (!enabled || blocked || busy) return;
     const key = code.trim().toUpperCase();
     void run(async () => {
       const response = await fetch(endpoint + "?mode=pos", { headers: { "x-express-code": key } });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error?.message ?? "Pedido no disponible.");
-      recover(key, result.data.quote);
+      recover(result.data.code, result.data.quote);
       setCode("");
-      setMessage("Pedido cargado. Revisa el carrito antes de cobrar.");
+      setMessage(`Orden #${result.data.orderNumber} cargada. Revisa el carrito antes de cobrar.`);
     });
   }
 
@@ -69,8 +70,8 @@ export function ExpressCounter({ recover, blocked, invoiceId }: {
   return <details className="mb-4 rounded-card border border-border bg-surface p-4">
     <summary className="cursor-pointer font-semibold">Rosinelda Express</summary>
     <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={lookup}>
-      <label className="grid gap-1">Código o QR del pedido
-        <input className="rounded-control border border-border p-2" autoComplete="off" value={code} onChange={event => setCode(event.target.value)} maxLength={24} required disabled={!enabled} />
+      <label className="grid gap-1">Número de orden, código o QR
+        <input className="rounded-control border border-border p-2" autoComplete="off" placeholder="Ej. 7" value={code} onChange={event => setCode(event.target.value)} maxLength={24} required disabled={!enabled} />
       </label>
       <button className="min-h-11 rounded-control border border-border px-3" disabled={!enabled || blocked || busy}>Recuperar pedido</button>
       <button type="button" className="min-h-11 rounded-control border border-border px-3" disabled={busy} onClick={() => void run(refresh)}>Actualizar turnos</button>

@@ -76,3 +76,8 @@ export async function findExpressOrder(db: Client, code: string) {
   if (!expressCode.test(code)) return undefined;
   return (await db.execute({ sql: "SELECT * FROM express_orders WHERE code=?", args: [code] })).rows[0];
 }
+
+export async function findExpressOrderByNumber(db: Client, orderNumber: number) {
+  if (!Number.isSafeInteger(orderNumber) || orderNumber < 1) return undefined;
+  return (await db.execute({ sql: "SELECT * FROM express_orders WHERE turn=?", args: [orderNumber] })).rows[0];
+}
