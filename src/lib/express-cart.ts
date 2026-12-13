@@ -57,7 +57,7 @@ export function progressIndex(status: string) {
 }
 
 export function makeTicketDocument(ticket: {
-  code: string; status: string; qr: string; expires: string;
+  code: string; status: string; qr: string; expires: string; turn?: number | null; payable?: boolean;
   totals: [string, string, string]; lines: {quantity: number; name: string}[];
 }) {
   const escape = (value: string) => value.replace(/[&<>"]/g, character =>
@@ -65,10 +65,16 @@ export function makeTicketDocument(ticket: {
   const qr = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(ticket.qr) ? ticket.qr : "";
   return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ticket Rosinelda Express</title>
 <style>body{margin:1rem;font:16px system-ui;color:#241b17;background:#fff}main{max-width:25rem;margin:auto;padding:1.2rem;border:1px solid #775346;border-radius:1rem}header,figure{text-align:center}code{overflow-wrap:anywhere}img{display:block;width:224px;max-width:100%;margin:1rem auto}dl{border-top:1px dashed;padding-top:.7rem}dl div{display:flex;justify-content:space-between}dd{margin:0}</style>
-<main><header><p>LA ROSINELDA EXPRESS</p><h1>¡Tu pedido está listo!</h1><p>${escape(ticket.status)}</p></header>
+<main><header><p>LA ROSINELDA EXPRESS</p><h1>¡Tu pedido está listo!</h1><p>${escape(ticket.status)}</p>${ticket.turn != null ? `<p>Turno ${ticket.turn}</p>` : ""}</header>
 <figure><code>${escape(ticket.code)}</code>${qr ? `<img src="${qr}" alt="QR con el código del pedido">` : ""}</figure>
 <ul>${ticket.lines.map(line => `<li>${line.quantity} × ${escape(line.name)}</li>`).join("")}</ul>
 <dl>${["Subtotal", "IVA", "Total"].map((label, index) => `<div><dt>${label}</dt><dd>${escape(ticket.totals[index])}</dd></div>`).join("")}</dl>
-<p>Vigencia: ${escape(ticket.expires)} (hora de Ecuador continental).</p>
-<p>Presenta este QR en caja para pagar y activar tu turno. Este ticket no es una factura.</p></main></html>`;
+${ticket.payable !== false ? `<p>Vigencia: ${escape(ticket.expires)} (hora de Ecuador continental).</p><p>Presenta este QR en caja para pagar y activar tu turno.</p>` : ""}
+<p>Este ticket no es una factura.</p></main></html>`;
+}
+
+export function expressTrigger(cartCount: number, ticket?: {quote: {lines: {quantity: number}[]}}) {
+  const count = cartCount || ticket?.quote.lines.reduce((sum, line) => sum + line.quantity, 0) || 0;
+  const label = cartCount === 0 && ticket ? "Ver ticket" : "Ver mi pedido";
+  return {label, count, ariaLabel: `${label} · ${count} ${count === 1 ? "producto" : "productos"}`};
 }
