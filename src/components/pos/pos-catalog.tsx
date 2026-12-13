@@ -5,7 +5,6 @@ import {
   ArrowDown,
   Minus,
   Plus,
-  Printer,
   Search,
   ShoppingBag,
   Trash2,
@@ -23,6 +22,8 @@ import { parsePercentToBasisPoints } from "@/lib/money/discount-percent";
 import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
 import { historicalSaleAmounts, pendingOperationBelongsTo, rejectedSaleIsFrozen } from "@/lib/pos/operation-guard";
 import type { CheckoutResult } from "@/server/transactions/engine";
+import { ReceiptPrinter } from "./receipt-printer";
+import type { InvoicePaper } from "@/lib/invoices/receipt-paper";
 import { ExpressCounter } from "./express-counter";
 
 type PosProduct = {
@@ -221,6 +222,7 @@ export function PosCatalog() {
   const [products, setProducts] = useState<PosProduct[]>([]);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [receiptPaper, setReceiptPaper] = useState<InvoicePaper>("58");
   const [expressCode, setExpressCode] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [query, setQuery] = useState("");
@@ -447,9 +449,9 @@ export function PosCatalog() {
     }
 
     if (result.invoice) {
-      await fetchInvoice(result.invoice.invoiceId);
       setCart({});
       setExpressCode(null);
+      await fetchInvoice(result.invoice.invoiceId);
     }
   }
 
@@ -878,6 +880,21 @@ export function PosCatalog() {
             ) : null}
           </CardContent>
           <div className="shrink-0 space-y-2 border-t border-border bg-surface p-4">
+            {activeSale?.payment.status === "APPROVED" && activeSale.invoice && cartLines.length === 0 && (
+              <div key={activeSale.invoice.invoiceId} className="space-y-2 rounded-control border border-success/30 bg-success/5 p-3">
+                <p role="status" className="flex items-center gap-2 font-bold text-success">
+                  <span aria-hidden="true" className="receipt-approved-icon grid size-6 place-items-center rounded-full bg-success text-white">✓</span>
+                  Pago aprobado
+                </p>
+                {invoiceDetail?.invoice.invoiceId === activeSale.invoice.invoiceId ? (
+                  <ReceiptPrinter invoice={invoiceDetail.invoice} paper={receiptPaper} onPaper={setReceiptPaper}/>
+                ) : receiptError ? <Button variant="secondary"
+                  onClick={() => {
+                    setReceiptError("");
+                    void fetchInvoice(activeSale.invoice!.invoiceId);
+                  }}>Reintentar cargar comprobante</Button> : <p className="text-xs text-muted">Cargando comprobante…</p>}
+              </div>
+            )}
             <Button
               className="w-full"
               disabled={
@@ -907,7 +924,7 @@ export function PosCatalog() {
       </div>
 
       {activeSale?.invoice ? (
-        <Card data-print-invoice={invoiceDetail ? true : undefined} className="print:border-0 print:shadow-none">
+        <Card>
           <CardHeader className="flex-row items-start justify-between gap-3">
             <div>
               <CardTitle>Comprobante emitido</CardTitle>
@@ -915,10 +932,6 @@ export function PosCatalog() {
                 {formatInvoiceNumber(activeSale.invoice.series, activeSale.invoice.fiscalYear, activeSale.invoice.sequenceNumber)}
               </p>
             </div>
-            <Button className="print:hidden" disabled={!invoiceDetail} onClick={() => window.print()} variant="secondary">
-              <Printer aria-hidden="true" size={16} />
-              Imprimir
-            </Button>
           </CardHeader>
           <CardContent>
             {receiptError ? <p className="text-sm text-danger" role="alert">{receiptError}</p> : null}

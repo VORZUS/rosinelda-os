@@ -3,7 +3,8 @@
 import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 
 import { useEffect, useRef, useState } from "react";
-import { Printer } from "lucide-react";
+import { ReceiptPrinter } from "./receipt-printer";
+import type { InvoicePaper } from "@/lib/invoices/receipt-paper";
 
 import { Button } from "@/components/ui/button";
 import { fetchCsrfToken } from "@/lib/auth/csrf";
@@ -55,6 +56,7 @@ function formatPrice(cents: number) {
 
 export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVoid: boolean }) {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
+  const [paper, setPaper] = useState<InvoicePaper>("58");
   const [reason, setReason] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -141,7 +143,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
   }
 
   return (
-    <Card data-print-invoice className="print:border-0 print:shadow-none">
+    <Card data-print-invoice={paper === "standard" || undefined} className="print:border-0 print:shadow-none">
       <CardHeader className="flex-row items-start justify-between gap-3">
         <RosineldaLogo alt="La Rosinelda" className="size-12 shrink-0 object-contain" />
         <div className="mr-auto">
@@ -155,10 +157,6 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
             {invoice.status === "VOID" ? "Anulada" : "Emitida"}
           </p>
         </div>
-        <Button className="print:hidden" onClick={() => window.print()} variant="secondary">
-          <Printer aria-hidden="true" size={16} />
-          Imprimir
-        </Button>
       </CardHeader>
       <CardContent className="space-y-5">
         <div aria-label="Productos de la factura" className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-focus print:overflow-visible" role="region" tabIndex={0}>
@@ -218,6 +216,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
         {error ? <p className="text-sm text-danger print:hidden" role="alert">{error}</p> : null}
         {message ? <p aria-live="polite" className="text-sm text-success print:hidden" role="status">{message}</p> : null}
       </CardContent>
+      <div className={paper === "standard" ? "px-5 pb-5 print:hidden" : "px-5 pb-5"}><ReceiptPrinter invoice={invoice} paper={paper} onPaper={setPaper} standard/></div>
     </Card>
   );
 }
