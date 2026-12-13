@@ -193,10 +193,10 @@ async function PublicHomeContent() {
                 </p>
               </div>
               <Link
-                className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-3 text-sm font-semibold text-primary transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
+                className="cinema-cta mt-0! w-fit shrink-0"
                 href="/catalogo"
               >
-                Ver catálogo
+                Explorar catálogo completo
                 <ArrowUpRight aria-hidden="true" size={16} />
               </Link>
             </div>
@@ -208,6 +208,12 @@ async function PublicHomeContent() {
               products={catalog.products}
             />
           </FadeIn>
+          <div className="flex justify-center">
+            <Link className="cinema-cta mt-0!" href="/catalogo">
+              Explorar catálogo completo
+              <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 
