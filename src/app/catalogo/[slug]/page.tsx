@@ -110,6 +110,7 @@ async function ProductPageContent({
               intrinsicWidth={media?.photoWidth}
               localContestPreview={isLocalContestMediaEnabled()}
               responsiveSource={frame ? poster : officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
+              fit={product.id === "copa-tropical" ? "contain" : "cover"}
               responsiveWidths={frame ? [320, 640] : undefined}
               sizes="(max-width: 1024px) 100vw, 50vw"
             />

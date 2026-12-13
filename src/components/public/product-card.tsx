@@ -37,6 +37,7 @@ export function ProductCard({
           intrinsicWidth={media?.photoWidth}
           localContestPreview={localContestPreview}
           responsiveSource={officialPhoto || frame ? contestProductMedia(product.id, frame && !officialPhoto ? "poster-640" : "photo-640") : undefined}
+          fit={product.id === "copa-tropical" ? "contain" : "cover"}
           responsiveWidths={frame && !officialPhoto ? [320, 640] : undefined}
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
         />
