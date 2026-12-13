@@ -95,7 +95,7 @@ export function PublicHeader() {
 
         <nav
           aria-label="Navegación principal"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
           {navigation.map(({ href, label }) => (
             <Link
@@ -119,7 +119,7 @@ export function PublicHeader() {
           aria-controls="public-navigation-dialog"
           aria-expanded={menuOpen}
           aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-          className="md:hidden"
+          className="shrink-0"
           onClick={() => setMenuOpen((open) => !open)}
           ref={menuButtonRef}
           size="icon"
@@ -133,7 +133,7 @@ export function PublicHeader() {
         {menuOpen ? (
           <motion.div
             key="public-menu-backdrop"
-          className="fixed inset-0 z-50 md:hidden"
+            className="fixed inset-0 z-50"
             transition={{ duration: reducedMotion ? 0 : 0.18, ease: "easeOut" }}
             {...backdropMotion}
           >
@@ -150,7 +150,7 @@ export function PublicHeader() {
               ref={menuPanelRef}
               aria-labelledby="public-navigation-title"
               aria-modal="true"
-              className="absolute inset-y-0 left-0 z-10 flex w-[min(22rem,calc(100vw-2.5rem))] flex-col border-r-2 border-primary bg-surface px-5 pb-6 pt-[max(1.25rem,env(safe-area-inset-top))] shadow-card"
+              className="absolute inset-y-0 left-0 z-10 flex w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-y-auto border-r-2 border-primary bg-surface px-5 pb-6 pt-[max(1.25rem,env(safe-area-inset-top))] shadow-card"
               role="dialog"
               transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
               {...panelMotion}
@@ -197,9 +197,6 @@ export function PublicHeader() {
                   Explorar catálogo
                   <ArrowUpRight aria-hidden="true" size={16} />
                 </Link>
-                <p className="mt-4 text-xs leading-5 text-muted">
-                  Identidad visual y menú lateral: propuesta candidata para la vista del concurso.
-                </p>
               </div>
             </motion.div>
           </motion.div>
