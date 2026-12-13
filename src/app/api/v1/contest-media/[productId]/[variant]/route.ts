@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { connection } from "next/server";
 import manifest from "@/lib/media/contest-release.json";
+import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
 import { createServerDatabaseClient } from "@/server/db/client";
 
 type Derivative = { bytes: number; type: string; sha256: string };
@@ -9,12 +12,34 @@ const approved: Record<string, MediaEntry> = manifest;
 const common = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 const unavailable = () => new Response(null, { status: 404, headers: { ...common, "Cache-Control": "no-store" } });
 
+async function localBrand(variant: string, asset: Derivative) {
+  const file = variant === "logo"
+    ? path.resolve("..", "recursos", "vibe-pack", "rosinelda_logo_Color.svg")
+    : variant === "pailo" ? process.env.ROSI_LOCAL_PAILO_PATH : undefined;
+  if (!file) return unavailable();
+  try {
+    const bytes = await readFile(/* turbopackIgnore: true */ file);
+    if (bytes.length !== asset.bytes || createHash("sha256").update(bytes).digest("hex") !== asset.sha256) return unavailable();
+    return new Response(new Uint8Array(bytes), { headers: {
+      ...common, "Content-Type": asset.type, "Content-Length": String(bytes.length), "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+    } });
+  } catch {
+    return unavailable();
+  }
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{productId: string; variant: string}> }) {
   const { productId, variant } = await params;
-  if (process.env.ROSI_BLOB_PUBLIC_MEDIA !== "1" || !Object.hasOwn(approved, productId)) return unavailable();
+  if (!Object.hasOwn(approved, productId)) return unavailable();
   const { assets } = approved[productId];
   if (!Object.hasOwn(assets, variant)) return unavailable();
   const asset = assets[variant];
+  if (productId === "brand" && isLocalContestMediaEnabled() &&
+      ["127.0.0.1", "localhost", "[::1]"].includes(new URL(request.url).hostname)) {
+    return localBrand(variant, asset);
+  }
+  if (process.env.ROSI_BLOB_PUBLIC_MEDIA !== "1") return unavailable();
   const store = process.env.BLOB_STORE_ID?.match(/^store_([a-zA-Z0-9]+)$/)?.[1]?.toLowerCase();
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!store || !token) return unavailable();

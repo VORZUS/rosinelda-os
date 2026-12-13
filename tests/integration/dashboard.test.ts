@@ -87,7 +87,7 @@ describe("persistent dashboard", () => {
         args: [now - 1, now + 60_000, now, now - 1, now + 60_000, now, now - 120_000, now - 60_000, now],
       });
       expect(await getPublicContent(client, now)).toEqual({ announcement: null, promotions: [{
-        id: "current", title: "Promo vigente", description: "Contenido de prueba",
+        id: "current", title: "Promo vigente", description: "Contenido de prueba", assetId: null, productId: null,
         startsAt: new Date(now - 1).toISOString(), endsAt: new Date(now + 60_000).toISOString(),
       }] });
       await client.execute("UPDATE site_pages SET state = 'PUBLISHED', published_at = ?, updated_at = ? WHERE slug = 'home-announcement'", [now, now]);

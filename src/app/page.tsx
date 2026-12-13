@@ -1,4 +1,5 @@
 import { PailoHero } from "@/components/public/pailo-hero";
+import { SeasonHeadline } from "@/components/public/season-surface";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { contestProductMedia } from "@/lib/media/contest-release";
 import { Suspense } from "react";
@@ -57,28 +58,47 @@ async function PublicHomeContent() {
     })(),
   ]);
 
+  const localMedia = isLocalContestMediaEnabled();
   const hero = catalog.products.find(product => product.id === "copa-rosinelda" &&
-    product.imageUrl === "/api/v1/media/vibe-copa-rosinelda");
+    (localMedia || product.imageUrl === "/api/v1/media/vibe-copa-rosinelda"));
 
   return (
     <PublicFrame>
       <section className="cinema-hero">
         <div className="cinema-layout">
           <div className="cinema-copy">
-            <p className="cinema-kicker">Ibarra <span aria-hidden="true">·</span> Desde 1988</p>
-            <h1>De la paila <br /><em>a la copa</em></h1>
-            <p className="cinema-intro">Tradición artesanal, experiencia inteligente.</p>
-            <Link className="cinema-cta" href="/catalogo">Explorar el catálogo <ArrowRight aria-hidden="true" size={19} /></Link>
+            <p className="cinema-kicker">Ibarra, Ecuador <span aria-hidden="true">·</span> Desde 1988</p>
+            <SeasonHeadline />
+            <p className="cinema-intro">Una tradición de Ibarra, servida copa a copa. Una vitrina cálida para descubrir nuestros sabores.</p>
+            <div className="cinema-actions">
+              <Link className="cinema-cta" href="/catalogo">Ver la carta <ArrowRight aria-hidden="true" size={19} /></Link>
+              <Link className="cinema-cta cinema-cta-outline" href="#historia">Nuestra historia</Link>
+            </div>
           </div>
           <PailoHero source={contestProductMedia("brand", "pailo")}>
             {hero ? (
               <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority fit="contain"
                 className="size-full !rounded-none !bg-[#2b170e]" sizes="(max-width: 960px) 100vw, 64vw"
+                assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
                 imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
             ) : <div className="grid size-full place-items-center bg-primary"><IceCreamBowl aria-hidden="true" size={84} /></div>}
           </PailoHero>
         </div>
       </section>
+      <div className="evo-strip"><span>Hecho en Ibarra</span><span>✦ El placer de saborear ✦</span><span>Desde 1988</span></div>
+      {hero && <section className="mx-auto max-w-[1240px] px-6 py-12" aria-labelledby="featured-copa-title">
+        <div className="evo-featured">
+          <div>
+            <p className="cinema-kicker">La copa de la casa</p>
+            <h2 id="featured-copa-title">Un clásico que <em>se disfruta.</em></h2>
+            {hero.description && <p className="mt-3 text-muted">{hero.description}</p>}
+            <Link className="cinema-cta cinema-cta-outline" href={`/catalogo/${hero.slug}`}>Descubrir más <ArrowRight aria-hidden="true" size={18} /></Link>
+          </div>
+          <ProductPhoto alt={hero.name} assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
+            imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")}
+            className="aspect-[16/10] !rounded-none !bg-[#2b170e]" fit="contain" />
+        </div>
+      </section>}
 
       {publicContent.announcement && publicContent.announcement.title !== "Demostración del concurso" ? (
         <section aria-labelledby="announcement-title" className="border-b border-border bg-surface">
@@ -90,22 +110,34 @@ async function PublicHomeContent() {
         </section>
       ) : null}
 
-      {publicContent.promotions.length ? (
-        <section aria-labelledby="promotions-title" className="border-b border-border bg-background">
+      <section id="promociones" aria-labelledby="promotions-title" className="evo-promotions scroll-mt-28 border-b border-border">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">VibeThon</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight" id="promotions-title">Promociones</h2>
-            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {publicContent.promotions.map((promotion) => (
-                <article className="rounded-card border border-border bg-surface p-5" key={promotion.id}>
-                  <h3 className="font-semibold">{promotion.title}</h3>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">{promotion.description}</p>
-                </article>
-              ))}
+            <div className="evo-campaign-header">
+            <div>
+            <p className="cinema-kicker">Un gusto a precio especial</p>
+            <h2 className="evo-section-title" id="promotions-title">Promociones <em>irresistibles.</em></h2>
             </div>
+            <p className="max-w-xs text-sm text-muted">Descubre nuestras propuestas para compartir.</p>
+            </div>
+            {publicContent.promotions.length ? <div className="evo-campaign-grid">
+              {publicContent.promotions.map((promotion, index) => {
+                const product = catalog.products.find(item => item.id === promotion.productId);
+                const imageUrl = promotion.assetId ? `/api/v1/media/${encodeURIComponent(promotion.assetId)}` : product?.imageUrl;
+                return <article className={index === 0 ? "evo-campaign-feature" : "evo-campaign-ticket"} key={promotion.id}>
+                  <div className="evo-campaign-copy">
+                    <h3>{promotion.title}</h3>
+                    <p className="whitespace-pre-line">{promotion.description}</p>
+                    {product && <Link className="mt-3 inline-block font-semibold underline underline-offset-4" href={`/catalogo/${product.slug}`}>Descubrir {product.name} ↗</Link>}
+                  </div>
+                  {imageUrl || (localMedia && product) ? <ProductPhoto alt={product?.name ?? promotion.title} imageUrl={imageUrl ?? null}
+                    assetId={!promotion.assetId && product ? "product-photo-" + product.id : undefined}
+                    localContestPreview={localMedia} className="evo-campaign-image !rounded-none" fit={index === 0 ? "cover" : "contain"} />
+                    : index === 0 && <div className="evo-campaign-image evo-campaign-placeholder" aria-hidden="true"><IceCreamBowl size={76} strokeWidth={1} /></div>}
+                </article>;
+              })}
+            </div> : <p className="mt-4 text-muted">Por ahora no hay promociones disponibles.</p>}
           </div>
-        </section>
-      ) : null}
+      </section>
 
       <section
         aria-labelledby="historia-title"
@@ -148,7 +180,7 @@ async function PublicHomeContent() {
                   className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
                   id="catalogo-title"
                 >
-                  Una vuelta por la vitrina
+                  La carta en movimiento.
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
                   {catalog.products.length} productos y{" "}
@@ -167,7 +199,7 @@ async function PublicHomeContent() {
           <FadeIn delay={0.12}>
             <ProductGrid
               categories={catalog.categories}
-              localContestPreview={isLocalContestMediaEnabled()}
+              localContestPreview={localMedia}
               products={catalog.products.slice(0, 3)}
             />
           </FadeIn>

@@ -11,6 +11,7 @@ import { localReadFault } from "@/server/qa/read-fault";
 type LocalMediaIndex = {
   photos: Array<{
     id: string;
+    productId: string;
     variants: Array<{ path: string; width: number; height: number }>;
   }>;
   videos: Array<{
@@ -82,7 +83,8 @@ export async function GET(
     return unavailable();
   }
 
-  const photo = index.photos.find((asset) => asset.id === assetId);
+  const photo = index.photos.find((asset) =>
+    asset.id === assetId || "product-photo-" + asset.productId === assetId);
   if (photo) {
     const fault = await localReadFault("photo");
     if (fault) return fault;

@@ -12,7 +12,7 @@ export function ProductGrid({
   localContestPreview?: boolean;
 }) {
   return (
-    <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => {
         const category = categories.find(
           (item) => item.id === product.categoryId,

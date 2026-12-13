@@ -29,7 +29,7 @@ export function CatalogBrowser({
   }, [categoryId, products, query]);
   return (
     <div className="space-y-7">
-      <div className="grid gap-5 rounded-card border border-border/40 bg-[#eee0cb] p-4 sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">
+      <div className="grid gap-5 rounded-card border border-border/40 bg-surface p-4 sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">
         <div>
           <Label className="mb-2 block" htmlFor="catalog-search">
             Buscar productos

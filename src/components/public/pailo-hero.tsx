@@ -16,21 +16,20 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     function applyPreference() {
-      if (motion.matches) player?.pause();
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) player.pause();
-      else if (!motion.matches && !connection?.saveData && !pausedByUser.current) {
+      if (!player) return;
+      if (motion.matches || document.hidden) player.pause();
+      else if (!connection?.saveData && !pausedByUser.current) {
         player.muted = true;
         if (!player.getAttribute("src")) player.src = source;
         void player.play().catch(() => {});
       }
-    }, { threshold: 0.15 });
-    observer.observe(player);
+    }
+    applyPreference();
     motion.addEventListener("change", applyPreference);
+    document.addEventListener("visibilitychange", applyPreference);
     return () => {
-      observer.disconnect();
       motion.removeEventListener("change", applyPreference);
+      document.removeEventListener("visibilitychange", applyPreference);
     };
   }, [source]);
 
@@ -49,10 +48,10 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
 
   return (
     <figure className="cinema-screen">
-      <div className="relative aspect-video">
+      <div className="relative aspect-[16/10]">
         {children}
         <video ref={video} aria-hidden="true" muted loop playsInline preload="none"
-          className={`pointer-events-none absolute inset-0 size-full bg-[#2b170e] object-contain transition-opacity duration-500 motion-reduce:transition-none ${ready && !failed ? "opacity-100" : "opacity-0"}`}
+          className={`pointer-events-none absolute inset-0 size-full bg-[#2b170e] object-cover object-center transition-opacity duration-500 motion-reduce:transition-none ${ready && !failed ? "opacity-100" : "opacity-0"}`}
           onPlaying={() => { setReady(true); setPlaying(true); }}
           onPause={() => setPlaying(false)}
           onError={() => { setFailed(true); setPlaying(false); }} />
@@ -65,6 +64,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
         </button>
         {failed && <span className="sr-only" role="status">El video no está disponible. Puedes volver a intentarlo.</span>}
       </figcaption>
+      <span className="cinema-stamp" aria-hidden="true">1988<small>Desde</small></span>
     </figure>
   );
 }

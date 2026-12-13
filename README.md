@@ -27,6 +27,24 @@ está autorizado para VibeThon 2026. Los archivos de marca y originales se
 conservan fuera de Git. El menú lateral animado es la interacción confirmada.
 Open Sans se distribuye con su licencia OFL. PAILO es un personaje conceptual creado para el proyecto. Su clip promocional se generó con IA y se sirve desde Blob privado.
 
+Para comparar Cobre & Rosa en desarrollo, inicia Next en loopback con
+`ROSI_CONTEST_MEDIA_LOCAL_PREVIEW=1`. Las variantes de catálogo se leen del
+índice privado de `../recursos/media-optimized`. Si tienes la copia optimizada
+y aprobada del video, apunta `ROSI_LOCAL_PAILO_PATH` a ese MP4 antes de arrancar.
+El servidor verifica el tamaño y el SHA-256 del logotipo y de PAILO. Chrome
+permite la reproducción automática silenciada según sus preferencias de
+movimiento y ahorro de datos. El botón de reproducción manual sigue disponible.
+
+La prueba del catálogo fuente se omite si falta `CATALOG_SOURCE_DIR`, porque
+usa cuatro JSON privados. En el workspace con acceso autorizado, asigna a
+esa variable la ruta de `../documentacion/catalog-data` antes de ejecutar Vitest.
+
+En **Configuración comercial → Apariencia y temporadas**, ADMIN puede guardar un
+tema, configurar campañas o volver a Cobre & Rosa. Se usa la migración aditiva
+`0004`. Las fechas son inclusivas en Guayaquil. Si coinciden campañas, gana la
+mayor prioridad y después la fecha de inicio más reciente. La preferencia del
+visitante afecta únicamente a su navegador.
+
 [Producción](https://rosinelda-os.vercel.app/) identifica los precios, recetas,
 existencias y cobros de demostración. Los datos de contacto publicados citan
 el directorio turístico municipal.

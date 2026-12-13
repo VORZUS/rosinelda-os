@@ -22,10 +22,10 @@ export default function CatalogPage() {
         <FadeIn>
           <div className="editorial-masthead">
             <p className="text-sm font-medium text-primary">
-              La vitrina · Ibarra
+              Nuestra vitrina
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              La carta
+              La carta en movimiento.
             </h1>
             <p className="mt-3 text-sm leading-6 text-muted sm:text-base">
               Encuentra tu próxima copa, bebida o antojo.
