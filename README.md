@@ -25,7 +25,7 @@ El logotipo, las variantes WebP, los pósteres y los videos del Drive oficial
 se sirven desde Vercel Blob privado mediante rutas de la aplicación. Su uso
 está autorizado para VibeThon 2026. Los archivos de marca y originales se
 conservan fuera de Git. El menú lateral animado es la interacción confirmada.
-Open Sans se distribuye con su licencia OFL.
+Open Sans se distribuye con su licencia OFL. PAILO es un personaje conceptual creado para el proyecto. Su clip promocional se generó con IA y se sirve desde Blob privado.
 
 [Producción](https://rosinelda-os.vercel.app/) identifica los precios, recetas,
 existencias y cobros de demostración. Los datos de contacto publicados citan
