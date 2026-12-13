@@ -18,6 +18,7 @@ export type PaymentInput =
   | { method: "TRANSFER"; transferRef: string };
 
 export interface CheckoutInput {
+  expressCode?: string;
   items: Array<{
     productId: string;
     quantity: number;
@@ -460,6 +461,7 @@ function checkoutHash(input: CheckoutInput) {
     expectedVatBps: input.expectedVatBps ?? null,
     customer: input.customer,
     payment: input.payment,
+    ...(input.expressCode ? { expressCode: input.expressCode } : {}),
   });
 }
 
@@ -913,6 +915,18 @@ export async function checkout(
           ],
         });
       }
+    }
+    if (input.expressCode) {
+      const selection = JSON.stringify(input.items.map(({ productId, quantity }) => ({ productId, quantity })));
+      const linked = await transaction.execute({
+        sql: `UPDATE express_orders SET sale_id=?, updated_at=? WHERE code=? AND status='PENDING'
+          AND sale_id IS NULL AND expires_at>? AND items_json=?
+          AND EXISTS (SELECT 1 FROM express_settings WHERE id=1 AND enabled=1)`,
+        args: [saleId, now, input.expressCode, now, selection],
+      });
+      if (linked.rowsAffected !== 1) throw new TransactionError(
+        "El pedido Express venció, cambió o ya está vinculado a una venta.", 409, "EXPRESS_UNAVAILABLE",
+      );
     }
     await insertPayment(
       transaction,

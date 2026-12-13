@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { expressCode } from "@/lib/express";
 
 const paymentSchema = z.discriminatedUnion("method", [
   z
@@ -36,6 +37,7 @@ export const checkoutSchema = z
       .max(1000),
     discountBps: z.number().int().optional().default(0),
     expectedVatBps: z.number().int().min(0).max(10_000),
+    expressCode: z.string().regex(expressCode).optional(),
     customer: z
       .discriminatedUnion("kind", [
         z.object({ kind: z.literal("FINAL") }).strict(),

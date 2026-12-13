@@ -43,9 +43,9 @@ describe("database maintenance", () => {
   it("applies and repeats the single-stream migration locally and rejects drift", async () => {
     const client = createClient({ url: "file::memory:" });
     try {
-      expect(await inspectDatabase(client)).toEqual({ applied: [], pending: [1, 2, 3, 4], foreignKeyViolations: 0 });
-      expect(await runMigrations(client, undefined, options)).toEqual([1, 2, 3, 4]);
-      expect(await inspectDatabase(client)).toEqual({ applied: [1, 2, 3, 4], pending: [], foreignKeyViolations: 0 });
+      expect(await inspectDatabase(client)).toEqual({ applied: [], pending: [1, 2, 3, 4, 5], foreignKeyViolations: 0 });
+      expect(await runMigrations(client, undefined, options)).toEqual([1, 2, 3, 4, 5]);
+      expect(await inspectDatabase(client)).toEqual({ applied: [1, 2, 3, 4, 5], pending: [], foreignKeyViolations: 0 });
       await expect(client.execute("INSERT INTO season_configuration VALUES (1, '{}', 0, 'missing-admin')")).rejects.toThrow();
       expect(await runMigrations(client, undefined, options)).toEqual([]);
       expect((await client.execute("PRAGMA foreign_key_check")).rows).toEqual([]);
@@ -60,7 +60,7 @@ describe("database maintenance", () => {
 
   it("rolls back a migration with broken references and keeps its ledger retryable", async () => {
     const directory = await mkdtemp(join(tmpdir(), "rosinelda-rollback-"));
-    const migrationFile = join(directory, "0005_orphan_test.sql");
+    const migrationFile = join(directory, "0006_orphan_test.sql");
     const client = createClient({ url: "file::memory:" });
     try {
       await cp(fileURLToPath(new URL("../../db/migrations/", import.meta.url)), directory, { recursive: true });
@@ -71,16 +71,16 @@ describe("database maintenance", () => {
       `);
       await expect(runMigrations(client, directory, options)).rejects.toThrow();
       expect((await client.execute("SELECT version FROM schema_migrations ORDER BY version")).rows)
-        .toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }]);
+        .toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }, { version: 5 }]);
       expect((await client.execute("SELECT name FROM sqlite_schema WHERE name='rollback_probe'")).rows).toEqual([]);
       expect((await client.execute("PRAGMA foreign_keys")).rows).toEqual([{ foreign_keys: 1 }]);
       await writeFile(migrationFile, "CREATE TABLE rollback_probe (user_id TEXT REFERENCES users(id));");
-      expect(await runMigrations(client, directory, options)).toEqual([5]);
+      expect(await runMigrations(client, directory, options)).toEqual([6]);
       expect((await client.execute("PRAGMA foreign_key_check")).rows).toEqual([]);
     } finally {
       client.close();
       await rm(migrationFile, { force: true });
-      for (const filename of ["0001_database_core.sql", "0002_auth_security.sql", "0003_catalog_inventory.sql", "0004_season_configuration.sql"]) {
+      for (const filename of ["0001_database_core.sql", "0002_auth_security.sql", "0003_catalog_inventory.sql", "0004_season_configuration.sql", "0005_express.sql"]) {
         await rm(join(directory, filename), { force: true });
       }
     }

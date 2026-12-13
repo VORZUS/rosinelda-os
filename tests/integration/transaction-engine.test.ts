@@ -24,6 +24,7 @@ import {
 } from "../../scripts/db/migrator.mjs";
 import { seedDemoData } from "../../scripts/db/seed.mjs";
 import { openDisposableDatabase } from "../../scripts/db/local-database.mjs";
+import { createExpressOrder, findExpressOrder, publicOrder } from "../../src/server/express/service";
 
 const now = Date.UTC(2026, 11, 12, 12, 0, 0);
 const cashier: AuthenticatedUser = {
@@ -53,6 +54,63 @@ const qaCart: CheckoutInput = {
   customer: { kind: "FINAL" },
   payment: { method: "CARD", simulationToken: "sim_rejected" },
 };
+
+it("links an Express rejection to one sale, pays once on retry and cancels on invoice void", async () => {
+  await withDatabase(async client => {
+    const items = [{ productId: "P-COPA", quantity: 2 }];
+    const key = "16e6f7c3-ed65-487e-9b5c-81762d772ff0";
+    await expect(createExpressOrder(client, items, key, now)).rejects.toMatchObject({ code: "EXPRESS_DISABLED" });
+    await client.execute("UPDATE express_settings SET enabled=1 WHERE id=1");
+    await client.execute("UPDATE products SET source_kind='MANUAL' WHERE id='P-COPA'");
+    const order = await createExpressOrder(client, items, key, now);
+    expect(order.code).toMatch(/^[A-F0-9]{24}$/);
+    expect(await createExpressOrder(client, items, key, now)).toMatchObject({ code: order.code });
+    const input = { ...qaCart, expressCode: order.code };
+    const rejected = await checkout(client, cashier, input, "express-first-checkout-001", now + 1);
+    expect(rejected.payment.status).toBe("REJECTED");
+    expect(publicOrder((await findExpressOrder(client, order.code))!, now + 1)).toMatchObject({ status: "PENDING", turn: null });
+    await expect(checkout(client, cashierB, input, "express-other-cashier-001", now + 2))
+      .rejects.toMatchObject({ code: "EXPRESS_UNAVAILABLE" });
+    const paid = await retryPayment(client, cashier, rejected.saleId, { method: "CASH", cashReceivedCents: 1000 }, "express-retry-cash-001", now + 3);
+    expect(paid.invoice).toBeTruthy();
+    expect(publicOrder((await findExpressOrder(client, order.code))!, now + 4)).toMatchObject({ status: "PAID", turn: 1 });
+    expect((await client.execute("SELECT count(*) AS total FROM invoices WHERE sale_id=?", [rejected.saleId])).rows[0].total).toBe(1);
+    await voidInvoice(client, admin, paid.invoice!.invoiceId, "Prueba", "express-invoice-void-001", now + 5);
+    expect(publicOrder((await findExpressOrder(client, order.code))!, now + 6)).toMatchObject({ status: "CANCELLED" });
+  });
+});
+
+it("rejects Express stock shortages and expired orders without recording a payment", async () => {
+  await withDatabase(async client => {
+    await client.execute("UPDATE express_settings SET enabled=1, ttl_minutes=5 WHERE id=1");
+    await client.execute("UPDATE products SET source_kind='MANUAL' WHERE id='P-COPA'");
+    const key = "c1fd79ef-eff5-42ad-8fe2-764237247e38";
+    await expect(createExpressOrder(client, [{ productId: "P-COPA", quantity: 10 }], key, now))
+      .rejects.toMatchObject({ code: "INSUFFICIENT_STOCK" });
+    const order = await createExpressOrder(client, [{ productId: "P-COPA", quantity: 2 }], key, now);
+    const expiredAt = now + 300_000;
+    expect(publicOrder((await findExpressOrder(client, order.code))!, expiredAt).status).toBe("EXPIRED");
+    await expect(checkout(client, cashier, { ...qaCart, expressCode: order.code }, "express-expired-sale-001", expiredAt))
+      .rejects.toMatchObject({ code: "EXPRESS_UNAVAILABLE" });
+    expect((await client.execute("SELECT count(*) AS total FROM payments")).rows[0].total).toBe(0);
+  });
+});
+
+it("does not approve two Express cashouts from separate connections", async () => {
+  await withFileDatabase(async (client, peer) => {
+    await client.execute("UPDATE express_settings SET enabled=1 WHERE id=1");
+    await client.execute("UPDATE products SET source_kind='MANUAL' WHERE id='P-COPA'");
+    const order = await createExpressOrder(client, [{ productId: "P-COPA", quantity: 2 }], "19bdd7ae-bf9f-4c88-a123-3ba245bd333f", now);
+    const input: CheckoutInput = { ...qaCart, expressCode: order.code, payment: { method: "CASH", cashReceivedCents: 1000 } };
+    const outcomes = await Promise.allSettled([
+      checkout(client, cashier, input, "express-contention-cash-a", now + 1),
+      checkout(peer, cashierB, input, "express-contention-cash-b", now + 1),
+    ]);
+    expect(outcomes.filter(outcome => outcome.status === "fulfilled")).toHaveLength(1);
+    expect(await scalar(client, "SELECT count(*) FROM invoices")).toBe(1);
+    expect(await scalar(client, "SELECT on_hand_milli FROM inventory_items WHERE id='I-BASE'")).toBe(3000);
+  });
+});
 
 it("CAT-03 removes an inactive product from the QA catalog and new sales while preserving its invoice", async () => {
   await withDatabase(async (client) => {

@@ -10,6 +10,7 @@ import { filterCatalogProducts } from "@/lib/catalog/search";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/schema";
 
 import { ProductGrid } from "./product-grid";
+import { ExpressOrder } from "./express-order";
 
 interface CatalogBrowserProps {
   products: readonly CatalogProduct[];
@@ -29,6 +30,7 @@ export function CatalogBrowser({
   }, [categoryId, products, query]);
   return (
     <div className="space-y-7">
+      <ExpressOrder products={products} />
       <div className="grid gap-5 rounded-card border border-border/40 bg-surface p-4 sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">
         <div>
           <Label className="mb-2 block" htmlFor="catalog-search">

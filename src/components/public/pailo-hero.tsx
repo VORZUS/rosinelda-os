@@ -10,6 +10,12 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  function reportPlayError(error: unknown) {
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    console.warn("PAILO: no se pudo iniciar la reproducción", error);
+    setFailed(true);
+  }
+
   useEffect(() => {
     const player = video.current;
     if (!player) return;
@@ -24,8 +30,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
       else if (!connection?.saveData && !pausedByUser.current) {
         player.muted = true;
         player.autoplay = true;
-        if (!player.getAttribute("src")) player.src = source;
-        void player.play().catch(() => {});
+        void player.play().catch(reportPlayError);
       }
     }
     applyPreference();
@@ -42,24 +47,27 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
     if (!player) return;
     if (!player.paused) { pausedByUser.current = true; player.autoplay = false; player.pause(); return; }
     pausedByUser.current = false;
-    if (!player.getAttribute("src") || failed) {
+    if (failed) {
       setFailed(false);
-      player.muted = true;
-      player.src = source;
-      player.load();
+      if (player.error) player.load();
     }
-    void player.play().catch(() => {});
+    player.muted = true;
+    void player.play().catch(reportPlayError);
   }
 
   return (
     <figure className="cinema-screen">
       <div className="relative aspect-[16/10]">
         {children}
-        <video ref={video} aria-hidden="true" muted loop playsInline preload="none"
+        <video ref={video} src={source} aria-hidden="true" muted loop playsInline preload="none"
           className={`pointer-events-none absolute inset-0 size-full bg-[#2b170e] object-cover object-center transition-opacity duration-500 motion-reduce:transition-none ${ready && !failed ? "opacity-100" : "opacity-0"}`}
-          onPlaying={() => { setReady(true); setPlaying(true); }}
+          onPlaying={() => { setReady(true); setPlaying(true); setFailed(false); }}
           onPause={() => setPlaying(false)}
-          onError={() => { setFailed(true); setPlaying(false); }} />
+          onError={event => {
+            console.warn("PAILO: error multimedia", event.currentTarget.error?.code);
+            setFailed(true);
+            setPlaying(false);
+          }} />
       </div>
       <figcaption className="cinema-caption">
         <span>El placer de saborear</span>

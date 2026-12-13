@@ -23,6 +23,7 @@ import { parsePercentToBasisPoints } from "@/lib/money/discount-percent";
 import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
 import { historicalSaleAmounts, pendingOperationBelongsTo, rejectedSaleIsFrozen } from "@/lib/pos/operation-guard";
 import type { CheckoutResult } from "@/server/transactions/engine";
+import { ExpressCounter } from "./express-counter";
 
 type PosProduct = {
   id: string;
@@ -220,6 +221,7 @@ export function PosCatalog() {
   const [products, setProducts] = useState<PosProduct[]>([]);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [expressCode, setExpressCode] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [query, setQuery] = useState("");
   const [discountPercent, setDiscountPercent] = useState("0");
@@ -352,7 +354,7 @@ export function PosCatalog() {
   }, [cartLines, discountRateBps, vatRateBps]);
 
   function changeQuantity(productId: string, delta: number) {
-    if (rejectedSaleIsFrozen(activeSale?.payment.status) || pendingOperation) return;
+    if (expressCode || rejectedSaleIsFrozen(activeSale?.payment.status) || pendingOperation) return;
     setCart((current) => {
       const next = { ...current };
       const quantity = (next[productId] ?? 0) + delta;
@@ -447,6 +449,7 @@ export function PosCatalog() {
     if (result.invoice) {
       await fetchInvoice(result.invoice.invoiceId);
       setCart({});
+      setExpressCode(null);
     }
   }
 
@@ -484,6 +487,7 @@ export function PosCatalog() {
           expectedVatBps: vatRateBps,
           customer: { kind: "FINAL" },
           payment,
+          ...(expressCode ? { expressCode } : {}),
         };
         const fingerprint = JSON.stringify(body);
         if (checkoutKey.current?.fingerprint !== fingerprint) {
@@ -538,6 +542,24 @@ export function PosCatalog() {
 
   return (
     <div className="space-y-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <ExpressCounter invoiceId={activeSale?.invoice?.invoiceId} blocked={loading || submitting || Boolean(pendingOperation) || pendingStorageBlocked || openSaleBlocked ||
+        activeSale?.payment.status === "REJECTED" || Object.keys(cart).length > 0}
+        recover={(code, quote) => {
+          const current = quote.lines.map(line => products.find(product => product.id === line.productId));
+          if (current.some(product => !product?.available)) throw new Error("Un producto dejó de estar disponible.");
+          if (current.some((product, index) => product?.priceCents !== quote.lines[index].unitPriceCents) || vatRateBps !== quote.vatBps) {
+            setSaleError("El precio o IVA cambió desde el pedido anticipado. Confirma los nuevos importes antes de cobrar.");
+          } else setSaleError("");
+          setCart(Object.fromEntries(quote.lines.map(line => [line.productId, line.quantity])));
+          setExpressCode(code);
+          setDiscountPercent("0");
+          checkoutKey.current = null;
+        }} />
+      {expressCode && <div className="flex flex-wrap items-center gap-3 rounded-control border border-border bg-surface p-3 text-sm">
+        <span>Pedido Express <strong className="break-all">{expressCode}</strong></span>
+        <button type="button" className="min-h-11 underline" disabled={submitting || Boolean(pendingOperation) || activeSale?.payment.status === "REJECTED"}
+          onClick={() => { setExpressCode(null); setCart({}); checkoutKey.current = null; }}>Vaciar carrito Express</button>
+      </div>}
       {pageError ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
           <p role="alert">{pageError}</p>
@@ -641,7 +663,7 @@ export function PosCatalog() {
                       </p>
                       <Button
                         className="mt-4 w-full"
-                        disabled={!product.available || submitting || pendingOperation !== null || activeSale?.payment.status === "REJECTED"}
+                        disabled={!product.available || submitting || pendingOperation !== null || expressCode !== null || activeSale?.payment.status === "REJECTED"}
                         onClick={() => changeQuantity(product.id, 1)}
                         variant="secondary"
                       >
@@ -677,14 +699,14 @@ export function PosCatalog() {
                       <p className="text-xs text-muted">{formatPrice(product.priceCents)} c/u</p>
                     </div>
                     <div aria-label={`Cantidad de ${product.name}`} className="flex items-center gap-1">
-                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, -1)} className="size-11 shrink-0" size="icon" variant="ghost">
+                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, -1)} className="size-11 shrink-0" size="icon" variant="ghost">
                         <Minus aria-hidden="true" size={15} />
                       </Button>
                       <span className="min-w-7 text-center text-sm tabular-nums">{quantity}</span>
-                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, 1)} className="size-11 shrink-0" size="icon" variant="ghost">
+                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, 1)} className="size-11 shrink-0" size="icon" variant="ghost">
                         <Plus aria-hidden="true" size={15} />
                       </Button>
-                      <Button aria-label={`Quitar ${product.name} del pedido`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => setCart((current) => {
+                      <Button aria-label={`Quitar ${product.name} del pedido`} disabled={expressCode !== null || pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => setCart((current) => {
                         const next = { ...current };
                         delete next[product.id];
                         return next;
