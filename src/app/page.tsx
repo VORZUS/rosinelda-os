@@ -1,3 +1,4 @@
+import { PailoHero } from "@/components/public/pailo-hero";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { contestProductMedia } from "@/lib/media/contest-release";
 import { Suspense } from "react";
@@ -104,9 +105,11 @@ async function PublicHomeContent() {
             <div className="relative rounded-[2rem] bg-info-soft p-4 sm:p-7">
               <div aria-hidden="true" className="absolute -right-3 -top-3 size-16 rounded-full border-[5px] border-caution-soft sm:-right-5 sm:-top-5 sm:size-24" />
               {hero ? (
-                <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority
-                  className="aspect-[5/4] border-2 border-primary shadow-card"
-                  imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
+                <PailoHero source={contestProductMedia("brand", "pailo")}>
+                  <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority
+                    className="aspect-[5/4] border-2 border-primary shadow-card"
+                    imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
+                </PailoHero>
               ) : (
               <div aria-hidden="true" className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[1.5rem] border-2 border-primary bg-caution-soft shadow-card">
                 <div className="absolute size-[72%] rounded-full border-2 border-primary/25" />

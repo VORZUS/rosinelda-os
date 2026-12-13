@@ -668,18 +668,18 @@ export function PosCatalog() {
                       <p className="text-xs text-muted">{formatPrice(product.priceCents)} c/u</p>
                     </div>
                     <div aria-label={`Cantidad de ${product.name}`} className="flex items-center gap-1">
-                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, -1)} size="icon" variant="ghost">
+                      <Button aria-label={`Quitar una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, -1)} className="size-11 shrink-0" size="icon" variant="ghost">
                         <Minus aria-hidden="true" size={15} />
                       </Button>
                       <span className="min-w-7 text-center text-sm tabular-nums">{quantity}</span>
-                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, 1)} size="icon" variant="ghost">
+                      <Button aria-label={`Añadir una unidad de ${product.name}`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => changeQuantity(product.id, 1)} className="size-11 shrink-0" size="icon" variant="ghost">
                         <Plus aria-hidden="true" size={15} />
                       </Button>
                       <Button aria-label={`Quitar ${product.name} del pedido`} disabled={pendingOperation !== null || activeSale?.payment.status === "REJECTED"} onClick={() => setCart((current) => {
                         const next = { ...current };
                         delete next[product.id];
                         return next;
-                      })} size="icon" variant="ghost">
+                      })} className="size-11 shrink-0" size="icon" variant="ghost">
                         <Trash2 aria-hidden="true" size={15} />
                       </Button>
                     </div>

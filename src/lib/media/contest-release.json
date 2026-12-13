@@ -5,6 +5,12 @@
         "type": "image/svg+xml",
         "bytes": 98446,
         "sha256": "a7f4aa949f9c23049c6b3f05e536a3e173463bdc3aa943bfc6d3cc87a3dd3bd7"
+      },
+      "pailo": {
+        "type": "video/mp4",
+        "bytes": 989764,
+        "sha256": "95f07810831309927b20e8af3a956d21ef41cf059eabbd70814d6373981bfbd2",
+        "width": 960
       }
     }
   },
