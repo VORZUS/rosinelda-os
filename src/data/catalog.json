@@ -1,0 +1,131 @@
+{
+  "source": {
+    "schemaVersion": 1,
+    "reviewDate": "2026-12-12",
+    "environment": "revision",
+    "publicationAuthorized": null,
+    "commercialStatus": "pendiente_confirmacion",
+    "priceUnit": "centavos_usd"
+  },
+  "products": [
+    {
+      "originalName": null,
+      "description": null,
+      "priceCents": null,
+      "ingredients": null,
+      "recipe": null,
+      "allergens": null,
+      "availability": null,
+      "portions": null,
+      "variants": null,
+      "imageUrl": null,
+      "id": "demo-copa-frutal",
+      "slug": "demo-copa-frutal",
+      "name": "Copa frutal ficticia",
+      "categoryId": "demo-copas",
+      "identificationStatus": "documentada",
+      "categoryStatus": "propuesta",
+      "commercialStatus": "pendiente_confirmacion",
+      "mediaStatus": "no_disponible",
+      "historicalReferences": [],
+      "sourceIds": [
+        "R1"
+      ]
+    },
+    {
+      "originalName": null,
+      "description": null,
+      "priceCents": null,
+      "ingredients": null,
+      "recipe": null,
+      "allergens": null,
+      "availability": null,
+      "portions": null,
+      "variants": null,
+      "imageUrl": null,
+      "id": "demo-bocado-crocante",
+      "slug": "demo-bocado-crocante",
+      "name": "Bocado crujiente ficticio",
+      "categoryId": "demo-bocados",
+      "identificationStatus": "documentada",
+      "categoryStatus": "propuesta",
+      "commercialStatus": "pendiente_confirmacion",
+      "mediaStatus": "no_disponible",
+      "historicalReferences": [],
+      "sourceIds": [
+        "R2"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "demo-copas",
+      "name": "Copas ficticias",
+      "status": "propuesta",
+      "order": 1,
+      "productIds": [
+        "demo-copa-frutal"
+      ],
+      "sourceIds": [
+        "R1"
+      ]
+    },
+    {
+      "id": "demo-bocados",
+      "name": "Bocados ficticios",
+      "status": "propuesta",
+      "order": 2,
+      "productIds": [
+        "demo-bocado-crocante"
+      ],
+      "sourceIds": [
+        "R2"
+      ]
+    }
+  ],
+  "contact": {
+    "publicationAuthorized": null,
+    "location": {
+      "status": "propuesta",
+      "city": null,
+      "province": null,
+      "country": null,
+      "address": null,
+      "operationalStatus": null,
+      "hours": null
+    },
+    "channels": [
+      {
+        "id": "correo-demo",
+        "type": "email",
+        "status": "propuesta",
+        "value": null,
+        "operationalValidity": null
+      }
+    ],
+    "historicalLocations": [],
+    "pendingConfirmation": [
+      "Datos de demostración"
+    ]
+  },
+  "history": {
+    "publicationAuthorized": false,
+    "city": "Localidad ficticia",
+    "country": "Lugar ficticio",
+    "openingYear": 2000,
+    "openingStatus": "documentada",
+    "milestones": [
+      {
+        "id": "demo-apertura",
+        "title": "Hito ficticio",
+        "status": "documentada",
+        "year": 2000,
+        "date": null,
+        "summary": "Datos sintéticos para verificar el contrato.",
+        "sourceIds": [
+          "R1"
+        ]
+      }
+    ]
+  }
+}

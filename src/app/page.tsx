@@ -1,69 +1,218 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { ArrowRight, ArrowUpRight, IceCreamBowl, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { connection } from "next/server";
 
-export default function Home() {
+import { PublicContactSection } from "@/components/public/contact-section";
+import { StatusNotice } from "@/components/public/status-notice";
+import { ProductGrid } from "@/components/public/product-grid";
+import { PublicFrame } from "@/components/public/public-frame";
+import { FadeIn } from "@/components/ui/fade-in";
+import { databaseCatalogRepository } from "@/server/catalog/repository";
+import { createServerDatabaseClient } from "@/server/db/client";
+import { getPublicContent } from "@/server/dashboard/public-content";
+import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
+
+export const metadata: Metadata = {
+  title: "Heladería artesanal en Ibarra",
+  description: "Explora el catálogo y las promociones de La Rosinelda.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "La Rosinelda · De la paila a la copa",
+    description: "Catálogo y promociones de La Rosinelda en Ibarra.",
+    url: "/",
+  },
+};
+
+export default function PublicHomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <Suspense
+      fallback={
+        <PublicFrame>
+          <p aria-live="polite" className="mx-auto max-w-7xl px-4 py-16 text-sm text-muted" role="status">
+            Cargando contenido público…
           </p>
+        </PublicFrame>
+      }
+    >
+      <PublicHomeContent />
+    </Suspense>
+  );
+}
+
+async function PublicHomeContent() {
+  await connection();
+  const [catalog, publicContent] = await Promise.all([
+    databaseCatalogRepository.getCatalogSnapshot(),
+    (async () => {
+      try {
+        const client = await createServerDatabaseClient();
+        return await getPublicContent(client);
+      } catch {
+        return { announcement: null, promotions: [] };
+      }
+    })(),
+  ]);
+
+  return (
+    <PublicFrame>
+      <section className="relative isolate overflow-hidden bg-surface text-foreground">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-12 top-2 hidden size-[30rem] rounded-full border-[3px] border-primary/20 lg:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-14 hidden size-[23rem] rounded-full border-2 border-info/50 lg:block"
+        />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-20">
+          <FadeIn className="relative z-10">
+            <p className="inline-flex items-center gap-2 rounded-full bg-caution-soft px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+              <Sparkles aria-hidden="true" className="text-accent" size={15} />
+              Heladería artesanal
+            </p>
+            <h1 className="mt-6 max-w-2xl font-editorial text-5xl font-extrabold leading-[1.02] tracking-[-0.055em] text-primary sm:text-6xl lg:text-7xl">
+              De la paila a la copa
+            </h1>
+            <span aria-hidden="true" className="mt-6 block h-2 w-28 rounded-full bg-accent" />
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
+              Explora el catálogo de La Rosinelda y consulta las promociones publicadas.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-6 text-sm font-extrabold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none"
+                href="/catalogo"
+              >
+                Ver catálogo
+                <ArrowRight aria-hidden="true" size={17} />
+              </Link>
+              <Link
+                className="inline-flex min-h-12 items-center justify-center rounded-control border-2 border-primary px-5 text-sm font-bold text-primary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                href="#historia"
+              >
+                De dónde viene nuestra inspiración
+              </Link>
+            </div>
+          </FadeIn>
+
+          <FadeIn className="relative mx-auto w-full max-w-xl" delay={0.08}>
+            <div className="relative rounded-[2rem] bg-info-soft p-4 sm:p-7">
+              <div aria-hidden="true" className="absolute -right-3 -top-3 size-16 rounded-full border-[5px] border-caution-soft sm:-right-5 sm:-top-5 sm:size-24" />
+              <div aria-hidden="true" className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[1.5rem] border-2 border-primary bg-caution-soft shadow-card">
+                <div className="absolute size-[72%] rounded-full border-2 border-primary/25" />
+                <div className="absolute size-[56%] rounded-full bg-surface" />
+                <IceCreamBowl className="relative size-[42%] text-accent" strokeWidth={1.35} />
+              </div>
+              <div className="absolute bottom-8 left-8 rounded-control border-2 border-primary bg-caution-soft px-4 py-3 text-xs font-bold leading-5 text-primary shadow-card sm:bottom-11 sm:left-11">
+                El placer de saborear · Ibarra
+              </div>
+            </div>
+          </FadeIn>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      </section>
+
+      {publicContent.announcement ? (
+        <section aria-labelledby="announcement-title" className="border-b border-border bg-surface">
+          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Anuncio</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight" id="announcement-title">{publicContent.announcement.title}</h2>
+            <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-7 text-muted">{publicContent.announcement.body}</p>
+          </div>
+        </section>
+      ) : null}
+
+      {publicContent.promotions.length ? (
+        <section aria-labelledby="promotions-title" className="border-b border-border bg-background">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Vigentes</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight" id="promotions-title">Promociones</h2>
+            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {publicContent.promotions.map((promotion) => (
+                <article className="rounded-card border border-border bg-surface p-5" key={promotion.id}>
+                  <h3 className="font-semibold">{promotion.title}</h3>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">{promotion.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section
+        aria-labelledby="historia-title"
+        className="scroll-mt-24 bg-background"
+        id="historia"
+      >
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-8 lg:py-24">
+          <FadeIn>
+            <p className="text-sm font-medium text-primary">
+              Una historia artesanal
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.05}>
+            <h2
+              className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl"
+              id="historia-title"
+            >
+              El oficio detrás de cada copa
+            </h2>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
+              «De la paila a la copa» conecta la preparación artesanal con el momento de compartir un helado.
+            </p>
+          </FadeIn>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="catalogo-title"
+        className="scroll-mt-24 border-y border-border bg-surface"
+        id="catalogo"
+      >
+        <div className="mx-auto max-w-7xl space-y-8 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+          <FadeIn>
+            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+              <div>
+                <p className="text-sm font-medium text-primary">
+                  Selección visual
+                </p>
+                <h2
+                  className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                  id="catalogo-title"
+                >
+                  Catálogo conectado
+                </h2>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
+                  {catalog.products.length} productos y{" "}
+                  {catalog.categories.length} categorías visibles en el catálogo
+                  persistido. La información pendiente se identifica en cada ficha.
+                </p>
+              </div>
+              <Link
+                className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-3 text-sm font-semibold text-primary transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
+                href="/catalogo"
+              >
+                Ver catálogo
+                <ArrowUpRight aria-hidden="true" size={16} />
+              </Link>
+            </div>
+          </FadeIn>
+          <FadeIn delay={0.08}>
+            <StatusNotice>
+              Las fotografías disponibles acompañan a su producto. Cuando falta una foto, la ficha conserva su información y muestra ese estado.
+            </StatusNotice>
+          </FadeIn>
+          <FadeIn delay={0.12}>
+            <ProductGrid
+              categories={catalog.categories}
+              localContestPreview={isLocalContestMediaEnabled()}
+              products={catalog.products.slice(0, 3)}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </FadeIn>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <PublicContactSection contact={catalog.contact} />
+    </PublicFrame>
   );
 }

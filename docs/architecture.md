@@ -1,17 +1,101 @@
-# Foundation: arquitectura y criterios
+# ROSINELDA OS: arquitectura y criterios
 
-Este documento describe una arquitectura objetivo, no una afirmación de que los
-módulos ya estén construidos. Se preserva el Next.js App Router existente. El
-esquema SQL definitivo y los contratos deberán aprobarse antes de implementar
-servicios dependientes.
+Este documento conserva los criterios de diseño y añade el mapa implementado
+localmente. La paleta oficial M11 y el SVG verificado se aplican en la interfaz;
+los datos comerciales y medios fotográficos no autorizados siguen bloqueados.
 
-## Estado inicial
+## Mapa implementado localmente
 
-El repositorio contiene el esqueleto de Next.js 16, React 19, TypeScript y
-Tailwind CSS. La aplicación tiene únicamente la ruta inicial, layout y estilos
-de `src/app/`; no existen todavía API Route Handlers, autenticación, modelos,
-migraciones, seed ni pruebas de dominio. El catálogo, los precios y las
-operaciones comerciales no deben simularse como integración terminada.
+- `src/app/`: páginas públicas (`/`, `/catalogo`, `/catalogo/[slug]`), páginas
+  protegidas (`/admin`, `/admin/catalog`, `/admin/inventory`, `/admin/settings`,
+  `/admin/users`, `/admin/public-content`, `/pos`, `/invoices`,
+  `/invoices/[invoiceId]`) y API Route
+  Handlers bajo `/api/v1`.
+- `src/components/admin/`: UI de gestión de categorías, productos, recetas,
+  inventario e IVA. `src/components/pos/` implementa carrito, checkout,
+  comprobante e historial.
+- `src/server/auth/`: sesiones, roles y CSRF existentes; los endpoints nuevos
+  vuelven a comprobar ADMIN en el servidor.
+- `src/server/db/client.ts`: libSQL exclusivo de servidor. Usa
+  `ROSI_LOCAL_DATABASE_PATH` solo fuera de `production`; de otro modo exige la
+  configuración remota del servidor.
+- `src/server/catalog/`: importador documentado, repositorio público que lee
+  catálogo persistido y servicios para CRUD, recetas, ajustes de inventario y
+  disponibilidad POS.
+- `src/server/transactions/`: checkout, pagos simulados, reintentos, anulaciones,
+  factura secuencial, consulta paginada y configuración IVA. Todas las
+  mutaciones ejecutan transacción `write`, revalidan sesión/rol dentro de ella
+  y aplican reintentos idempotentes limitados.
+- `src/server/dashboard/`: resumen conciliado mediante transacción de lectura,
+  conversión de rangos de fecha `America/Guayaquil` y contenido público activo.
+- `src/app/layout.tsx`, `sitemap.ts`, `robots.ts`: metadatos en español,
+  Open Graph sin imagen, canonical desde `NEXT_PUBLIC_SITE_URL`, sitemap de
+  catálogo público, exclusión de rutas operativas y `IceCreamShop` JSON-LD con
+  datos documentados. La variable usa localhost solo en entorno local hasta
+  que el dominio público se confirme.
+- `src/components/brand/rosinelda-logo.tsx` y
+  `public/brand/rosinelda-logo-color.svg`: componente accesible y copia binaria
+  sin cambios del logo oficial inspeccionado. No se incluye Myriad Pro.
+- `src/app/api/v1/dashboard`: métricas de ADMIN; `src/app/api/v1/admin/promotions`
+  y `/api/v1/admin/public-content`: edición ADMIN con CSRF. Se usan las tablas
+  `promotions`, `site_pages` y `site_page_blocks` existentes en el núcleo.
+- `src/lib/catalog/`: contratos Zod, filtrado y shape público compartido.
+- `db/migrations/0001_database_core.sql` y `0002_auth_security.sql`: núcleo y
+  autenticación; `0003_catalog_inventory.sql`: estados/procedencia de catálogo,
+  precio nullable y restricciones de venta.
+- `scripts/db/prepare-local.mjs`: migraciones + seed sintético + importación
+  idempotente del snapshot versionado. No lee rutas externas ni credenciales.
+- `tests/integration/catalog-inventory.test.ts`: importación, migración desde
+  0002 poblada, CRUD, inventario, idempotencia y disponibilidad.
+- `tests/integration/transaction-engine.test.ts`: checkout, rechazo y reintento,
+  importes, secuencia, auditoría de IVA, stock, reverso, sesión, idempotencia,
+  concurrencia local entre escritores y recuperación de confirmación incierta.
+- `tests/integration/dashboard.test.ts`: conciliación tras rechazo, aprobación
+  y anulación, conversión de fecha comercial, y filtros de publicación/vigencia.
+
+La migración 0003 reconstruye `products`; el ejecutor reconoce el marcador
+`-- migration: foreign_keys_off`, suspende FK antes de la transacción, verifica
+`foreign_key_check` y las vuelve a habilitar antes de terminar. Las mutaciones
+del catálogo no habilitan la venta hasta confirmar precio, categoría, receta y
+stock. El POS consulta exclusivamente productos `sellable` y calcula
+disponibilidad desde los componentes de receta.
+
+El catálogo público obtiene productos y categorías de la base; el contenido
+general de historia/contacto continúa desde el snapshot y sujeto a sus
+confirmaciones. Las imágenes permanecen fuera del repositorio y no se sirven.
+Los tokens CSS usan los siete HEX oficiales confirmados en la Misión 11;
+reemplazan la propuesta de crema, navy y mora de la Misión 07. El concepto «De la
+paila a la copa» permanece como dirección de EXPERIENCE. Los datos de la
+integración oficial y sus archivos pendientes constan en
+`docs/BRAND_INTEGRATION.md`. `FadeIn` mantiene un estado inicial igual entre
+SSR y cliente; `MotionConfig` aplica la preferencia de movimiento reducido sin
+desajustar hidratación.
+El POS relee precios, recetas e IVA dentro de la transacción de escritura.
+Los rechazos simulados persisten sin factura ni descuento de stock; la
+aprobación, número secuencial y consumo de receta se confirman juntos. La
+anulación conserva la factura, escribe auditoría y devuelve exactamente los
+movimientos de salida originales una sola vez. La concurrencia local se prueba
+con archivos SQLite y conexiones independientes; no acredita el comportamiento
+remoto de Turso.
+
+Rutas nuevas de la fase 3D: `POST /api/v1/checkout`,
+`POST /api/v1/checkout/{saleId}/payment-attempts`,
+`GET /api/v1/invoices`, `GET /api/v1/invoices/{invoiceId}`,
+`POST /api/v1/invoices/{invoiceId}/void` y
+`GET/PUT /api/v1/admin/settings/vat`. Los errores de escritura diferencian
+`WRITE_UNAVAILABLE` de `OUTCOME_UNKNOWN`; el cliente conserva la misma clave
+idempotente durante un reintento incierto.
+
+El dashboard persistente y la gestión de promociones y anuncio de portada están
+implementados localmente. La persona administradora debe ingresar texto
+verificado; no se generan ofertas ni datos comerciales automáticamente.
+
+## Estado antes de la fase 3C
+
+El commit base `9692eac9b192f4d17a217125c73f6add39c8aef7` ya contenía
+Next.js 16, App Router, UI, experiencia pública, persistencia local,
+migraciones SQL y autenticación/roles. La fase 3C añade la capa anterior; no
+convierte las funciones pendientes en módulos ya aceptados.
 
 ## Estructura objetivo
 
@@ -168,3 +252,22 @@ escritorio.
   derivados oficiales optimizados cuando se autorice.
 - No inventar precios, recetas, stock, horario, contacto, colores del Vibe Pack
   ni resultados de pruebas. Etiquetar claramente datos ficticios de demostración.
+
+## Resumen de entrega
+
+Las decisiones de esta sección describen el candidato local. Las tablas y triggers vigentes viven en `db/migrations`. La app entrega imágenes autorizadas en `GET /api/v1/media/[assetId]` desde un almacén privado. El backend coteja publicación, asociación y contenido antes de servir bytes. Los medios del concurso se prueban en una ruta de desarrollo diferente. Las mutaciones usan origen canónico, cookie CSRF y token coincidente. Las páginas de caja, facturación y Manager resuelven el usuario en tiempo de solicitud. El error genérico 503 y el registro de servidor comparten un UUID sin incluir datos de la petición.
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : autentica
+    categories ||--o{ products : agrupa
+    media_assets o|--o{ products : ilustra
+    products ||--o{ recipe_components : define
+    inventory_items ||--o{ recipe_components : aporta
+    inventory_items ||--o{ inventory_movements : registra
+    users ||--o{ sales : opera
+    sales ||--|{ sale_lines : conserva
+    sales ||--o{ payments : intenta
+    sales ||--o| invoices : documenta
+    invoices ||--o| invoice_voids : registra
+```

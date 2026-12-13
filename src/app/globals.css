@@ -1,26 +1,151 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Organizer-confirmed VibeThon palette, 2026-12-11. */
+  --ros-brown: #61340E;
+  --ros-brown-light: #875C38;
+  --ros-beige: #D9C090;
+  --ros-red: #BB1F34;
+  --ros-yellow: #FBD356;
+  --ros-sky: #7DCBE3;
+  --ros-white: #FFFFFF;
+  --background: var(--ros-white);
+  --surface: var(--ros-white);
+  --surface-muted: var(--ros-beige);
+  --foreground: var(--ros-brown);
+  --muted: var(--ros-brown-light);
+  --border: var(--ros-brown-light);
+  --primary: var(--ros-brown);
+  --primary-hover: var(--ros-brown-light);
+  --primary-foreground: var(--ros-white);
+  --accent: var(--ros-red);
+  --accent-soft: var(--ros-yellow);
+  --danger: var(--ros-red);
+  --danger-soft: var(--ros-white);
+  --success: var(--ros-brown);
+  --success-soft: var(--ros-beige);
+  --caution: var(--ros-brown);
+  --caution-soft: var(--ros-yellow);
+  --info: var(--ros-brown);
+  --info-soft: var(--ros-sky);
+  --warning: var(--caution);
+  --warning-soft: var(--caution-soft);
+  --focus: var(--ros-red);
+  --font-ui: "Open Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-ros-editorial: var(--font-ui);
+  --radius-card-token: 1.125rem;
+  --radius-control-token: 0.75rem;
+  --shadow-card-token: 0 12px 32px rgb(97 52 14 / 9%);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-focus: var(--focus);
+  --font-sans: var(--font-ui);
+  --font-editorial: var(--font-ros-editorial);
+  --radius-card: var(--radius-card-token);
+  --radius-control: var(--radius-control-token);
+  --shadow-card: var(--shadow-card-token);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  min-height: 100%;
+  background: var(--background);
+  scroll-behavior: smooth;
 }
 
 body {
+  min-height: 100vh;
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-ui);
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: var(--ros-yellow);
+  color: var(--ros-brown);
+}
+
+dialog {
+  color: var(--foreground);
+}
+
+dialog::backdrop {
+  background: rgb(97 52 14 / 42%);
+  backdrop-filter: blur(3px);
+}
+
+dialog[open] {
+  animation: dialog-enter 160ms ease-out;
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body:has([data-print-invoice]) *:not([data-print-invoice], [data-print-invoice] *, :has([data-print-invoice])) {
+    display: none !important;
+  }
+
+  body:has([data-print-invoice]) :not(body):has([data-print-invoice]) {
+    display: block;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
 }

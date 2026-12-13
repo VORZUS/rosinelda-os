@@ -1,0 +1,92 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { ImageOff } from "lucide-react";
+
+interface ProductPhotoProps {
+  alt: string;
+  imageUrl: string | null;
+  assetId?: string | null;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
+  intrinsicWidth?: number | null;
+  intrinsicHeight?: number | null;
+  localContestPreview?: boolean;
+}
+
+export function ProductPhoto({
+  alt,
+  imageUrl,
+  assetId = null,
+  className,
+  sizes = "(max-width: 768px) 100vw, 50vw",
+  priority = false,
+  intrinsicWidth = null,
+  intrinsicHeight = null,
+  localContestPreview = false,
+}: ProductPhotoProps) {
+  const localPreview = localContestPreview && assetId !== null;
+  const localImageUrl = localPreview
+    ? `/api/contest-media/${encodeURIComponent(assetId)}?width=1280`
+    : null;
+  const currentSource = localImageUrl ?? imageUrl;
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const imageFailed = currentSource !== null && failedSource === currentSource;
+
+  return (
+    <div
+      className={`relative isolate overflow-hidden rounded-[1.25rem] bg-surface-muted ${className ?? ""}`}
+    >
+      {!imageFailed && localImageUrl && assetId ? (
+        <picture className="absolute inset-0 block size-full">
+          <source
+            sizes={sizes}
+            srcSet={[320, 640, 1280]
+              .map((width) => `/api/contest-media/${encodeURIComponent(assetId)}?width=${width} ${width}w`)
+              .join(", ")}
+            type="image/webp"
+          />
+          {/* This local-only endpoint serves manifest-approved responsive WebP variants. */}
+          <img
+            alt={alt}
+            className="absolute inset-0 size-full object-contain"
+            decoding="async"
+            fetchPriority={priority ? "high" : "auto"}
+            height={intrinsicHeight ?? 720}
+            loading={priority ? "eager" : "lazy"}
+            onError={() => setFailedSource(localImageUrl)}
+            sizes={sizes}
+            src={localImageUrl}
+            width={intrinsicWidth ?? 1280}
+          />
+        </picture>
+      ) : !imageFailed && imageUrl ? (
+        <Image
+          alt={alt}
+          className="object-cover"
+          fill
+          priority={priority}
+          sizes={sizes}
+          src={imageUrl}
+          onError={() => setFailedSource(imageUrl)}
+          unoptimized
+        />
+      ) : (
+        <div
+          aria-label={imageFailed ? "Fotografía no disponible" : "Fotografía oficial pendiente"}
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border bg-gradient-to-br from-surface-muted via-surface to-accent-soft/70 px-4 text-center text-muted"
+          role="img"
+        >
+          <span className="flex size-14 items-center justify-center rounded-2xl border border-border bg-surface/80 text-primary">
+            <ImageOff aria-hidden="true" size={23} />
+          </span>
+          <span className="text-xs font-medium leading-5">
+            {imageFailed ? "Fotografía no disponible" : "Fotografía oficial pendiente"}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
