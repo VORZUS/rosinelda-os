@@ -21,7 +21,7 @@ export function PublicFooter() {
           </Link>
         </div>
         <p className="text-xs leading-5 text-primary-foreground/75 md:max-w-52 md:text-right">
-          Elaboración artesanal en Ibarra.
+          Elaboración artesanal en Ibarra. Video conceptual de PAILO creado con IA.
         </p>
       </div>
     </footer>

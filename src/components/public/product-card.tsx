@@ -28,8 +28,7 @@ export function ProductCard({
     : documentedVideo ? contestProductMedia(product.id, "video") : undefined;
 
   return (
-    <article className="editorial-product group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
-      <ProductPreview source={video} title={product.name}>
+    <ProductPreview source={video} title={product.name} className="editorial-product group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
       <Link
         aria-label={`Ver ficha de ${product.name}`}
           className="block rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
@@ -44,7 +43,7 @@ export function ProductCard({
           intrinsicWidth={media?.photoWidth}
           localContestPreview={localContestPreview}
           responsiveSource={officialPhoto || frame ? contestProductMedia(product.id, frame && !officialPhoto ? "poster-640" : "photo-640") : undefined}
-          fit="contain"
+          fit="cover"
           responsiveWidths={frame && !officialPhoto ? [320, 640] : undefined}
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
         />
@@ -61,7 +60,6 @@ export function ProductCard({
           </div>
         </div>
       </Link>
-      </ProductPreview>
-    </article>
+    </ProductPreview>
   );
 }
