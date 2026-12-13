@@ -79,7 +79,7 @@ async function PublicHomeContent() {
             <SeasonHeadline />
             <p className="cinema-intro">Una tradición de Ibarra, servida copa a copa. Una vitrina cálida para descubrir nuestros sabores.</p>
             <div className="cinema-actions">
-              <Link className="cinema-cta" href="/catalogo">Ver la carta <ArrowRight aria-hidden="true" size={19} /></Link>
+              <Link className="cinema-cta" href="#catalogo">Ver la carta <ArrowRight aria-hidden="true" size={19} /></Link>
               <Link className="cinema-cta cinema-cta-outline" href="#historia">Nuestra historia</Link>
             </div>
           </div>
@@ -168,47 +168,22 @@ async function PublicHomeContent() {
       </section>
 
       <section
-        aria-labelledby="historia-title"
-        className="scroll-mt-24 bg-[#eee0cb]"
-        id="historia"
-      >
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-8 lg:py-24">
-          <FadeIn>
-            <p className="text-sm font-medium text-primary">
-              Una historia artesanal
-            </p>
-          </FadeIn>
-          <FadeIn delay={0.05}>
-            <h2
-              className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl"
-              id="historia-title"
-            >
-              El oficio de hacer una copa
-            </h2>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
-              La Rosinelda funciona en Ibarra desde 1988, según el portal turístico municipal. «De la paila a la copa» conecta la preparación artesanal con el momento de compartir un helado.
-            </p>
-          </FadeIn>
-        </div>
-      </section>
-
-      <section
         aria-labelledby="catalogo-title"
         className="scroll-mt-24 border-y border-border bg-surface"
         id="catalogo"
       >
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div className="evo-home-catalog space-y-6">
           <FadeIn>
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
-                <p className="text-sm font-medium text-primary">
-                  Selección visual
+                <p className="cinema-kicker">
+                  Nuestra vitrina
                 </p>
                 <h2
-                  className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                  className="evo-section-title"
                   id="catalogo-title"
                 >
-                  La carta en movimiento.
+                  La carta <em>en movimiento.</em>
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
                   {catalog.products.length} productos y{" "}
@@ -230,6 +205,31 @@ async function PublicHomeContent() {
               localContestPreview={localMedia}
               products={catalog.products}
             />
+          </FadeIn>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="historia-title"
+        className="scroll-mt-24 bg-[#eee0cb]"
+        id="historia"
+      >
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-8 lg:py-24">
+          <FadeIn>
+            <p className="text-sm font-medium text-primary">
+              Una historia artesanal
+            </p>
+          </FadeIn>
+          <FadeIn delay={0.05}>
+            <h2
+              className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl"
+              id="historia-title"
+            >
+              El oficio de hacer una copa
+            </h2>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
+              La Rosinelda funciona en Ibarra desde 1988, según el portal turístico municipal. «De la paila a la copa» conecta la preparación artesanal con el momento de compartir un helado.
+            </p>
           </FadeIn>
         </div>
       </section>
