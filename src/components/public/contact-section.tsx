@@ -2,7 +2,6 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { CatalogContact } from "@/lib/catalog/schema";
-import { EmptyState } from "@/components/ui/feedback";
 
 interface PublicContactSectionProps {
   contact: CatalogContact;
@@ -18,7 +17,13 @@ interface ContactEntry {
 export function PublicContactSection({
   contact,
 }: PublicContactSectionProps) {
-  const entries: ContactEntry[] = [];
+  const entries: ContactEntry[] = [
+    { icon: <MapPin aria-hidden="true" size={19} />, label: "Dirección publicada", value: "Bartolomé García 345 y Av. Teodoro Gómez · Ibarra" },
+    { icon: <Phone aria-hidden="true" size={19} />, label: "Teléfono fijo publicado", value: "+593 6 264 0108", href: "tel:+59362640108" },
+    { icon: <Phone aria-hidden="true" size={19} />, label: "Celular publicado", value: "099 257 9079", href: "tel:+593992579079" },
+    { icon: <MapPin aria-hidden="true" size={19} />, label: "Instagram", value: "@rosinelda_ec", href: "https://www.instagram.com/rosinelda_ec/" },
+    { icon: <MapPin aria-hidden="true" size={19} />, label: "Facebook", value: "La Rosinelda", href: "https://www.facebook.com/rosineldaec" },
+  ];
   const authorized = contact.publicationAuthorized === true;
 
   if (
@@ -80,29 +85,14 @@ export function PublicContactSection({
             Ubicación y contacto
           </h2>
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
-            {authorized
-              ? "Solo se muestran datos con autorización y vigencia operativa confirmadas."
-              : "La ubicación y los canales documentados siguen pendientes de confirmar en vigencia operativa y autorización de publicación. No mostramos sus valores."}
+            Consulta el <a className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-focus"
+              href="https://visitibarra.ec/servicios_detalle.php?id=148">directorio turístico de Ibarra</a> antes de tu visita.
+            Los horarios de atención no se publican en esta demostración.
           </p>
         </div>
 
         <div className="rounded-card border border-border bg-background p-3 sm:p-5">
-          {entries.length === 0 ? (
-            <EmptyState
-              description={
-                authorized
-                  ? "No hay datos autorizados y vigentes para mostrar."
-                  : "La información permanece oculta hasta confirmar su vigencia operativa y autorizar su publicación."
-              }
-              icon={<MapPin aria-hidden="true" size={21} />}
-              title={
-                authorized
-                  ? "No hay información publicada"
-                  : "Información pendiente de confirmar"
-              }
-            />
-          ) : (
-            <ul className="divide-y divide-border">
+          <ul className="divide-y divide-border">
               {entries.map((entry) => (
                 <li
                   className="flex items-start gap-4 py-4 first:pt-2 last:pb-2"
@@ -132,8 +122,7 @@ export function PublicContactSection({
                   </span>
                 </li>
               ))}
-            </ul>
-          )}
+          </ul>
         </div>
       </div>
     </section>

@@ -1,5 +1,7 @@
 "use client";
 
+import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
+
 import { useEffect, useRef, useState } from "react";
 import { Printer } from "lucide-react";
 
@@ -141,7 +143,8 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
   return (
     <Card data-print-invoice className="print:border-0 print:shadow-none">
       <CardHeader className="flex-row items-start justify-between gap-3">
-        <div>
+        <RosineldaLogo alt="La Rosinelda" className="size-12 shrink-0 object-contain" />
+        <div className="mr-auto">
           <CardTitle>
             {formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber)}
           </CardTitle>

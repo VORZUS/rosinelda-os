@@ -1,3 +1,4 @@
+import { contestProductMedia } from "@/lib/media/contest-release";
 import { Play } from "lucide-react";
 
 import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
@@ -8,23 +9,25 @@ export function ContestVideo({
   description,
   posterPhotoId,
   title,
+  releaseProductId,
 }: {
   assetId: string | null;
   description: string | null;
   posterPhotoId: string | null;
   title: string;
+  releaseProductId?: string;
 }) {
-  if (!assetId || !isLocalContestMediaEnabled()) return null;
-  const videoSource = `/api/contest-media/${encodeURIComponent(assetId)}`;
-  const poster = posterPhotoId
+  if (!releaseProductId && (!assetId || !isLocalContestMediaEnabled())) return null;
+  const videoSource = releaseProductId ? contestProductMedia(releaseProductId, "video") : `/api/contest-media/${encodeURIComponent(assetId ?? "")}`;
+  const poster = releaseProductId ? contestProductMedia(releaseProductId, "poster-640") : posterPhotoId
     ? `/api/contest-media/${encodeURIComponent(posterPhotoId)}?width=640`
     : undefined;
 
   return (
     <ContestVideoPlayer
-      key={assetId}
+      key={videoSource}
       description={description ?? "Video del producto disponible bajo demanda."}
-      descriptionId={`${assetId}-description`}
+      descriptionId={`${releaseProductId ?? assetId}-description`}
       poster={poster}
       source={videoSource}
       title={title}

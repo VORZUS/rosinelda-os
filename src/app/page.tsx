@@ -1,3 +1,5 @@
+import { ProductPhoto } from "@/components/public/product-photo";
+import { contestProductMedia } from "@/lib/media/contest-release";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, IceCreamBowl, Sparkles } from "lucide-react";
@@ -55,6 +57,9 @@ async function PublicHomeContent() {
     })(),
   ]);
 
+  const hero = catalog.products.find(product => product.id === "copa-rosinelda" &&
+    product.imageUrl === "/api/v1/media/vibe-copa-rosinelda");
+
   return (
     <PublicFrame>
       <section className="relative isolate overflow-hidden bg-surface text-foreground">
@@ -99,11 +104,17 @@ async function PublicHomeContent() {
           <FadeIn className="relative mx-auto w-full max-w-xl" delay={0.08}>
             <div className="relative rounded-[2rem] bg-info-soft p-4 sm:p-7">
               <div aria-hidden="true" className="absolute -right-3 -top-3 size-16 rounded-full border-[5px] border-caution-soft sm:-right-5 sm:-top-5 sm:size-24" />
+              {hero ? (
+                <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority
+                  className="aspect-[5/4] border-2 border-primary shadow-card"
+                  imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
+              ) : (
               <div aria-hidden="true" className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[1.5rem] border-2 border-primary bg-caution-soft shadow-card">
                 <div className="absolute size-[72%] rounded-full border-2 border-primary/25" />
                 <div className="absolute size-[56%] rounded-full bg-surface" />
                 <IceCreamBowl className="relative size-[42%] text-accent" strokeWidth={1.35} />
               </div>
+              )}
               <div className="absolute bottom-8 left-8 rounded-control border-2 border-primary bg-caution-soft px-4 py-3 text-xs font-bold leading-5 text-primary shadow-card sm:bottom-11 sm:left-11">
                 El placer de saborear · Ibarra
               </div>
@@ -158,7 +169,7 @@ async function PublicHomeContent() {
               El oficio detrás de cada copa
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
-              «De la paila a la copa» conecta la preparación artesanal con el momento de compartir un helado.
+              La Rosinelda funciona en Ibarra desde 1988, según el portal turístico municipal. «De la paila a la copa» conecta la preparación artesanal con el momento de compartir un helado.
             </p>
           </FadeIn>
         </div>

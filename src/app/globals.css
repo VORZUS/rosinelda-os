@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Open Sans";
+  src: url("/fonts/open-sans-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 :root {
   /* Organizer-confirmed VibeThon palette, 2026-12-11. */
   --ros-brown: #61340E;

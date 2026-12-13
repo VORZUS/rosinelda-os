@@ -1,0 +1,839 @@
+{
+  "brand": {
+    "assets": {
+      "logo": {
+        "type": "image/svg+xml",
+        "bytes": 98446,
+        "sha256": "a7f4aa949f9c23049c6b3f05e536a3e173463bdc3aa943bfc6d3cc87a3dd3bd7"
+      }
+    }
+  },
+  "copa-rosinelda": {
+    "photoAlt": "Copa alta de vidrio con porciones de helado y una fresa en la parte superior, sobre una mesa de madera.",
+    "videoDescription": "Copa alta de vidrio con porciones de helado y una fresa en la parte superior, sobre una mesa de madera.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 8334,
+        "sha256": "bc6b448958e0ffa5a41b54f4d5368a75f97ca29c5b7d69c103bc91ebda8c3866",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 21718,
+        "sha256": "0c2ca8b346690e5ad3d3fd1bb9d5902e6ecca657e8b6cc1db017e5cd2fe99d33",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 61114,
+        "sha256": "9928ef1503263ea578e7f6e342a1e5ed87016b294b6be466b2f136633ae32c33",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1235903,
+        "sha256": "f33d297d3d80f6725584da68be56fe7c7571eb5210a0d64233169285ffae233b",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 7542,
+        "sha256": "02e06ae90ea212eef32bef9aa855e3e2fca9ca8280892d89d757f324b19f366b",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 20712,
+        "sha256": "1b745c50238616ab28f4e028234e5bd4ef9059481e6da3e378c7c10202334088",
+        "width": 640
+      }
+    }
+  },
+  "copa-tropical": {
+    "photoAlt": "Primer plano de una copa con trozos de fruta y dos barquillos levantados.",
+    "videoDescription": "Copa alta con barquillos; la cámara pasa de la copa entera a la vista superior.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7736,
+        "sha256": "58d8a4b996e7b0d09d4a5eef82de7522dd4d8022f5a61406298fb462997c033b",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 20506,
+        "sha256": "fbddcc94ab01f1f4437ce077bee0b7f844d3a1c16d398f5de53203cff479c6ca",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 56502,
+        "sha256": "9de4ec981d320dcd3118b545e945b3cb66c74e0ea1f114fb26b372e7398dea4e",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1304114,
+        "sha256": "cd9739f486b540b163e975eef08d025af7b09804b1527fb4244f3dd11d66c192",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 8004,
+        "sha256": "e86cbec79da22f2511704134f81667bb71625eda2cbc9a1f9d85a12b696392aa",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 20526,
+        "sha256": "d6482cdbf83edf68051f993c37afe36145fea5fe8a6cfe61fafc7c795dddba7f",
+        "width": 640
+      }
+    }
+  },
+  "copa-amor": {
+    "photoAlt": "Copa de vidrio con bolas de helado de varios colores, trozos rojos de fruta y dos barquillos.",
+    "videoDescription": "Copa de vidrio con bolas de helado de varios colores, trozos rojos de fruta y dos barquillos.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7840,
+        "sha256": "7c5366d8fe5cc735c17dcc7cd71248ce07fa8dfbc604b2765860c8369b2e8fbf",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 20546,
+        "sha256": "e6086b542921cd500287038906cd8a500b743f2e1d1f09f1ede6c66197e4b816",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 56646,
+        "sha256": "556e3b279320fb8c9e0201ff12cdd3bb7b260d542601624eb2e0906ec4f75c1b",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1289764,
+        "sha256": "efcc2e66cf7bb1552810379ed8a6322f300873e97b1d58bc9fe6ad6cdef9a533",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 10024,
+        "sha256": "c9aff6d2730d64aa911898c44a65d5936cab7f286f5262460f58599b1ce09872",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 25502,
+        "sha256": "6c1d822682bed64c179afef3c2c88a0004f6b9a5c8cb6ab91f76b1a21b655d9a",
+        "width": 640
+      }
+    }
+  },
+  "copa-mix": {
+    "photoAlt": "Copa baja con bolas rosadas y claras, una fresa y un barquillo inclinado.",
+    "videoDescription": "Copa baja con bolas rosadas y claras, una fresa y un barquillo inclinado.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7714,
+        "sha256": "0ab628cdde995af1c97d331f41dfa50b6ec338c112a51c49d7e70869d320006b",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 21580,
+        "sha256": "c0449217edfb73e29db56b6367a313b0a5147f27fedf018836a20f4ceed38857",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 61618,
+        "sha256": "1af1f23fc096c174e3a2aeb0e7f41008c0c983c0db8aabca2b30f146a4945148",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1325283,
+        "sha256": "7125e7d3f59e93f20f4d698efc72d2f25d60503d5df4913561d0adb8e21788f5",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 8896,
+        "sha256": "ecf3c56d94587f9b832dfd33e0531a33e8a02c7848620edb5014ce839b889248",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 23168,
+        "sha256": "f910bac3b2fa1fbe353d013a4d3734523d1de354e85ebe701999a99724f899ed",
+        "width": 640
+      }
+    }
+  },
+  "copa-payaso": {
+    "photoAlt": "Copa con una cara de ojos verdes, un cono invertido como sombrero y dos barquillos.",
+    "videoDescription": "Copa con una cara de ojos verdes, un cono invertido como sombrero y dos barquillos.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7878,
+        "sha256": "19a654c212eec8f189593074dd536d3486726355d4815afcd1fcc1b8a8ab3bdd",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 20080,
+        "sha256": "0c2f41c9566a400351b7873143404e3463aa48605c6a0b1eceb9a0d355d5b7b9",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 56570,
+        "sha256": "22fb81b432a8280ae63f0a70d65b614aca0c48913fae5e70484fff880ac40492",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1179119,
+        "sha256": "64700fc939be1a9de57aed08fd669988a53d330fe2511ae87907591533e6cfa0",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 8314,
+        "sha256": "80eb301846ddb9f3472aa94e7f7c1f698c2284969e3a68aab2c424016e8d9ba7",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 20784,
+        "sha256": "c5b8fac081024006967fc5ac353a624b02ba8fc83d4f843ac206b6c346fdfaa1",
+        "width": 640
+      }
+    }
+  },
+  "banana-split": {
+    "photoAlt": "Tres bolas de helado alineadas en una fuente ovalada de vidrio con franjas rojas.",
+    "videoDescription": "Tres bolas de helado alineadas en una fuente ovalada de vidrio con franjas rojas.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7722,
+        "sha256": "7a846352b59dc7385db586349d8296d32141f7145b519c12f9836b77bf0c06ce",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 21204,
+        "sha256": "fb8a85a997c86c4f25de72ff97dabd7304ea4142b70ac13c9d5db5ad48c23049",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 55638,
+        "sha256": "87544e930272e5dc7572feeea437a111c06c788523c8a5fd85efa63a7817fbc9",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1423278,
+        "sha256": "9b4d88bc7f961dd673ffe0765b098958a787b37ae59dadef558d71e2d1629b42",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 8404,
+        "sha256": "b6dc4b991b2cd804d5cdc5c9aa0aa2a4532dac46a25cf3b1a06f344e9c976c1d",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 21230,
+        "sha256": "ac53d79050a7fd015e9b02168dee02375b2a975df1638cab31c7915c3d6aec26",
+        "width": 640
+      }
+    }
+  },
+  "fresas-con-crema": {
+    "photoAlt": "Copa de vidrio con capas claras y rojas, coronada con trozos de fresa.",
+    "videoDescription": "Copa de vidrio con capas claras y rojas, coronada con trozos de fresa.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7506,
+        "sha256": "34bab1a5d374fcb01ceea26a4678818ffcbfe3ef058d89713f4a16f06d4ad39d",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 20592,
+        "sha256": "93c48738657c958f2637f0e5eec2ee527cddf9d6208b830d07841521ff9680f2",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 58356,
+        "sha256": "743501f4af90723a80f241c54e84219e80ab8ee50aa2586ffff2080aa0ef2194",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1274537,
+        "sha256": "f959061c05ead6a5d2887c6c789543fd1f3afd44216f7420efc4f5aeed288d1a",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 8024,
+        "sha256": "a75bebccbd1a2994541005d87a295ec570a653e0166b5b07e9d0083b951c1852",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 21896,
+        "sha256": "228a6a0019b5eb3311136d53c93fa0210def41b0dadafe328168bcaaf811f5aa",
+        "width": 640
+      }
+    }
+  },
+  "duraznos-con-crema": {
+    "photoAlt": "Copa de borde ondulado con trozos amarillos y cubierta blanca, junto a una cuchara.",
+    "videoDescription": "Copa de borde ondulado con trozos amarillos y cubierta blanca, junto a una cuchara.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 8052,
+        "sha256": "fe45c9f3cb35803a205ad62acb43809c83ba9b44e9864edab461c59b5ff37783",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 20886,
+        "sha256": "2b2be61fcf7783e17e341df03a9e0409ce60f99e02520c176e923950b201c7d6",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 55080,
+        "sha256": "aeef33c7918f95f32ec6eefaee0f1ddc055af8dd313ad45efd4105b9e14eef7d",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1255958,
+        "sha256": "f018d15b5731a290c1188b5ddc6047912d09c1dcbf3532b6801d935812d50bdc",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 8022,
+        "sha256": "b64e4c34fe2cb4453d8aba4b328683dc0a3a156cbd202828573e0923433c736a",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 20412,
+        "sha256": "4d6df08d5e08684ecdc85899ee6ef74b78e475964bf73231aa042100f312035d",
+        "width": 640
+      }
+    }
+  },
+  "ensalada-de-frutas": {
+    "photoAlt": "Cuenco de vidrio con fruta en capas y fresas encima, sobre plato blanco.",
+    "videoDescription": "Cuenco de vidrio con fruta en capas y fresas encima, sobre plato blanco.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 10252,
+        "sha256": "1f79e6edb02a9254f3886b8c6914629ef4af6225b8d65b46f646940793a54bf8",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 29752,
+        "sha256": "b8021206e56cedfbc1bc40fa037735881093f95cb7f6a5b6c74b53d902194cbe",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 88572,
+        "sha256": "285bb068c46d0829caaf027065fa85bf5640c4db9086433522ccd454a921e1b2",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1198407,
+        "sha256": "cce2eb1048c24245ca62497209a7cefa18cae1d49a52c8dceb70953c95bedff3",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 9464,
+        "sha256": "46c4110329b7cc4ac24de6d74ff3c69de0492c6c4a16c01a112091c7a568af4f",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 27190,
+        "sha256": "4157694a6bf4449315ff690486e94e399073b6da7c1243aa49625a0fdc63487b",
+        "width": 640
+      }
+    }
+  },
+  "copa-frisky": {
+    "photoAlt": "Copa estrecha de vidrio, con capas rojas y claras y una bola rosada en la parte superior.",
+    "videoDescription": "Copa estrecha de vidrio, con capas rojas y claras y una bola rosada en la parte superior.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7138,
+        "sha256": "3bb120fc14aa0abc0037cc6057b2ff07fbc3aa5344b49a9bf758843dbb3f5705",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 18626,
+        "sha256": "5c89de3798243db294b580949c0e1be0b10b0baabc9ac7285888b96d28de8d82",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 50460,
+        "sha256": "51c61e356c4fc0d4327ec1b40ad70379ee778ecb5ed20e2500e35449c0be1c0c",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1161087,
+        "sha256": "9d3942bb1a29450ff9c48401295d95487c386ccd5159b8e1fb9a634dc29865ce",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 7764,
+        "sha256": "5d7adde4df676e18b9f15bd7c109d9dff923dfc1512aacd05ee2e4b437e8ec37",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 19782,
+        "sha256": "22207d4385e6a208eddd0e860196147b6391344f16917bb9d441af9d7b4dc1a1",
+        "width": 640
+      }
+    }
+  },
+  "frozen-de-sabores": {
+    "photoAlt": "Dos jarras de vidrio con bebidas cremosas y trazos oscuros dentro del vaso.",
+    "videoDescription": "Dos jarras de vidrio con bebidas cremosas y trazos oscuros dentro del vaso.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 8698,
+        "sha256": "226fc3823867e03af2de93379f8a0f54e0c3b1ecbd51505525d6bd546ec9926a",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 23224,
+        "sha256": "3a7afbb5ca60abddbc414fc58223ac7e0356c687bd94401af1006b3da0841f33",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 62746,
+        "sha256": "dae8f459b774815657879a4472bc31980acc846cab75ef5b0964d0447bc6842a",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 779895,
+        "sha256": "d1f3c9632d869d1eb1397b5ef93834527d17d59890be1f5b86ca5d5800607903",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 6708,
+        "sha256": "d5536c3f5752254be70dfbebc6ba72ee5b92917e4e9f9f4fb82fe9469865dc11",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 16476,
+        "sha256": "3c8c64cd4a768eb3ef5facd5add6fff1c62dff1d2e554fa5228bb0b5c9c76403",
+        "width": 640
+      }
+    }
+  },
+  "granizados-de-sabores": {
+    "photoAlt": "Granizado azul y morado en una copa alta, sobre un plato metálico.",
+    "videoDescription": "Granizado azul y morado en una copa alta, sobre un plato metálico.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7792,
+        "sha256": "6dce8fce8159ef899a0eb3f7c9cc5a8180dd231dbe607b4594373ae832778b25",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 20232,
+        "sha256": "7a4fc4a676ca9c563a5044699ca1915ca304f9df64c465e4f0c014dc1c57d1c2",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 57112,
+        "sha256": "0d6132f9f211691f4ac40729b44c21ea779ce8dca19921f7afad52c2323915b1",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1223661,
+        "sha256": "51b7835d76774e94abf31417763960d97c3a07742806842412c07dd6d9d9000d",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 8666,
+        "sha256": "f75aeee2d11102433a5e4a5d02ab0c8c4a930215b82cb9ddeb1a03e16db9e23d",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 21996,
+        "sha256": "e894124291076369610e16f22453625f08d61eb2f2c02e661df3d32a5ced28d3",
+        "width": 640
+      }
+    }
+  },
+  "granizado-natural": {
+    "photoAlt": null,
+    "videoDescription": "Jarra de granizado rosado con trozos de fresa en el borde, sobre un plato metálico.",
+    "assets": {
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1225460,
+        "sha256": "e3ef4dfdd18637359bf495e8bf907376b0382257a326dcb5e8eceb02fa383a90",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 9098,
+        "sha256": "cd75c670df5defc868942899a9522d179ef99aba57690abdf6c6d9ec0e947248",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 22978,
+        "sha256": "470608a9faec8ff959821fd525794aee66f7df7e9357110bd055e0a14ad7db73",
+        "width": 640
+      }
+    }
+  },
+  "helados-de-palo": {
+    "photoAlt": "Tres helados de diferentes colores en una bandeja rectangular, con sus palitos hacia arriba.",
+    "videoDescription": "Tres helados con palito sobre una bandeja blanca; un acercamiento muestra sus superficies y capas.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 6890,
+        "sha256": "e4199bedd6e7f2ceaa8b4fe4e7ed3b45a4f97df380c250aab5bcc9e6ee2bfd4a",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 18604,
+        "sha256": "d34e855fd237f9704f7602c556c5f2974dc3dea43236b163239d12a5230e43de",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 58892,
+        "sha256": "65bb2151eb93b02c56fe397fdeff66f6e905c268de2152748ca51bfa989c2e61",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1169889,
+        "sha256": "95071d8020f29d1e59c07e42b9f390d03e682b9c48111a48d79cbed8b9e1a7e7",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 6078,
+        "sha256": "af95235884a69b672c9721bf68afb5476123fbef2b134d1ac43aa0e7824506d9",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 15728,
+        "sha256": "ead51d4fb0357651c11f529230dce8ab6bb8fdf7d2bcbe9149e9d2e1350953fc",
+        "width": 640
+      }
+    }
+  },
+  "sanduches": {
+    "photoAlt": "Dos mitades de sánduche en un plato con láminas doradas al lado.",
+    "videoDescription": "Dos mitades de sánduche en un plato con láminas doradas al lado.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 9864,
+        "sha256": "a2c29e6d79bc5ae7ea7fc6bd44ccdfe4ec3c97561a51d13846e14b5473d06e92",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 26086,
+        "sha256": "58d2ba725ce10c61e16a989f5c4a03794649f3dccd7b1e428b39a0a0f83d1b57",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 71492,
+        "sha256": "e0e8c9f6353d2eccdf23a206f22673770a19a917a866ccdd8bd1438dec828ff7",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1309286,
+        "sha256": "6d4199669517ed14a148aafb503be9fcaae88aac576baea688f2ccde11997c96",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 10476,
+        "sha256": "6c66ee4925c7b3277610cd013f62844bc53774f10bbe078be0c97adf934ca5ac",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 26020,
+        "sha256": "d41617fe67923fe787ab493355a6301cd4ef409d96e631c78f2696bafa896f79",
+        "width": 640
+      }
+    }
+  },
+  "crepes": {
+    "photoAlt": "Crepe doblada con fresas, arándanos y una bola clara de helado en el plato.",
+    "videoDescription": "Crepe doblada con fresas, arándanos y una bola clara de helado en el plato.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 10298,
+        "sha256": "fc52203e37d0e421645972e836e45180b98216a26ad586edaff3a4b8b1632851",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 32152,
+        "sha256": "458fd26fe68c263407d10b2f7be5453860dd2a0fed79399e61d6c58f307f3199",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 103670,
+        "sha256": "c0ed9c039bf71d77073d71724e4127a961f4c3c6696078bbfa4642553543124a",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1402720,
+        "sha256": "32d1b608ff42587faffe920404cb330eaa020c7cf430942b3e5061c3227df6fb",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 9192,
+        "sha256": "c4bc8c9afd68b77f83a9815b3dc832eea56c81f9be756c7f5aa1d1604b5fdcc4",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 23104,
+        "sha256": "e4a2d889372846fefc06a8f3de70154e16f04d981c6abbdd6dd929a4ac395993",
+        "width": 640
+      }
+    }
+  },
+  "waffles": {
+    "photoAlt": "Waffles en un plato blanco, con fruta cortada y una bola de helado encima.",
+    "videoDescription": "Plato con waffles, una bola clara de helado y fruta; se ve de lado y desde arriba.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 7742,
+        "sha256": "02403c7ba6e9fe8f6a96ddc42d0619f1fc7bdb50d8e17c04b9ba08fa12cb560f",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 20856,
+        "sha256": "2ccfc0ae7b1a53e80af86cf86c5a8045f2471b92df4c3576075f8763145cf341",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 55578,
+        "sha256": "bdb9064dfa946ac4f80b4a8c9ed8abdd6036589cfdb0bd22d101d14bfff047f0",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1099570,
+        "sha256": "3ed00703d29d5d77d76bca21fd413fe4300b716c53435756ec28fbe369281e7a",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 7222,
+        "sha256": "f4d7bbb75893cb18bf87e9bb7cc73922d2a3bf914069e674c1a596a7e3af8f79",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 17698,
+        "sha256": "1cedf6a1dd7848f53e91a845446f12086621414343af8602707a9e5e78fb1401",
+        "width": 640
+      }
+    }
+  },
+  "desayuno": {
+    "photoAlt": "Bandeja con croissant, huevos revueltos y vasos de bebida.",
+    "videoDescription": "Bandeja con croissant, huevos revueltos y vasos de bebida.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 11352,
+        "sha256": "b5260f449d68d59578a6bb8d85f1c0d3d5a634c2383355b37ed031c4e61d1aad",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 28844,
+        "sha256": "641e7044ac61e703545ce5a2072a48de98af49d94fe19ba7b2ca36647b1a5e14",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 74648,
+        "sha256": "e084773b4be5af290a130d5a62c7d1bef04875c7503a9b31f03fb7b667e29b95",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1407619,
+        "sha256": "a1b0acc3b2e42d9eecb150f5d103fddab1c1ebd6ca5a42e331c26cacb19e00c9",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 10460,
+        "sha256": "0b2e8f9178dc373b6a5611d56d1e5a027479f2147d04391ac74ddffaffe6f498",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 27004,
+        "sha256": "1e91a5f56df35640596c4a52f458b22ea3c6a4a40356a8aaf157664f53bea91e",
+        "width": 640
+      }
+    }
+  },
+  "affogato": {
+    "photoAlt": "Vaso de café sobre un plato cuadrado, junto a una jarra blanca y granos de café.",
+    "videoDescription": null,
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 9832,
+        "sha256": "97c2f03b4c29c14ff5ea211540b9b5dcf75c3c82a7ea1687e9647ffb17e7d77a",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 26052,
+        "sha256": "1a63b958bc70d63bf835bba0f19b5be916a13c61a7db67155dfa45ddaff981a5",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 70026,
+        "sha256": "043ddc80fe77a074c5952d21f392cfe06e6c67f67fc29973a07a3907f58f4081",
+        "width": 1280
+      }
+    }
+  },
+  "latte-frio": {
+    "photoAlt": "Bebida color café claro en una copa de vidrio, con una cuchara sobre la mesa.",
+    "videoDescription": "Bebida color café claro en una copa de vidrio, con una cuchara sobre la mesa.",
+    "assets": {
+      "photo-320": {
+        "type": "image/webp",
+        "bytes": 6396,
+        "sha256": "2a09b366430569afead4209f35385700d8fd8e55435b319d05b86327ca242117",
+        "width": 320
+      },
+      "photo-640": {
+        "type": "image/webp",
+        "bytes": 15632,
+        "sha256": "9cbb836529e1b376edea9304851e3ad070ef62e34ee3f9e1ec74cd42555a5d6c",
+        "width": 640
+      },
+      "photo-1280": {
+        "type": "image/webp",
+        "bytes": 41600,
+        "sha256": "4515feb3c3923bdfe85163121133e7a611b10152971ac804ba703d52b8b04bde",
+        "width": 1280
+      },
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1073295,
+        "sha256": "0fa77cea38cd3d0c7a65b0bf801005f34520c6af6053482b40e9431d753d3896",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 7616,
+        "sha256": "e1292823669378edc79763630650699e8df5ad15dcfc19938d8836fec4403986",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 19350,
+        "sha256": "6a43b9d6fce3f834d571314689576db635c3be785eba98b5b93092bd5261adb5",
+        "width": 640
+      }
+    }
+  },
+  "mocaccino": {
+    "photoAlt": null,
+    "videoDescription": "Taza de vidrio con mocaccino; un plano cercano muestra el dibujo circular sobre la espuma.",
+    "assets": {
+      "video": {
+        "type": "video/mp4",
+        "bytes": 1200721,
+        "sha256": "4a79b4d163446fd7c314f4153ba1a0e49c7d4fdd1068bd36d577dadc100a3a8b",
+        "width": 1280
+      },
+      "poster-320": {
+        "type": "image/webp",
+        "bytes": 9972,
+        "sha256": "cec1e99397fa287750292a022ffc4a72ca17e1641bbdd3892d72a5721e738298",
+        "width": 320
+      },
+      "poster-640": {
+        "type": "image/webp",
+        "bytes": 25746,
+        "sha256": "c38daf3e50fd9a44ca1c9c698eabb8ddbf8d8d3dd9f799369ab48d1a0defa310",
+        "width": 640
+      }
+    }
+  }
+}
