@@ -7,12 +7,13 @@ import { Check, IceCreamBowl, Minus, Plus, ShoppingBag, Trash2, X } from "lucide
 import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 import { fetchCsrfToken } from "@/lib/auth/csrf";
 import { expressCode } from "@/lib/express";
-import { changeQuantity, estimateCart, expressTrigger, makeTicketDocument, readCart, submissionKey, type CartLine, type CartProduct, type RequestKey } from "@/lib/express-cart";
+import { changeQuantity, estimateCart, expressTrigger, makeTicketDocument, mergeExpressHistory, readCart, submissionKey, type CartLine, type CartProduct, type RequestKey } from "@/lib/express-cart";
 
 import { expressEndpoint, orderStatusText, useExpressStatus, type OrderStatus } from "./use-express-status";
 const CART_KEY = "rosinelda:express:cart:v1";
 const TICKET_KEY = "rosinelda:express:ticket:v1";
-const HIDDEN_TICKET_KEY = "rosinelda:express:ticket-hidden:v1";
+const HISTORY_KEY = "rosinelda:express:history:v1";
+const TRACKING_KEY = "rosinelda:express:tracking:v1";
 const REQUEST_KEY = "rosinelda:express:request:v1";
 const money = new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" });
 const usd = (value: number) => money.format(value / 100);
@@ -44,7 +45,7 @@ function parseStored<T>(key: string): T | undefined {
 }
 
 function isTicket(value: Ticket | undefined): value is Ticket {
-  return !!(value && expressCode.test(value.code) && Number.isFinite(value.expiresAt) &&
+  return !!(value && typeof value.code === "string" && expressCode.test(value.code) && Number.isFinite(value.expiresAt) &&
     typeof value.qr === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value.qr) &&
     value.quote && [value.quote.subtotalCents, value.quote.vatCents, value.quote.totalCents].every(Number.isSafeInteger) &&
     Array.isArray(value.quote.lines) && value.quote.lines.every(line => typeof line?.name === "string" && Number.isSafeInteger(line.quantity)));
@@ -55,17 +56,34 @@ function lastTicket() {
   return isTicket(value) ? value : undefined;
 }
 
-export function storedTicketCode() { return lastTicket()?.code ?? ""; }
+function readHistory() {
+  const saved = parseStored<Ticket[]>(HISTORY_KEY);
+  const tickets = Array.isArray(saved) ? saved.slice(0, 30).filter(isTicket) : [];
+  const legacy = lastTicket();
+  return mergeExpressHistory(tickets, legacy && !tickets.some(ticket => ticket.code === legacy.code) ? legacy : undefined);
+}
 
-type Context = { enabled: boolean; cart: CartLine[]; count: number; ticket: Ticket | undefined;
+export function storedTicketCode() {
+  const selected = parseStored<string>(TRACKING_KEY);
+  return typeof selected === "string" && expressCode.test(selected) ? selected : readHistory()[0]?.code ?? "";
+}
+
+function orderTrigger(cartCount: number, ticketCount: number) {
+  if (cartCount || !ticketCount) return { ...expressTrigger(cartCount), unit: cartCount === 1 ? "unidad" : "unidades" };
+  const unit = ticketCount === 1 ? "pedido" : "pedidos";
+  return { label: "Mis pedidos", count: ticketCount, unit, ariaLabel: `Mis pedidos · ${ticketCount} ${unit}` };
+}
+
+type Context = { enabled: boolean; cart: CartLine[]; count: number; ticketCount: number;
   busy: boolean; uncertain: boolean; open: () => void; change: (product: CartProduct, delta: number) => void };
 const ExpressContext = createContext<Context | null>(null);
 
 export function ExpressProvider({children}: {children: ReactNode}) {
   const [availability, setAvailability] = useState<Availability>();
   const [cart, setCart] = useState(() => readCart(stored(CART_KEY)));
-  const [ticket, setTicket] = useState(lastTicket);
-  const [hiddenTicket, setHiddenTicket] = useState(() => parseStored<string>(HIDDEN_TICKET_KEY));
+  const [history, setHistory] = useState(readHistory);
+  const [selectedCode, setSelectedCode] = useState<string>();
+  const [showHistory, setShowHistory] = useState(false);
   const [pending, setPending] = useState(() => parseStored<Pending>(REQUEST_KEY));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -88,14 +106,16 @@ export function ExpressProvider({children}: {children: ReactNode}) {
     return () => abort.abort();
   }, []);
 
-  const visibleTicket = ticket?.code === hiddenTicket ? undefined : ticket;
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
-  const trigger = expressTrigger(count, visibleTicket);
+  const trigger = orderTrigger(count, history.length);
+  const seeHistory = history.length > 0 && (showHistory || count === 0);
+  const selected = history.find(ticket => ticket.code === selectedCode) ?? (history.length === 1 ? history[0] : undefined);
   const estimate = availability ? estimateCart(cart, availability.vatBps) : null;
 
   function open() {
     if (dialog.current && !dialog.current.open) {
       dialog.current.showModal();
+      setShowHistory(count === 0);
       setDrawerOpen(true);
     }
   }
@@ -142,13 +162,16 @@ export function ExpressProvider({children}: {children: ReactNode}) {
       }
       if (!isTicket(result.data)) throw new Error("No llegó el ticket completo. Reintenta el mismo pedido.");
       const next = result.data;
+      const updated = mergeExpressHistory(readHistory(), next);
+      store(HISTORY_KEY, updated);
       store(TICKET_KEY, next);
-      store(HIDDEN_TICKET_KEY, undefined);
-      setHiddenTicket(undefined);
+      store(TRACKING_KEY, next.code);
+      setHistory(updated);
+      setSelectedCode(next.code);
+      setShowHistory(true);
       store(CART_KEY, []);
       store(REQUEST_KEY, undefined);
       cartRef.current = [];
-      setTicket(next);
       setCart([]);
       setPending(undefined);
       setAnnouncement("Ticket generado. Presenta el código en caja.");
@@ -162,13 +185,13 @@ export function ExpressProvider({children}: {children: ReactNode}) {
     }
   }
 
-  return <ExpressContext.Provider value={{enabled: !!availability, cart, count, ticket: visibleTicket, busy, uncertain: !!pending?.uncertain, open, change}}>
+  return <ExpressContext.Provider value={{enabled: !!availability, cart, count, ticketCount: history.length, busy, uncertain: !!pending?.uncertain, open, change}}>
     {children}
     {availability && <>
       <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
-      {(count > 0 || visibleTicket) && <div className="express-mobile-wrap">
+      {(count > 0 || history.length > 0) && <div className="express-mobile-wrap">
         <div className="express-mobile-bar">
-          <div className="min-w-0"><strong>{`${trigger.count} ${trigger.count === 1 ? "unidad" : "unidades"}`}</strong>
+          <div className="min-w-0"><strong>{`${trigger.count} ${trigger.unit}`}</strong>
             {estimate && <small className="block text-muted">{usd(estimate.totalCents)} estimado</small>}</div>
           <button type="button" className="express-button express-primary" aria-haspopup="dialog" onClick={open}>{trigger.label}</button>
         </div>
@@ -176,16 +199,32 @@ export function ExpressProvider({children}: {children: ReactNode}) {
       <dialog className="express-drawer" ref={dialog} onClose={() => setDrawerOpen(false)} aria-labelledby="express-drawer-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="express-drawer-content">
           <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
-            <div><p className="express-kicker">LA ROSINELDA EXPRESS</p><h2 id="express-drawer-title" className="text-2xl font-bold">Mi pedido</h2></div>
+            <div><p className="express-kicker">LA ROSINELDA EXPRESS</p><h2 id="express-drawer-title" className="text-2xl font-bold">{seeHistory ? "Mis pedidos" : "Mi pedido"}</h2></div>
             <button type="button" className="express-button express-icon" aria-label="Cerrar pedido" onClick={() => dialog.current?.close()}><X aria-hidden="true" size={20}/></button>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-7">
-            {visibleTicket && count === 0 ? <DigitalTicket key={visibleTicket.code} order={visibleTicket} active={drawerOpen} onNew={() => {
-              store(HIDDEN_TICKET_KEY, visibleTicket.code);
-              setHiddenTicket(visibleTicket.code);
-              setError("");
-              dialog.current?.close();
-            }} /> : cart.length === 0 ? <div className="py-12 text-center text-muted">
+            {history.length > 0 && count > 0 && <button type="button" className="express-button mb-3" onClick={() => setShowHistory(!seeHistory)}>
+              {seeHistory ? "Volver al carrito" : `Ver mis pedidos (${history.length})`}
+            </button>}
+            {seeHistory ? <div className="space-y-3">
+              {history.length > 1 && <ul aria-label="Pedidos guardados en esta pestaña" className="grid gap-1.5">
+                {history.map(ticket => {
+                  const units = ticket.quote.lines.reduce((sum, line) => sum + line.quantity, 0);
+                  return <li key={ticket.code}><button type="button" className="express-button w-full justify-between"
+                    aria-pressed={selected?.code === ticket.code} onClick={() => setSelectedCode(ticket.code === selected?.code ? undefined : ticket.code)}>
+                    <strong>{ticket.orderNumber ? `Orden #${ticket.orderNumber}` : `Ticket …${ticket.code.slice(-4)}`}</strong>
+                    <span>{units} {units === 1 ? "unidad" : "unidades"} · {usd(ticket.quote.totalCents)}</span>
+                  </button></li>;
+                })}
+              </ul>}
+              {selected && <DigitalTicket key={selected.code} order={selected} active={drawerOpen} onNew={() => {
+                setSelectedCode(undefined);
+                setShowHistory(false);
+                setError("");
+                dialog.current?.close();
+              }} />}
+              <p className="text-xs text-muted">Guardados en esta pestaña. <Link href="/pedido" className="underline">Consultar otro pedido con su código</Link></p>
+            </div> : cart.length === 0 ? <div className="py-12 text-center text-muted">
               <ShoppingBag className="mx-auto mb-4" aria-hidden="true"/>
               <p>Tu carrito está vacío. Elige algo rico en la carta.</p>
               <button type="button" className="express-button mt-4" onClick={() => dialog.current?.close()}>Seguir explorando</button>
@@ -207,7 +246,7 @@ export function ExpressProvider({children}: {children: ReactNode}) {
               </li>)}
             </ul>}
           </div>
-          {count > 0 && <footer className="express-checkout shrink-0 space-y-2 border-t border-border px-5 pt-3 sm:px-7">
+          {count > 0 && !seeHistory && <footer className="express-checkout shrink-0 space-y-2 border-t border-border px-5 pt-3 sm:px-7">
             {estimate && <PriceBreakdown totals={{subtotalCents: estimate.subtotalCents, vatCents: estimate.taxCents, totalCents: estimate.totalCents}} estimated/>}
             {pending?.uncertain && <p className="text-xs text-muted">Para no imprimir un pedido duplicado, confirma primero el intento anterior.</p>}
             {error && <p role="alert" className="text-sm">{error}</p>}
@@ -223,7 +262,7 @@ export function ExpressProvider({children}: {children: ReactNode}) {
 export function ExpressCartTrigger() {
   const state = useContext(ExpressContext);
   if (!state?.enabled) return null;
-  const trigger = expressTrigger(state.count, state.ticket);
+  const trigger = orderTrigger(state.count, state.ticketCount);
   return <button type="button" onClick={state.open} aria-haspopup="dialog" aria-label={trigger.ariaLabel} title={trigger.ariaLabel} className="express-button express-icon express-desktop-cart">
     <ShoppingBag size={19} aria-hidden="true"/><span className="express-cart-count">{trigger.count}</span>
   </button>;
@@ -330,7 +369,7 @@ function DigitalTicket({order, active, onNew}: {order: Ticket; active: boolean; 
         try { await navigator.clipboard.writeText(order.code); setCopy("Código copiado."); }
         catch { setCopy("No se pudo copiar. Selecciona el código del ticket."); }
       }}>Copiar código</button>
-      <Link className="express-button express-primary" href="/pedido">Consultar seguimiento</Link>
+      <Link className="express-button express-primary" href="/pedido" onClick={() => store(TRACKING_KEY, order.code)}>Consultar seguimiento</Link>
       <button type="button" className="express-button" onClick={onNew}>Nuevo pedido</button>
       <span className="w-full text-xs text-muted" role="status">{copy}</span>
     </div>

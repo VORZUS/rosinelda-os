@@ -78,3 +78,12 @@ export function expressTrigger(cartCount: number, ticket?: {quote: {lines: {quan
   const label = cartCount === 0 && ticket ? "Ver ticket" : "Ver mi pedido";
   return {label, count, ariaLabel: `${label} · ${count} ${count === 1 ? "unidad" : "unidades"}`};
 }
+
+export function mergeExpressHistory<T extends {code: string}>(tickets: readonly T[], newest?: T): T[] {
+  const seen = new Set<string>();
+  return (newest ? [newest, ...tickets] : tickets).filter(ticket => {
+    if (seen.size >= 30 || seen.has(ticket.code)) return false;
+    seen.add(ticket.code);
+    return true;
+  });
+}
