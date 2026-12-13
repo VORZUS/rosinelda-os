@@ -28,9 +28,7 @@ export default function CatalogPage() {
               Catálogo
             </h1>
             <p className="mt-3 text-sm leading-6 text-muted sm:text-base">
-              Busca productos y filtra por categoría. Cada ficha distingue los
-              datos documentados, los datos manuales y la información pendiente
-              de confirmación.
+              Encuentra tu próxima copa, bebida o antojo.
             </p>
           </div>
         </FadeIn>

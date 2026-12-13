@@ -15,6 +15,7 @@ interface ProductPhotoProps {
   intrinsicHeight?: number | null;
   localContestPreview?: boolean;
   responsiveSource?: string;
+  responsiveWidths?: readonly number[];
 }
 
 export function ProductPhoto({
@@ -28,13 +29,14 @@ export function ProductPhoto({
   intrinsicHeight = null,
   localContestPreview = false,
   responsiveSource,
+  responsiveWidths = [320, 640, 1280],
 }: ProductPhotoProps) {
   const localPreview = localContestPreview && assetId !== null;
   const localImageUrl = localPreview
     ? `/api/contest-media/${encodeURIComponent(assetId)}?width=1280`
     : null;
   const currentSource = localImageUrl ?? responsiveSource ?? imageUrl;
-  const responsiveSet = responsiveSource ? [320, 640, 1280].map(width => responsiveSource.replace(/640$/, String(width)) + " " + width + "w").join(", ") : null;
+  const responsiveSet = responsiveSource ? responsiveWidths.map(width => responsiveSource.replace(/640$/, String(width)) + " " + width + "w").join(", ") : null;
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const imageFailed = currentSource !== null && failedSource === currentSource;
 
@@ -83,7 +85,7 @@ export function ProductPhoto({
         />
       ) : (
         <div
-          aria-label={imageFailed ? "Fotografía no disponible" : "Fotografía oficial pendiente"}
+          aria-label={imageFailed ? "Fotografía no disponible" : "Imagen no disponible"}
           className="absolute inset-0 flex flex-col items-center justify-center gap-3 border border-dashed border-border bg-gradient-to-br from-surface-muted via-surface to-accent-soft/70 px-4 text-center text-muted"
           role="img"
         >
@@ -91,7 +93,7 @@ export function ProductPhoto({
             <ImageOff aria-hidden="true" size={23} />
           </span>
           <span className="text-xs font-medium leading-5">
-            {imageFailed ? "Fotografía no disponible" : "Fotografía oficial pendiente"}
+            {imageFailed ? "Fotografía no disponible" : "Imagen no disponible"}
           </span>
         </div>
       )}

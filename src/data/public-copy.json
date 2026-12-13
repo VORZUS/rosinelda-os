@@ -1,0 +1,26 @@
+{
+  "notice": "Demostración del VibeThon: precios y existencias ilustrativos. Los pagos son simulados.",
+  "descriptions": {
+    "copa-rosinelda": "La copa que lleva nuestro nombre, coronada con una fresa.",
+    "copa-tropical": "Una copa de helado con fruta y dos barquillos.",
+    "copa-amor": "Bolas de helado de varios colores y dos barquillos.",
+    "copa-mix": "Una copa de helado en tonos rosados y claros, con fresa y barquillo.",
+    "copa-payaso": "Un cono invertido hace de sombrero en esta copa con cara de payaso.",
+    "banana-split": "Tres bolas de helado, alineadas en la clásica presentación alargada.",
+    "fresas-con-crema": "Fresas y crema servidas en copa, con trozos de fresa en la parte superior.",
+    "duraznos-con-crema": "Duraznos con crema servidos en una copa de borde ondulado.",
+    "ensalada-de-frutas": "Frutas en capas, servidas en cuenco de vidrio y coronadas con fresas.",
+    "copa-frisky": "Capas claras y rojas en una copa alta, rematada con una bola rosada.",
+    "frozen-de-sabores": "Bebida fría de aspecto cremoso, presentada en jarra de vidrio.",
+    "granizados-de-sabores": "Una bebida granizada de colores intensos, servida en copa alta.",
+    "granizado-natural": "Granizado rosado presentado en jarra con trozos de fresa en el borde.",
+    "helados-de-palo": "Helados en palito, presentados en varios colores.",
+    "sanduches": "Sánduche servido en dos mitades, una opción salada para una pausa.",
+    "crepes": "Un crepe doblado y servido en plato. La galería muestra la opción dulce.",
+    "waffles": "Waffles servidos con fruta y una bola de helado en la presentación fotografiada.",
+    "desayuno": "Una bandeja para empezar el día: la foto muestra croissant, huevos revueltos y bebidas.",
+    "affogato": "Una opción de cafetería para disfrutar como postre.",
+    "latte-frio": "Una bebida fría de cafetería, servida en copa de vidrio.",
+    "mocaccino": "Una taza de vidrio con espuma decorada. El video muestra su presentación de cerca."
+  }
+}
