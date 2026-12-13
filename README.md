@@ -1,65 +1,94 @@
+<div align="center">
+
 # ROSINELDA OS
 
-Sitio público, POS y administración para La Rosinelda (Ibarra), presentado en VibeThon 2026. [Producción](https://rosinelda-os.vercel.app/) utiliza datos de demostración y pagos simulados.
+**De la vitrina a la entrega, una sola venta conectada.**
 
-## Stack y comandos
+Una demostración para **La Rosinelda**, heladería artesanal de Ibarra, preparada para **VibeThon 2026** por **VORZUS**.
 
-- Next.js App Router, React, TypeScript y Tailwind CSS.
-- npm para dependencias.
-- Turso/libSQL, Drizzle ORM y migraciones SQL versionadas para persistencia.
-- `npm run dev`: servidor local.
-- `npm run lint`: ESLint.
-- `npm run typecheck`: comprobación TypeScript.
-- `npm run build`: compilación de producción.
-- `npx vitest run`: pruebas automatizadas.
+[**Abrir la demo**](https://rosinelda-os.vercel.app/) · [Explorar el catálogo](https://rosinelda-os.vercel.app/catalogo) · [Abrir caja](https://rosinelda-os.vercel.app/pos) · [Ver arquitectura](docs/architecture.md)
 
-Configura las variables exclusivamente en el entorno servidor. `.env.example`
-contiene nombres vacíos, no credenciales. No compartas archivos `.env*` reales.
-`NEXT_PUBLIC_SITE_URL` es una URL pública, no un secreto; complétala solo cuando
-el dominio canónico esté confirmado. En local, metadata y sitemap usan
-`http://localhost:3000`.
+<img src="https://rosinelda-os.vercel.app/api/v1/contest-media/copa-tropical/photo-1280" width="760" alt="Copa Tropical de La Rosinelda, con fruta y dos barquillos">
 
-### Identidad y medios
+</div>
 
-El logotipo, las variantes WebP y los pósteres del Drive oficial
-se sirven desde Vercel Blob privado mediante rutas de la aplicación. Su uso
-está autorizado para VibeThon 2026. Los archivos de marca y originales se
-conservan fuera de Git. El menú lateral animado es la interacción confirmada.
-Open Sans se distribuye con su licencia OFL. PAILO es un personaje conceptual creado para el proyecto con IA. Su clip y los videos públicos del catálogo son los MP4 autorizados del manifiesto, servidos directamente desde `public/media/contest`.
+> **Demostración académica.** Precios, recetas y existencias ilustrativos. Pagos simulados y comprobantes internos sin validez tributaria. No ingreses datos bancarios ni personales reales.
 
-Para comparar Cobre & Rosa en desarrollo, inicia Next en loopback con
-`ROSI_CONTEST_MEDIA_LOCAL_PREVIEW=1`. Las variantes de catálogo se leen del
-índice privado de `../recursos/media-optimized`. Chrome
-permite la reproducción automática silenciada según sus preferencias de
-movimiento y ahorro de datos. El botón de reproducción manual sigue disponible.
+## El problema
 
-La prueba del catálogo fuente se omite si falta `CATALOG_SOURCE_DIR`, porque
-usa cuatro JSON privados. En el workspace con acceso autorizado, asigna a
-esa variable la ruta de `../documentacion/catalog-data` antes de ejecutar Vitest.
+Un catálogo muestra qué pedir, pero por sí solo no registra el cobro, no descuenta los insumos y no indica cuándo está listo el pedido. ROSINELDA OS conecta esas tareas: el cliente elige y sigue su orden, caja la cobra y prepara, y administración ve el resultado sin volver a digitar la venta.
 
-En **Configuración comercial → Apariencia y temporadas**, ADMIN puede guardar un
-tema, configurar campañas o volver a Cobre & Rosa. Se usa la migración aditiva
-`0004`. Las fechas son inclusivas en Guayaquil. Si coinciden campañas, gana la
-mayor prioridad y después la fecha de inicio más reciente. La preferencia del
-visitante afecta únicamente a su navegador.
+## Una venta comprobada
 
-**Rosinelda Express** aplica la migración aditiva `0005` y arranca apagado.
-ADMIN controla la activación y el vencimiento desde Configuración comercial.
-En el catálogo se genera un pedido y un QR con su código. El cliente puede
-consultarlo en `/pedido`. En POS, recupera el código de forma manual o mediante
-un lector QR que funcione como teclado. El cobro simulado usa la venta existente.
-Un pago rechazado queda vinculado a la misma venta para reintentar. Una factura
-aprobada habilita el turno, que caja puede avanzar hasta entregado. Anular la
-factura cancela el turno. Crear el pedido web no reserva stock.
+En un ensayo sobre la [web publicada](https://rosinelda-os.vercel.app/) el **13 de diciembre de 2026**, la **Orden Express #14** recorrió todo el sistema:
 
-[Producción](https://rosinelda-os.vercel.app/) identifica los precios, recetas,
-existencias y cobros de demostración. Los datos de contacto publicados citan
-el directorio turístico municipal.
+| Momento | Evidencia de la demo |
+| --- | --- |
+| 🧾 Pedido web | Una Copa Tropical: subtotal **$2,75**, IVA **$0,41**, total **$3,16**. |
+| ✋ Tarjeta rechazada | El pedido se conservó. No se emitió comprobante ni se descontó inventario. |
+| ✅ Efectivo aprobado | Con **$10,00**, el vuelto fue **$6,84**. Se emitió **R-2026-000000019**. |
+| 📦 Datos sincronizados | Sus dos insumos pasaron de **73 a 72** unidades cada uno. El resumen pasó de **16 a 17 ventas** y de **$91,12 a $94,28** en ingresos de demo. |
+| 🔔 Entrega | Caja avanzó la orden de pagada a preparación, lista y entregada. El cliente vio **Entregado** en seguimiento. |
 
-### Ejecutar con base local desechable (PowerShell)
+**Repítelo en la demo:** añade una Copa Tropical al pedido web y anota el número. En Caja → Rosinelda Express, recupérala con ese número. Elige **Tarjeta simulada → Rechazada**, y luego **Efectivo → $10,00 → Reintentar pago en esta venta**. En Express, avanza el pedido por las tres etapas. El número de la orden puede cambiar en cada prueba; los importes dependen del catálogo vigente. No se cobra dinero real.
 
-Desde la raíz del repositorio, crea y prepara un archivo nuevo bajo `$env:TEMP`.
-El script aplica migraciones y carga únicamente datos ficticios claramente rotulados. El catálogo comercial privado no se importa:
+## Las ocho partes del sistema
+
+| Módulo | Qué demuestra |
+| --- | --- |
+| **Web pública** | Portada, historia, carta, promociones, contacto, fichas con foto/video y menú lateral animado. |
+| **Catálogo** | Productos, categorías, precios, fotos, recetas y disponibilidad; distingue lo documentado de los datos ficticios. |
+| **Punto de venta** | Cantidades, descuentos, IVA y total calculados en el servidor; admite venta presencial y pedido Express. |
+| **Pagos** | Efectivo con vuelto y tarjeta/transferencia simuladas. Conserva el intento rechazado y permite reintentar. |
+| **Comprobantes** | Numeración persistente, historial, impresión térmica de **58/80 mm** y anulación con motivo. |
+| **Inventario** | Insumos por receta, mínimos y movimientos; el servidor bloquea la venta sin stock. |
+| **Panel** | Ventas, medios de pago, productos más vendidos y alertas de inventario. |
+| **Usuarios** | Roles **ADMIN** y **CASHIER** con permisos validados en el servidor. |
+
+**Rosinelda Express** es el extra: historial de pedidos del cliente, QR o recuperación por número en caja y tres columnas de preparación. Una orden web imprime **Orden #**; una venta presencial imprime **Turno #** y no aparece en la cola Express. El número de retiro no sustituye el número del comprobante ni permite consultar un pedido ajeno en la web.
+
+## Arquitectura
+
+**Next.js App Router · React · TypeScript · Tailwind CSS · Turso/libSQL · Drizzle ORM · Vercel · Vercel Blob**
+
+```mermaid
+flowchart LR
+    Web["Web pública"] --> API["API de Next.js en Vercel"]
+    POS["Caja y pedidos Express"] --> API
+    Admin["Administración"] --> API
+    API --> DB[("Turso / libSQL")]
+    API --> Blob[("Vercel Blob privado")]
+```
+
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : autentica
+    USERS ||--o{ SALES : opera
+    CATEGORIES ||--o{ PRODUCTS : agrupa
+    PRODUCTS ||--o{ RECIPE_COMPONENTS : define
+    INVENTORY_ITEMS ||--o{ RECIPE_COMPONENTS : aporta
+    SALES ||--|{ SALE_LINES : conserva
+    SALES ||--o{ PAYMENTS : registra
+    SALES ||--o| INVOICES : documenta
+    SALES o|--o| EXPRESS_ORDERS : vincula
+    INVOICES ||--o| INVOICE_VOIDS : conserva
+    INVENTORY_ITEMS ||--o{ INVENTORY_MOVEMENTS : registra
+```
+
+Al aprobarse el pago, el servidor cierra la venta, emite el comprobante y registra los movimientos en **una sola transacción**. Un rechazo no cierra la venta ni toca el stock. Una anulación por ADMIN conserva la evidencia y reintegra las cantidades una sola vez. Crear un pedido Express antes de pagar no reserva inventario.
+
+[Arquitectura y contratos](docs/architecture.md) · [Matriz de aceptación](docs/ACCEPTANCE_MATRIX_M12.md) · [Lista de despliegue](docs/DEPLOYMENT_CHECKLIST.md)
+
+## Acceso para el jurado
+
+- **Sin cuenta:** [portada](https://rosinelda-os.vercel.app/) y [catálogo](https://rosinelda-os.vercel.app/catalogo). Prueba el menú lateral y la opción Foto/Video en la ficha de Copa Tropical.
+- **Caja publicada:** [inicio de sesión](https://rosinelda-os.vercel.app/auth/login), usuario ficticio **`jurado-demo`**. La contraseña se comparte por el canal privado de la organización, no en GitHub. Esta cuenta es **CASHIER**.
+- **ADMIN:** el entorno local permite revisar catálogo, inventario, contenido, usuarios y panel con datos desechables.
+
+<details>
+<summary><strong>Instalación y pruebas locales</strong></summary>
+
+Con Node.js y npm instalados, desde la raíz ejecuta `npm ci`. Luego crea una base nueva y desechable en PowerShell:
 
 ```powershell
 $db = Join-Path $env:TEMP ("rosinelda-" + [guid]::NewGuid().ToString("N") + ".sqlite")
@@ -71,101 +100,27 @@ $env:ROSI_QA_PUBLIC_CATALOG = "1"
 npm run dev -- --hostname 127.0.0.1
 ```
 
-La aplicación local queda en `http://127.0.0.1:3000`. Usa ese origen en el navegador para este ejemplo. El cliente de servidor
-acepta esta base desechable solo fuera del entorno `production`; cuando la
-variable no está configurada, el modo remoto requiere `TURSO_DATABASE_URL` y
-`TURSO_AUTH_TOKEN`. No configures valores de producción para estas pruebas.
-Los productos importados conservan precios, recetas e imágenes pendientes como
-`null`; los precios de los seis productos QA son ficticios y están marcados como
-demostración. El seed se limita a esta base local.
+Abre `http://127.0.0.1:3000`. La base local solo se admite fuera de `production` y el seed no importa el catálogo comercial privado.
 
-## Acceso ficticio de demostración
-
-El seed local crea solo identidades reservadas para pruebas:
-
-| Rol | Usuario ficticio | Contraseña ficticia |
-|---|---|---|
+| Rol local | Usuario ficticio | Contraseña local ficticia |
+| --- | --- | --- |
 | ADMIN | `admin@example.test` | `RosineldaDemoOnly-2026!` |
 | CASHIER | `cajero-a@example.test` | `RosineldaDemoOnly-2026!` |
 | CASHIER | `cajero-b@example.test` | `RosineldaDemoOnly-2026!` |
 
-Estas credenciales son exclusivamente para bases locales desechables o QA
-aislada; no son cuentas reales y nunca deben usarse en producción. La primera
-siembra hashea la contraseña con scrypt; volver a ejecutar el seed no cambia
-contraseñas existentes.
-
-En [producción](https://rosinelda-os.vercel.app/auth/login), el usuario ficticio
-`jurado-demo` es CASHIER. La contraseña se entrega al jurado por el canal
-privado de la organización. Puede operar caja y consultar sus comprobantes.
-La evaluación de ADMIN se muestra en el recorrido de demostración. Las cuentas
-locales de la tabla permiten probar ambos roles en una base propia.
-
-## Inteligencia artificial y mapa de datos
-
-Se utilizó Codex para implementar cambios, revisar el código, ejecutar pruebas
-y preparar el despliegue. Consulta el [mapa de las tablas, sus relaciones y la
-transacción de venta](docs/architecture.md#resumen-de-entrega).
-
-## Diseño y alcance
-
-Consulta [la arquitectura propuesta, los contratos y los casos de aceptación](docs/architecture.md).
-Incluye el diseño preliminar de datos y los límites que deben respetarse al
-implementar los ocho módulos obligatorios.
-
-Rutas funcionales locales: `/admin` (dashboard), `/admin/catalog`,
-`/admin/inventory`, `/admin/settings` (IVA), `/admin/public-content`, `/pos`,
-`/invoices` y `/invoices/[invoiceId]`.
-El catálogo público `/catalogo`, la portada y el POS consumen datos
-persistidos; el POS solo consulta artículos con precio, categoría activa,
-receta y stock. El servidor calcula nuevamente precios, descuento, IVA y total.
-Los métodos de pago son exclusivamente simulados; no ingreses información
-bancaria ni datos personales reales. Las facturas se pueden consultar,
-imprimir y anular con motivo; la anulación requiere ADMIN y revierte los
-movimientos de stock una sola vez. Las mutaciones requieren CSRF e idempotencia
-cuando corresponda.
-
-Escenarios de QA simulados: tarjeta `sim_approved` / `sim_rejected`;
-transferencia `SIM-OK0001` (aprobación si la referencia sigue disponible) o
-`SIM-NO0001` (rechazo). El efectivo se expresa en centavos enteros por API.
-El catálogo de demostración no es la carta comercial real. Los intentos
-rechazados se guardan y no descuentan inventario.
-
-El dashboard filtra por fecha comercial de `America/Guayaquil`, consulta
-facturas y pagos aprobados, excluye anulaciones de ingresos y productos
-vendidos, y muestra el estado de anulaciones por separado. Las alertas usan el
-stock actual frente al mínimo persistido. Promociones y anuncio público se
-guardan en `promotions`, `site_pages` y `site_page_blocks`; solo se muestran
-contenidos publicados y vigentes.
-
-No usar precios, recetas, stock, horarios, contacto ni colores del Vibe Pack como
-datos reales hasta que una fuente oficial los confirme. Los datos comerciales de
-demostración deberán identificarse como tales y cargarse desde la base de datos.
-Las fotografías originales, manuales privados y fuentes no autorizadas no deben
-versionarse. Los derivados generados para el preview autorizado del concurso
-residen localmente fuera del repositorio; su autorización no cubre publicación
-comercial ni almacenamiento remoto.
-
-## Recorrido del jurado
-
-1. Abre la portada y el catálogo públicos. Prueba el menú lateral y Foto/Video en la ficha de Copa Tropical.
-2. Entra al POS como `jurado-demo` con la contraseña entregada por el canal privado. Agrega dos Copas Rosinelda, aplica 16,67 % de descuento y prueba una tarjeta simulada rechazada. Reintenta en efectivo con $10,00. Comprueba el total de $5,75, el vuelto de $4,25 y la factura.
-3. El pitch muestra las vistas ADMIN, el historial y la restitución de existencias. Para probar ADMIN directamente, usa una base desechable con las credenciales locales de este README. El dashboard destaca el producto más vendido según facturas no anuladas y calcula cuánto falta para el mínimo de inventario.
-
-## Entidades y venta
-
-```mermaid
-erDiagram
-    users ||--o{ sessions : autentica
-    categories ||--o{ products : agrupa
-    media_assets o|--o{ products : ilustra
-    products ||--o{ recipe_components : define
-    inventory_items ||--o{ recipe_components : aporta
-    inventory_items ||--o{ inventory_movements : registra
-    users ||--o{ sales : opera
-    sales ||--|{ sale_lines : conserva
-    sales ||--o{ payments : intenta
-    sales ||--o| invoices : documenta
-    invoices ||--o| invoice_voids : registra
+```bash
+npm run lint
+npm run build
+npm run typecheck
+npx vitest run
 ```
 
-El servidor valida sesión, precio, IVA, idempotencia y existencias. Un pago aprobado cierra la venta con factura y movimientos en una sola transacción. Un rechazo conserva el pedido para reintentar. Una anulación autorizada conserva el comprobante y repone el stock.
+El catálogo fuente solo se prueba si está disponible `CATALOG_SOURCE_DIR` con los cuatro JSON autorizados. Consulta `.env.example` para nombres de variables; nunca versionar credenciales. Fuera del modo local desechable, Turso requiere `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` en el servidor.
+
+</details>
+
+## Marca, IA y límites
+
+- **Marca y Vibe Pack:** logotipo original, medios autorizados para la demostración del torneo y menú lateral animado. No se presenta la demo como tienda oficial; la autorización del torneo no cubre una reutilización comercial. Los originales privados no se publican en Git. Open Sans se distribuye bajo OFL.
+- **IA:** ChatGPT ayudó con investigación, diseño y guion; Codex, Copilot y el asistente Vorzus apoyaron implementación, revisión y pruebas. PAILO es un personaje conceptual creado con IA. Las cifras del ensayo de arriba se verificaron en la aplicación, no se generaron.
+- **Alcance:** pagos simulados, sin pasarela real ni emisión del SRI. No se publican credenciales, datos personales ni la carta comercial como si estuviera confirmada.
