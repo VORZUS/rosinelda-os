@@ -24,7 +24,7 @@ export function ProductGallery({ children, title, video, poster, description }: 
       </div>
       <div className="aspect-[4/3] overflow-hidden rounded-card bg-surface-muted">
         {showingVideo ? (
-          <video className="size-full object-contain" aria-label={`Video de ${title}`}
+          <video className="size-full bg-primary object-contain" aria-label={`Video de ${title}`}
             aria-describedby={description ? descriptionId : undefined} controls muted playsInline
             preload="none" poster={poster} src={video} />
         ) : children}

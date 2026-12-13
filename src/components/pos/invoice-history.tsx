@@ -33,6 +33,10 @@ function formatPrice(cents: number) {
 
 export function InvoiceHistory({ initial }: { initial: PageResult }) {
   const [invoices, setInvoices] = useState<InvoiceSummary[]>(initial.invoices);
+  const [invoiceSearch, setInvoiceSearch] = useState("");
+  const [invoiceStatus, setInvoiceStatus] = useState("");
+  const visibleInvoices = invoices.filter(invoice => (!invoiceStatus || invoice.status === invoiceStatus) &&
+    formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber).includes(invoiceSearch.trim()));
   const [cursor, setCursor] = useState<string | null>(initial.nextCursor);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -70,9 +74,13 @@ export function InvoiceHistory({ initial }: { initial: PageResult }) {
     <Card>
       <CardHeader>
         <CardTitle>Facturas y ventas aprobadas</CardTitle>
-        <p className="text-sm text-muted">Los pagos rechazados no se muestran como ingresos.</p>
+        <p className="text-sm text-muted">Comprobantes internos de demostración, sin validez tributaria.</p>
       </CardHeader>
       <CardContent>
+        <div className="mb-4 flex flex-wrap gap-3">
+          <label className="text-sm">Número en facturas cargadas<input className="mt-1 block min-h-11 rounded-control border border-border bg-surface px-3" type="search" value={invoiceSearch} onChange={event => setInvoiceSearch(event.target.value)} /></label>
+          <label className="text-sm">Estado<select className="mt-1 block min-h-11 rounded-control border border-border bg-surface px-3" value={invoiceStatus} onChange={event => setInvoiceStatus(event.target.value)}><option value="">Todas</option><option value="ISSUED">Emitidas</option><option value="VOID">Anuladas</option></select></label>
+        </div>
         {error ? <p className="mb-4 text-sm text-danger" role="alert">{error}</p> : null}
         {loading && invoices.length === 0 ? (
           <p aria-live="polite" className="py-8 text-sm text-muted" role="status">Cargando facturas…</p>
@@ -94,7 +102,8 @@ export function InvoiceHistory({ initial }: { initial: PageResult }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {invoices.map((invoice) => (
+                {visibleInvoices.length === 0 && <tr><td className="py-6" colSpan={6}>Ningún comprobante coincide en las páginas cargadas.</td></tr>}
+                {visibleInvoices.map((invoice) => (
                   <tr key={invoice.invoiceId}>
                     <td className="py-3 pr-4">
                       <Link

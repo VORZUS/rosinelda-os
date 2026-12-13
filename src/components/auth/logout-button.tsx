@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -35,12 +36,14 @@ export function LogoutButton() {
   return (
     <div>
       <button
-        className="inline-flex min-h-11 items-center justify-center rounded-control border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-border px-2 sm:px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
+        aria-label={busy ? "Cerrando sesión" : "Cerrar sesión"}
         disabled={busy}
         onClick={logout}
         type="button"
       >
-        {busy ? "Cerrando…" : "Cerrar sesión"}
+        <LogOut size={18} aria-hidden="true" />
+        <span className="hidden sm:inline">{busy ? "Cerrando…" : "Cerrar sesión"}</span>
       </button>
       {error ? (
         <p aria-live="assertive" className="mt-1 text-xs text-danger" role="alert">

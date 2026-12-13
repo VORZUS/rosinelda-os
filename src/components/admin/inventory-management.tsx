@@ -80,6 +80,8 @@ export function InventoryManagement() {
   const router = useRouter();
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [stockSearch, setStockSearch] = useState("");
+  const [stockFilter, setStockFilter] = useState("all");
   const [saving, setSaving] = useState(false);
   const [pageError, setPageError] = useState("");
   const [notice, setNotice] = useState("");
@@ -178,6 +180,10 @@ export function InventoryManagement() {
     }
   }
 
+  const visibleItems = items.filter(item =>
+    (item.name + " " + item.sku).toLocaleLowerCase("es").includes(stockSearch.trim().toLocaleLowerCase("es")) &&
+    (stockFilter === "all" || (item.active && (stockFilter === "empty" ? item.onHandQuantity === 0 : item.lowStock))));
+
   return (
     <div className="mx-auto max-w-7xl space-y-7">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -208,8 +214,8 @@ export function InventoryManagement() {
         </p>
       ) : null}
 
-      <Card>
-        <CardHeader><CardTitle>Agregar insumo</CardTitle></CardHeader>
+      <Card><details>
+        <summary className="cursor-pointer p-4 font-semibold text-primary focus-visible:outline-2">Agregar insumo</summary>
         <CardContent>
           <form className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => void submitItem(event)}>
             <div>
@@ -245,7 +251,7 @@ export function InventoryManagement() {
             </div>
           </form>
         </CardContent>
-      </Card>
+      </details></Card>
 
       <section aria-labelledby="inventory-list-heading" className="space-y-4">
         <div className="flex items-end justify-between gap-3">
@@ -254,13 +260,17 @@ export function InventoryManagement() {
             <p className="mt-1 text-sm text-muted">{items.length} registros · {items.filter((item) => item.lowStock && item.active).length} con existencias bajo el mínimo</p>
           </div>
         </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><Label htmlFor="stock-search">Buscar insumo</Label><Input id="stock-search" type="search" value={stockSearch} onChange={event => setStockSearch(event.target.value)} /></div>
+          <div><Label htmlFor="stock-filter">Existencias</Label><Select id="stock-filter" value={stockFilter} onChange={event => setStockFilter(event.target.value)}><option value="all">Todas</option><option value="low">En el mínimo o por debajo</option><option value="empty">Agotadas</option></Select></div>
+        </div>
         {loading ? (
           <p aria-live="polite" className="py-8 text-sm text-muted" role="status">Cargando inventario…</p>
-        ) : items.length === 0 ? (
+        ) : visibleItems.length === 0 ? (
           <Card><CardContent className="py-10 text-sm text-muted">No hay insumos registrados.</CardContent></Card>
         ) : (
           <div className="grid gap-4">
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <InventoryItemRow
                 item={item}
                 key={item.id}
@@ -349,9 +359,9 @@ function InventoryItemRow({
         <div className="flex items-center gap-2">
           {item.lowStock && item.active ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
-              <AlertTriangle aria-hidden="true" size={14} /> Bajo mínimo
+              <AlertTriangle aria-hidden="true" size={14} /> {item.onHandQuantity === 0 ? "Agotado" : "Stock bajo"}
             </span>
-          ) : null}
+          ) : item.active ? <span className="text-xs font-semibold text-muted">Stock normal</span> : null}
           <span className="text-xl font-semibold tabular-nums text-foreground">{item.onHandQuantity} {item.unit}</span>
         </div>
       </CardHeader>

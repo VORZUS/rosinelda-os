@@ -82,7 +82,7 @@ async function PublicHomeContent() {
             </h1>
             <span aria-hidden="true" className="mt-6 block h-2 w-28 rounded-full bg-accent" />
             <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              Explora el catálogo de La Rosinelda y consulta las promociones publicadas.
+              Descubre las copas, bebidas y antojos de La Rosinelda en Ibarra.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -102,12 +102,12 @@ async function PublicHomeContent() {
           </FadeIn>
 
           <FadeIn className="relative mx-auto w-full max-w-xl" delay={0.08}>
-            <div className="relative rounded-[2rem] bg-info-soft p-4 sm:p-7">
+            <div className="relative rounded-[2rem] bg-background p-3 sm:p-5">
               <div aria-hidden="true" className="absolute -right-3 -top-3 size-16 rounded-full border-[5px] border-caution-soft sm:-right-5 sm:-top-5 sm:size-24" />
               {hero ? (
                 <PailoHero source={contestProductMedia("brand", "pailo")}>
                   <ProductPhoto alt="Copa Rosinelda con helado y una fresa" priority
-                    className="aspect-[5/4] border-2 border-primary shadow-card"
+                    className="aspect-[5/4] shadow-card"
                     imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")} />
                 </PailoHero>
               ) : (

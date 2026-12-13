@@ -31,13 +31,13 @@ export function ProductCard({
         <ProductPhoto
           alt={frame ? `Fotograma del video de ${product.name}` : (officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
           assetId={media?.photoId}
-          className="aspect-[4/3] border border-border"
+          className="aspect-[4/3] bg-background"
           imageUrl={product.imageUrl}
           intrinsicHeight={media?.photoHeight}
           intrinsicWidth={media?.photoWidth}
           localContestPreview={localContestPreview}
           responsiveSource={officialPhoto || frame ? contestProductMedia(product.id, frame && !officialPhoto ? "poster-640" : "photo-640") : undefined}
-          fit={product.id === "copa-tropical" ? "contain" : "cover"}
+          fit="contain"
           responsiveWidths={frame && !officialPhoto ? [320, 640] : undefined}
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
         />
@@ -49,6 +49,7 @@ export function ProductCard({
             <h3 className="mt-1.5 truncate text-lg font-bold tracking-tight text-primary transition-colors group-hover:text-accent">
               {product.name}
             </h3>
+            {product.priceCents !== null && <p className="mt-1 font-bold tabular-nums text-primary">{new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(product.priceCents / 100)}</p>}
             {product.description && <p className="mt-1 text-sm text-muted">{product.description}</p>}
           </div>
         </div>

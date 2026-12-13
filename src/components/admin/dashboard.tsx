@@ -96,15 +96,29 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
     return () => { active = false; };
   }, [initialFrom, initialTo]);
 
+  function applyDays(days: number) {
+    const end = new Date(`${initialTo}T12:00:00Z`);
+    const start = new Date(end);
+    start.setUTCDate(start.getUTCDate() - days + 1);
+    const from = start.toISOString().slice(0, 10);
+    setFromDate(from);
+    setToDate(initialTo);
+    void load(from, initialTo);
+  }
+
   return (
     <div className="mx-auto max-w-7xl space-y-7">
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">Manager · datos persistidos</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-accent">Administración</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-primary">Resumen comercial</h1>
           <p className="mt-2 text-sm text-muted">Ventas facturadas e inventario · zona horaria America/Guayaquil</p>
         </div>
         <form className="flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-3" onSubmit={(event) => { event.preventDefault(); void load(); }}>
+          <div className="flex flex-wrap gap-2" aria-label="Periodos rápidos">
+            <Button disabled={loading} onClick={() => applyDays(1)} type="button" variant="outline">Hoy</Button>
+            <Button disabled={loading} onClick={() => applyDays(7)} type="button" variant="outline">Últimos 7 días</Button>
+          </div>
           <div className="w-36"><Label htmlFor="dashboard-from">Desde</Label><Input id="dashboard-from" max={toDate} onChange={(event) => setFromDate(event.target.value)} type="date" value={fromDate} /></div>
           <div className="w-36"><Label htmlFor="dashboard-to">Hasta</Label><Input id="dashboard-to" min={fromDate} onChange={(event) => setToDate(event.target.value)} type="date" value={toDate} /></div>
           <Button disabled={loading || !fromDate || !toDate} type="submit"><RefreshCw aria-hidden="true" size={16} />Actualizar</Button>
@@ -138,7 +152,9 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
                 return <div className="flex items-center gap-3 rounded-control border border-border p-3" key={item.method}>
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary"><Icon aria-hidden="true" size={18} /></span>
                   <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{methodLabels[item.method] ?? item.method}</p><p className="text-xs text-muted">{item.saleCount} venta{item.saleCount === 1 ? "" : "s"}</p></div>
-                  <p className="font-semibold tabular-nums">{money(item.revenueCents)}</p>
+                  <div className="w-24 text-right sm:w-32"><p className="font-semibold tabular-nums">{money(item.revenueCents)}</p>
+                    {data.revenueCents > 0 && <meter className="h-2 w-full accent-primary" aria-label={`Proporción de ingresos por ${methodLabels[item.method] ?? item.method}`} min={0} max={data.revenueCents} value={item.revenueCents} />}
+                  </div>
                 </div>;
               }) : <QuietEmpty>Sin pagos aprobados en este periodo.</QuietEmpty>}
             </CardContent>
