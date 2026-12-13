@@ -32,12 +32,13 @@ export function ProductPreview({ children, source, title, className }: { childre
 
   function start(manual: boolean) {
     const video = player.current;
-    if (!video || !source || requested.current || (!manual && (matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData))) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!video || !source || requested.current || (!manual && connection?.saveData)) return;
     window.dispatchEvent(new CustomEvent("rosinelda-preview-start", { detail: video }));
     requested.current = true;
     setFailed(false);
     setActive(true);
+    video.defaultMuted = true;
     video.muted = true;
     video.src = source;
     void video.play().catch(error => {
@@ -49,9 +50,11 @@ export function ProductPreview({ children, source, title, className }: { childre
   }
 
   return (
-    <article className={className} onMouseEnter={() => {
-      if (matchMedia("(any-hover: hover)").matches) start(false);
-    }} onMouseLeave={stop}>
+    <article className={className} onPointerEnter={event => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") start(false);
+    }} onPointerLeave={event => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") stop();
+    }}>
       <div className="relative">
       {children}
       {source && <button type="button"

@@ -19,27 +19,21 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
   useEffect(() => {
     const player = video.current;
     if (!player) return;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    function applyPreference() {
+    function syncPlayback() {
       if (!player) return;
-      if (motion.matches || document.hidden) {
-        player.autoplay = false;
+      if (document.hidden) {
         player.pause();
-      }
-      else if (!connection?.saveData && !pausedByUser.current) {
+      } else if (!connection?.saveData && !pausedByUser.current) {
+        player.defaultMuted = true;
         player.muted = true;
         player.autoplay = true;
         void player.play().catch(reportPlayError);
       }
     }
-    applyPreference();
-    motion.addEventListener("change", applyPreference);
-    document.addEventListener("visibilitychange", applyPreference);
-    return () => {
-      motion.removeEventListener("change", applyPreference);
-      document.removeEventListener("visibilitychange", applyPreference);
-    };
+    syncPlayback();
+    document.addEventListener("visibilitychange", syncPlayback);
+    return () => document.removeEventListener("visibilitychange", syncPlayback);
   }, [source]);
 
   function toggle() {

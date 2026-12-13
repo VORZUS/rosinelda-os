@@ -53,5 +53,5 @@ export function SeasonSurface({ children, season, visitors, decorations, animati
 
 export function SeasonHeadline() {
   const [lead, accent] = seasonHeadlines[useContext(Season)];
-  return <h1>{lead} <br /><em>{accent}</em></h1>;
+  return <h1>{lead} <em>{accent}</em></h1>;
 }
