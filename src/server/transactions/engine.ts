@@ -1246,11 +1246,13 @@ export async function getInvoice(
     sql: `
       SELECT i.*, s.cashier_user_id, p.id AS payment_id, p.method,
              p.status AS payment_status, p.cash_change_cents,
+             e.turn AS express_order_number,
              v.reason AS void_reason, v.voided_at, v.actor_user_id AS void_actor
       FROM invoices i
       JOIN sales s ON s.id = i.sale_id
       JOIN payments p ON p.approved_invoice_id = i.id
       LEFT JOIN invoice_voids v ON v.invoice_id = i.id
+      LEFT JOIN express_orders e ON e.sale_id = i.sale_id
       WHERE i.id = ?
     `,
     args: [invoiceId],
@@ -1276,6 +1278,7 @@ export async function getInvoice(
       series: stringValue(row.series),
       fiscalYear: numberValue(row.fiscal_year),
       sequenceNumber: numberValue(row.sequence_number),
+      expressOrderNumber: row.express_order_number === null ? null : numberValue(row.express_order_number),
       issuedAt: new Date(numberValue(row.issued_at)).toISOString(),
       status: row.voided_at === null ? "ISSUED" : "VOID",
       customer: {

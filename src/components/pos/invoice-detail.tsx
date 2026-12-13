@@ -4,7 +4,7 @@ import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 
 import { useEffect, useRef, useState } from "react";
 import { ReceiptPrinter } from "./receipt-printer";
-import type { InvoicePaper } from "@/lib/invoices/receipt-paper";
+import { receiptPickupLabel, type InvoicePaper } from "@/lib/invoices/receipt-paper";
 
 import { Button } from "@/components/ui/button";
 import { fetchCsrfToken } from "@/lib/auth/csrf";
@@ -17,6 +17,7 @@ type Invoice = {
   series: string;
   fiscalYear: number;
   sequenceNumber: number;
+  expressOrderNumber?: number | null;
   issuedAt: string;
   status: string;
   customer: { name: string; ref: string | null };
@@ -150,6 +151,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
           <CardTitle>
             {formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber)}
           </CardTitle>
+          <p className="mt-1 text-lg font-extrabold text-primary">{receiptPickupLabel(invoice)}{invoice.expressOrderNumber != null && " · Express"}</p>
           <p className="mt-1 text-sm text-muted">
             {invoice.customer.name} · {new Date(invoice.issuedAt).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}
           </p>

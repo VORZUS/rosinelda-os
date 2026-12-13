@@ -1,14 +1,16 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { IceCreamBowl, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
+import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 import { Button } from "@/components/ui/button";
 import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
-import { invoicePaperRule, type InvoicePaper } from "@/lib/invoices/receipt-paper";
+import { invoicePaperRule, receiptPickupLabel, type InvoicePaper } from "@/lib/invoices/receipt-paper";
 
 type Receipt = {
   series: string; fiscalYear: number; sequenceNumber: number; issuedAt: string; status: string;
   customer: {name: string};
+  expressOrderNumber?: number | null;
   amounts: {grossCents: number; discountCents: number; taxableCents: number; vatCents: number; totalCents: number};
   payment: {method: string; cashChangeCents: number | null};
   lines: {lineNo: number; name: string; quantity: number; unitPriceCents: number; totalCents: number}[];
@@ -25,7 +27,13 @@ export function ReceiptPrinter({invoice, paper, onPaper, standard = false}: {
   const receipt = useRef<HTMLElement>(null);
   const pageStyle = useRef<HTMLStyleElement>(null);
 
-  function print() {
+  async function print() {
+    const logo = receipt.current?.querySelector("img");
+    if (logo && !logo.complete) {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try { await Promise.race([logo.decode().catch(() => {}), new Promise<void>(resolve => {timeout = setTimeout(resolve, 800);})]); }
+      finally { clearTimeout(timeout); }
+    }
     if (pageStyle.current) pageStyle.current.textContent = invoicePaperRule(paper, receipt.current?.scrollHeight ?? 0);
     window.print();
   }
@@ -53,12 +61,13 @@ export function ReceiptPrinter({invoice, paper, onPaper, standard = false}: {
     {paper !== "standard" && <section data-print-invoice ref={receipt} aria-hidden="true"
       className="thermal-receipt" style={{width: paper === "58" ? "58mm" : "80mm"}}>
       <header>
-        <IceCreamBowl aria-hidden="true" strokeWidth={1.65} className="thermal-receipt-logo" />
+        <RosineldaLogo alt="" priority className="thermal-receipt-logo grayscale contrast-125" />
         <h2>La Rosinelda</h2>
         <p className="thermal-receipt-kicker">{invoice.status === "VOID" ? "COMPROBANTE ANULADO" : "COMPROBANTE DE CAJA"}</p>
         <p className="thermal-receipt-reference">{formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber)}</p>
         <p className="thermal-receipt-meta">{new Date(invoice.issuedAt).toLocaleString("es-EC", {timeZone:"America/Guayaquil"})}</p>
         <p className="thermal-receipt-meta">{invoice.customer.name}</p>
+        <p className="thermal-receipt-order">{receiptPickupLabel(invoice)}</p>
       </header>
       <ul>{invoice.lines.map(line => <li key={line.lineNo}>
         <span>{line.name}<small>{line.quantity} × {price(line.unitPriceCents)}</small></span>

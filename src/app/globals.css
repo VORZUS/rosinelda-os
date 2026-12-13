@@ -555,3 +555,6 @@ dialog[open] {
   }
   .pos-receipt-dialog::backdrop { background: transparent !important; }
 }
+
+.thermal-receipt .thermal-receipt-logo { width: 16mm; height: 16mm; }
+.thermal-receipt-order { margin-top: 1.6mm; padding: 1mm 0 .4mm; border-top: 1px solid #222; font: bold 17pt/1.2 Arial, sans-serif; }

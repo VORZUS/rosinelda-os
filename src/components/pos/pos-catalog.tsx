@@ -24,7 +24,7 @@ import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
 import { historicalSaleAmounts, pendingOperationBelongsTo, rejectedSaleIsFrozen } from "@/lib/pos/operation-guard";
 import type { CheckoutResult } from "@/server/transactions/engine";
 import { ReceiptPrinter } from "./receipt-printer";
-import type { InvoicePaper } from "@/lib/invoices/receipt-paper";
+import { receiptPickupLabel, type InvoicePaper } from "@/lib/invoices/receipt-paper";
 import { ExpressCounter } from "./express-counter";
 
 type PosProduct = {
@@ -46,6 +46,7 @@ type InvoiceDetail = {
     series: string;
     fiscalYear: number;
     sequenceNumber: number;
+    expressOrderNumber?: number | null;
     issuedAt: string;
     status: string;
     customer: { name: string; ref: string | null };
@@ -926,6 +927,7 @@ export function PosCatalog() {
               <span className="receipt-approved-icon grid size-11 shrink-0 place-items-center rounded-full bg-success text-white" aria-hidden="true"><Check size={25}/></span>
               <div>
                 <h2 id="pos-receipt-title" className="text-xl font-extrabold text-success">Pago aprobado</h2>
+                {printableInvoice && <p className="font-bold text-primary">{receiptPickupLabel(printableInvoice)}</p>}
                 <p className="text-sm text-muted">{formatInvoiceNumber(approvedInvoice.series, approvedInvoice.fiscalYear, approvedInvoice.sequenceNumber)}</p>
               </div>
             </header>
