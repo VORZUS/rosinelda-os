@@ -51,7 +51,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
       <div className="relative aspect-[16/10]">
         {children}
         <video ref={video} aria-hidden="true" muted loop playsInline preload="none"
-          className={`pointer-events-none absolute inset-0 size-full bg-[#2b170e] object-contain transition-opacity duration-500 motion-reduce:transition-none ${ready && !failed ? "opacity-100" : "opacity-0"}`}
+          className={`pointer-events-none absolute inset-0 size-full bg-[#2b170e] object-cover object-center transition-opacity duration-500 motion-reduce:transition-none ${ready && !failed ? "opacity-100" : "opacity-0"}`}
           onPlaying={() => { setReady(true); setPlaying(true); }}
           onPause={() => setPlaying(false)}
           onError={() => { setFailed(true); setPlaying(false); }} />

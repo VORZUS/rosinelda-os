@@ -312,9 +312,21 @@ dialog[open] {
 .evo-featured > div:first-child { padding: clamp(1.2rem, 4vw, 2.5rem); }
 .evo-featured h2, .evo-section-title { font: 400 clamp(2.6rem, 5vw, 4.5rem)/1.05 Georgia, serif; letter-spacing: -.045em; margin-top: .55rem; }
 .evo-featured h2 em, .evo-section-title em { color: var(--accent); }
-.evo-promotion-ticket { background: linear-gradient(125deg, var(--surface), var(--background)); border-left: 4px solid var(--accent); overflow-wrap: anywhere; }
-.evo-promotion-ticket:first-child { grid-column: 1 / -1; }
-.evo-promotion-ticket h3 { font: 400 clamp(1.35rem, 3vw, 2.25rem)/1.1 Georgia, serif; }
+.evo-campaign-header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.evo-campaign-grid { display: grid; gap: 15px; max-width: 1040px; margin-inline: auto; }
+.evo-campaign-feature, .evo-campaign-ticket { display: grid; overflow: hidden; overflow-wrap: anywhere; align-items: stretch; }
+.evo-campaign-feature { width: min(900px, 100%); margin-inline: auto; grid-column: 1 / -1; border: 1px solid #e81f7660; border-radius: 19px; background: #671532; box-shadow: 0 12px 32px #0003; }
+.evo-campaign-copy { padding: 23px 29px; align-content: center; }
+.evo-campaign-feature .evo-campaign-copy { background: linear-gradient(125deg,#721531,#541526); }
+.evo-campaign-feature h3 { font-size: clamp(29px,3.4vw,40px); font-weight: 750; line-height: 1.1; margin-bottom: 8px; }
+.evo-campaign-copy p { color: #ffe4e9; font-size: .85rem; line-height: 1.5; }
+.evo-campaign-image { aspect-ratio: 1.85; background: #4d2524; }
+.evo-campaign-placeholder { display: grid; place-items: center; color: #D9C090; background: radial-gradient(ellipse at center,#875C38,#391e1b); }
+.evo-campaign-ticket { grid-template-columns: minmax(0, 1fr) auto; border: 1px solid #b47a5e9c; border-radius: 15px; background: linear-gradient(125deg,var(--surface),var(--background)); }
+.evo-campaign-ticket .evo-campaign-image { width: clamp(80px, 13vw, 150px); aspect-ratio: 1; align-self: center; margin: 8px; }
+.evo-campaign-ticket h3 { font: 400 1.45rem/1.1 Georgia,serif; margin-bottom: .5rem; }
+@media (min-width: 768px) { .evo-campaign-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .evo-campaign-feature { grid-template-columns: 46% 54%; } }
+@media (max-width: 640px) { .evo-campaign-header { align-items: start; flex-direction: column; } .evo-campaign-copy { padding: 17px; } }
 @media (min-width: 768px) { .evo-featured { grid-template-columns: 1.15fr 1fr; } }
 .public-editorial {
   --background: #20150f;
@@ -348,6 +360,7 @@ dialog[open] {
 .season-ribbon, .season-preference { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; padding: .5rem 1rem; background: var(--season-bg); color: var(--season-highlight); font-size: .85rem; font-weight: 700; }
 .season-preference select { min-height: 2.75rem; background: var(--season-bg); color: white; border: 1px solid var(--season-highlight); border-radius: .4rem; padding-inline: .5rem; }
 [data-season]:not([data-season=classic]) :is(.cinema-hero, .evo-promotions, .editorial-masthead, .evo-contact) { background: radial-gradient(ellipse at 85% 15%, var(--season-glow), transparent 68%), var(--season-bg); }
+[data-season]:not([data-season=classic]) .evo-campaign-feature .evo-campaign-copy { background: linear-gradient(125deg,var(--season-glow),var(--season-bg)); }
 [data-season]:not([data-season=classic]) :is(.evo-strip, .season-ribbon) { background: var(--season-bg); }
 [data-season]:not([data-season=classic]) :is(.cinema-copy h1 em, .cinema-kicker, .evo-strip span) { color: var(--season-highlight); }
 [data-season]:not([data-season=classic]) .cinema-hero::before { display: block; inset: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; background: var(--season-pattern) repeat; background-size: 110px; opacity: .12; }

@@ -35,6 +35,10 @@ El servidor verifica el tamaño y el SHA-256 del logotipo y de PAILO. Chrome
 permite la reproducción automática silenciada según sus preferencias de
 movimiento y ahorro de datos. El botón de reproducción manual sigue disponible.
 
+La prueba del catálogo fuente se omite si falta `CATALOG_SOURCE_DIR`, porque
+usa cuatro JSON privados. En el workspace con acceso autorizado, asigna a
+esa variable la ruta de `../documentacion/catalog-data` antes de ejecutar Vitest.
+
 En **Configuración comercial → Apariencia y temporadas**, ADMIN puede guardar un
 tema, configurar campañas o volver a Cobre & Rosa. Se usa la migración aditiva
 `0004`. Las fechas son inclusivas en Guayaquil. Si coinciden campañas, gana la

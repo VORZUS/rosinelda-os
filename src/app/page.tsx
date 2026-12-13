@@ -111,15 +111,27 @@ async function PublicHomeContent() {
 
       <section id="promociones" aria-labelledby="promotions-title" className="evo-promotions scroll-mt-28 border-b border-border">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div className="evo-campaign-header">
+            <div>
             <p className="cinema-kicker">Un gusto a precio especial</p>
             <h2 className="evo-section-title" id="promotions-title">Promociones <em>irresistibles.</em></h2>
-            {publicContent.promotions.length ? <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {publicContent.promotions.map((promotion) => (
-                <article className="evo-promotion-ticket rounded-card border border-border p-5" key={promotion.id}>
-                  <h3 className="font-semibold">{promotion.title}</h3>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">{promotion.description}</p>
-                </article>
-              ))}
+            </div>
+            <p className="max-w-xs text-sm text-muted">Descubre nuestras propuestas para compartir.</p>
+            </div>
+            {publicContent.promotions.length ? <div className="evo-campaign-grid">
+              {publicContent.promotions.map((promotion, index) => {
+                const product = catalog.products.find(item => item.id === promotion.productId);
+                const imageUrl = promotion.assetId ? `/api/v1/media/${encodeURIComponent(promotion.assetId)}` : product?.imageUrl;
+                return <article className={index === 0 ? "evo-campaign-feature" : "evo-campaign-ticket"} key={promotion.id}>
+                  <div className="evo-campaign-copy">
+                    <h3>{promotion.title}</h3>
+                    <p className="whitespace-pre-line">{promotion.description}</p>
+                    {product && <Link className="mt-3 inline-block font-semibold underline underline-offset-4" href={`/catalogo/${product.slug}`}>Descubrir {product.name} ↗</Link>}
+                  </div>
+                  {imageUrl ? <ProductPhoto alt={product?.name ?? promotion.title} imageUrl={imageUrl} className="evo-campaign-image !rounded-none" fit={index === 0 ? "cover" : "contain"} />
+                    : index === 0 && <div className="evo-campaign-image evo-campaign-placeholder" aria-hidden="true"><IceCreamBowl size={76} strokeWidth={1} /></div>}
+                </article>;
+              })}
             </div> : <p className="mt-4 text-muted">Por ahora no hay promociones disponibles.</p>}
           </div>
       </section>
