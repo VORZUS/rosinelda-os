@@ -59,3 +59,11 @@ it("saves a self-contained ticket including the QR and escapes text from the cat
   expect(html).toContain("&lt;script&gt;");
   expect(html).not.toContain("<script>");
 });
+
+it("labels the saved ticket with its own quantity instead of the cleared cart", async () => {
+  const { expressTrigger } = await import("@/lib/express-cart");
+  const ticket = { quote: { lines: [{quantity: 1}, {quantity: 2}] } };
+  expect(expressTrigger(0, ticket)).toEqual({label: "Ver ticket", count: 3, ariaLabel: "Ver ticket · 3 productos"});
+  expect(expressTrigger(1, ticket)).toEqual({label: "Ver mi pedido", count: 1, ariaLabel: "Ver mi pedido · 1 producto"});
+  expect(expressTrigger(0, undefined).count).toBe(0);
+});

@@ -6,17 +6,16 @@ import Link from "next/link";
 import { Check, IceCreamBowl, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 import { fetchCsrfToken } from "@/lib/auth/csrf";
-import { expressCode, expressLabels } from "@/lib/express";
-import { changeQuantity, estimateCart, makeTicketDocument, readCart, submissionKey, type CartLine, type CartProduct, type RequestKey } from "@/lib/express-cart";
+import { expressCode } from "@/lib/express";
+import { changeQuantity, estimateCart, expressTrigger, makeTicketDocument, readCart, submissionKey, type CartLine, type CartProduct, type RequestKey } from "@/lib/express-cart";
 
-export const expressEndpoint = "/api/v1/express";
+import { expressEndpoint, orderStatusText, useExpressStatus, type OrderStatus } from "./use-express-status";
 const CART_KEY = "rosinelda:express:cart:v1";
 const TICKET_KEY = "rosinelda:express:ticket:v1";
 const HIDDEN_TICKET_KEY = "rosinelda:express:ticket-hidden:v1";
 const REQUEST_KEY = "rosinelda:express:request:v1";
 const money = new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" });
 const usd = (value: number) => money.format(value / 100);
-export type OrderStatus = {code: string; status: keyof typeof expressLabels; turn: number | null; expiresAt: number};
 type Totals = {subtotalCents: number; vatCents: number; totalCents: number};
 type Ticket = OrderStatus & {qr: string; quote: Totals & {lines: {productId: string; name: string; quantity: number; unitPriceCents: number}[]}};
 type Availability = {vatBps: number};
@@ -73,6 +72,7 @@ export function ExpressProvider({children}: {children: ReactNode}) {
   const [announcement, setAnnouncement] = useState("");
   const cartRef = useRef(cart);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const inFlight = useRef(false);
 
   useEffect(() => {
@@ -90,10 +90,14 @@ export function ExpressProvider({children}: {children: ReactNode}) {
 
   const visibleTicket = ticket?.code === hiddenTicket ? undefined : ticket;
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
+  const trigger = expressTrigger(count, visibleTicket);
   const estimate = availability ? estimateCart(cart, availability.vatBps) : null;
 
   function open() {
-    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+    if (dialog.current && !dialog.current.open) {
+      dialog.current.showModal();
+      setDrawerOpen(true);
+    }
   }
 
   function change(product: CartProduct, delta: number) {
@@ -164,19 +168,19 @@ export function ExpressProvider({children}: {children: ReactNode}) {
       <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
       {(count > 0 || visibleTicket) && <div className="express-mobile-wrap">
         <div className="express-mobile-bar">
-          <div className="min-w-0"><strong>{count ? `${count} ${count === 1 ? "producto" : "productos"}` : "Ticket guardado"}</strong>
+          <div className="min-w-0"><strong>{`${trigger.count} ${trigger.count === 1 ? "producto" : "productos"}`}</strong>
             {estimate && <small className="block text-muted">{usd(estimate.totalCents)} estimado</small>}</div>
-          <button type="button" className="express-button express-primary" aria-haspopup="dialog" onClick={open}>Ver mi pedido</button>
+          <button type="button" className="express-button express-primary" aria-haspopup="dialog" onClick={open}>{trigger.label}</button>
         </div>
       </div>}
-      <dialog className="express-drawer" ref={dialog} aria-labelledby="express-drawer-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <dialog className="express-drawer" ref={dialog} onClose={() => setDrawerOpen(false)} aria-labelledby="express-drawer-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="express-drawer-content">
           <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
             <div><p className="express-kicker">LA ROSINELDA EXPRESS</p><h2 id="express-drawer-title" className="text-2xl font-bold">Mi pedido</h2></div>
             <button type="button" className="express-button express-icon" aria-label="Cerrar pedido" onClick={() => dialog.current?.close()}><X aria-hidden="true" size={20}/></button>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-7">
-            {visibleTicket && count === 0 ? <DigitalTicket order={visibleTicket} onNew={() => {
+            {visibleTicket && count === 0 ? <DigitalTicket key={visibleTicket.code} order={visibleTicket} active={drawerOpen} onNew={() => {
               store(HIDDEN_TICKET_KEY, visibleTicket.code);
               setHiddenTicket(visibleTicket.code);
               setError("");
@@ -219,8 +223,9 @@ export function ExpressProvider({children}: {children: ReactNode}) {
 export function ExpressCartTrigger() {
   const state = useContext(ExpressContext);
   if (!state?.enabled) return null;
-  return <button type="button" onClick={state.open} aria-haspopup="dialog" aria-label={`Ver mi pedido, ${state.count} productos`} className="express-button express-icon express-desktop-cart">
-    <ShoppingBag size={19} aria-hidden="true"/><span className="express-cart-count">{state.count}</span>
+  const trigger = expressTrigger(state.count, state.ticket);
+  return <button type="button" onClick={state.open} aria-haspopup="dialog" aria-label={trigger.ariaLabel} title={trigger.ariaLabel} className="express-button express-icon express-desktop-cart">
+    <ShoppingBag size={19} aria-hidden="true"/><span className="express-cart-count">{trigger.count}</span>
   </button>;
 }
 
@@ -256,27 +261,44 @@ function PriceBreakdown({totals, estimated}: {totals: Totals; estimated?: boolea
   </dl>;
 }
 
-function DigitalTicket({order, onNew}: {order: Ticket; onNew: () => void}) {
+function DigitalTicket({order, active, onNew}: {order: Ticket; active: boolean; onNew: () => void}) {
+  const {order: live, loading, error} = useExpressStatus(active ? order.code : undefined);
+  const current = live ?? order;
+  const pending = current.status === "PENDING";
   const [now, setNow] = useState(() => Date.now());
   const [copy, setCopy] = useState("");
   useEffect(() => {
+    if (!active || !pending) return;
     const timer = setInterval(() => setNow(Date.now()), 1_000);
     return () => clearInterval(timer);
-  }, []);
-  const remaining = Math.max(0, Math.ceil((order.expiresAt - now) / 1000));
-  const pending = order.status === "PENDING";
+  }, [active, pending]);
+  const remaining = Math.max(0, Math.ceil((current.expiresAt - now) / 1000));
+  const showPayment = pending && remaining > 0;
+  const status = pending && !remaining ? "Vigencia por confirmar" : orderStatusText(current.status);
   return <section className="express-ticket rounded-card border border-border bg-surface p-4 sm:p-6">
-    <header className="space-y-2 text-center">
-      <RosineldaLogo className="mx-auto size-14 object-contain"/>
-      <p className="express-kicker">TICKET DIGITAL · ROSINELDA EXPRESS</p>
-      <h3 className="text-2xl font-bold">¡Tu pedido está listo!</h3>
-      <p className="inline-block rounded-full border border-border px-3 py-1 text-sm">{pending && !remaining ? "Vigencia por confirmar" : expressLabels[order.status]}</p>
+    <header className="flex items-center gap-3">
+      <RosineldaLogo className="size-10 shrink-0 object-contain"/>
+      <div className="min-w-0">
+        <p className="express-kicker">TICKET DIGITAL · ROSINELDA EXPRESS</p>
+        <h3 className="text-xl font-bold">Tu pedido</h3>
+      </div>
     </header>
-    <div className="my-4 space-y-2 border-y border-dashed border-border py-4 text-center">
+    <div className="mt-3 rounded-control border border-border bg-surface-muted px-3 py-2" aria-live="polite">
+      <p className="font-bold">{status}</p>
+      {current.turn != null && <p className="text-lg font-bold">Turno {current.turn}</p>}
+      {error ? <p className="text-xs text-muted">No pude actualizar el estado. Mostrando el último conocido.</p>
+        : loading && !live ? <p className="text-xs text-muted">Actualizando estado…</p> : null}
+    </div>
+    <div className="my-3 space-y-1 border-y border-dashed border-border py-3">
+      <p className="text-xs text-muted">{showPayment ? "Código para caja" : "Código del pedido"}</p>
       <p className="break-all font-mono text-sm font-bold tracking-wide">{order.code}</p>
-      <Image unoptimized alt="QR con el código del pedido" width={224} height={224} src={order.qr} className="express-qr mx-auto"/>
-      {pending && <p className="text-sm font-semibold">{remaining ? `Tiempo restante: ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}` : "Consulta el seguimiento antes de ir a caja."}</p>}
-      {pending && remaining > 0 && <p className="text-xs text-muted">Presenta este QR en caja para pagar y activar tu turno.</p>}
+      {showPayment && <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <Image unoptimized alt="QR con el código del pedido" width={224} height={224} src={order.qr} className="express-qr w-40 shrink-0"/>
+        <div className="min-w-28 flex-1">
+          <p className="text-sm font-semibold">{`Vence en ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`}</p>
+          <p className="text-xs text-muted">Dicta el código o presenta el QR en caja para pagar.</p>
+        </div>
+      </div>}
     </div>
     <ul className="mb-3 space-y-1 text-sm">
       {order.quote.lines.map(line => <li key={line.productId}>{line.quantity} × {line.name}</li>)}
@@ -285,7 +307,7 @@ function DigitalTicket({order, onNew}: {order: Ticket; onNew: () => void}) {
     <div className="express-ticket-actions mt-4 flex flex-wrap gap-2 border-t border-dashed border-border pt-4">
       <button type="button" className="express-button" title="Descargar una copia para guardar o imprimir" onClick={() => {
         const html = makeTicketDocument({
-          code: order.code, status: expressLabels[order.status], qr: order.qr, lines: order.quote.lines,
+          code: order.code, status, turn: current.turn, payable: showPayment, qr: showPayment ? order.qr : "", lines: order.quote.lines,
           expires: new Intl.DateTimeFormat("es-EC", {dateStyle: "short", timeStyle: "short", timeZone: "America/Guayaquil"}).format(order.expiresAt),
           totals: [usd(order.quote.subtotalCents), usd(order.quote.vatCents), usd(order.quote.totalCents)],
         });
@@ -296,7 +318,7 @@ function DigitalTicket({order, onNew}: {order: Ticket; onNew: () => void}) {
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
       }}>Guardar ticket</button>
-      <a className="express-button" download={`rosinelda-${order.code}.png`} href={order.qr}>Descargar QR</a>
+      {showPayment && <a className="express-button" download={`rosinelda-${order.code}.png`} href={order.qr}>Descargar QR</a>}
       <button type="button" className="express-button" onClick={async () => {
         try { await navigator.clipboard.writeText(order.code); setCopy("Código copiado."); }
         catch { setCopy("No se pudo copiar. Selecciona el código del ticket."); }

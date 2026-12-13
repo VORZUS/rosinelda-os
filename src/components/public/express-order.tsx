@@ -5,16 +5,14 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { expressCode, expressLabels } from "@/lib/express";
 import { progressIndex, steps } from "@/lib/express-cart";
-import { expressEndpoint, storedTicketCode, type OrderStatus } from "./express-cart";
-
-const POLL_INTERVAL = 15_000;
+import { storedTicketCode } from "./express-cart";
+import { orderStatusText, useExpressStatus } from "./use-express-status";
 
 export function ExpressTracking() {
   const [code, setCode] = useState("");
   const [current, setCurrent] = useState<{code: string; attempt: number}>();
-  const [order, setOrder] = useState<OrderStatus>();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [validation, setValidation] = useState("");
+  const {order, error, loading} = useExpressStatus(current?.code, current?.attempt);
   const edited = useRef(false);
 
   useEffect(() => {
@@ -28,73 +26,18 @@ export function ExpressTracking() {
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (!current) return;
-    const target = current.code;
-    const lifecycle = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let active = false;
-    let terminal = false;
-    let loaded = false;
-    function schedule() {
-      clearTimeout(timer);
-      if (document.visibilityState === "visible" && !terminal && !lifecycle.signal.aborted) {
-        timer = setTimeout(() => void check(), POLL_INTERVAL);
-      }
-    }
-    async function check() {
-      if (active || terminal || lifecycle.signal.aborted || document.visibilityState !== "visible") return;
-      active = true;
-      if (!loaded) setLoading(true);
-      try {
-        const response = await fetch(expressEndpoint, {cache: "no-store",
-          headers: {"x-express-code": target}, signal: AbortSignal.any([lifecycle.signal, AbortSignal.timeout(12_000)])});
-        const result = await response.json();
-        if (lifecycle.signal.aborted) return;
-        if (!response.ok || result.data?.code !== target || !Object.hasOwn(expressLabels, result.data?.status)) {
-          if (response.status === 404) terminal = true;
-          setError(result.error?.message ?? "No se pudo verificar el estado.");
-          return;
-        }
-        const next = result.data as OrderStatus;
-        loaded = true;
-        terminal = next.status === "CANCELLED" || next.status === "EXPIRED" || next.status === "DELIVERED";
-        setOrder(next);
-        setError("");
-      } catch {
-        if (!lifecycle.signal.aborted) setError("No se pudo actualizar el estado. Comprueba la conexión.");
-      } finally {
-        active = false;
-        if (!lifecycle.signal.aborted) setLoading(false);
-        schedule();
-      }
-    }
-    function visibility() {
-      if (document.visibilityState === "visible") void check();
-      else clearTimeout(timer);
-    }
-    document.addEventListener("visibilitychange", visibility);
-    void Promise.resolve().then(check);
-    return () => {
-      lifecycle.abort();
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", visibility);
-    };
-  }, [current]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     edited.current = true;
     const next = code.trim().toUpperCase();
-    if (!expressCode.test(next)) { setError("Ingresa el código de 24 caracteres del ticket."); return; }
-    setError("");
-    setOrder(undefined);
-    setLoading(true);
+    if (!expressCode.test(next)) { setValidation("Ingresa el código de 24 caracteres del ticket."); return; }
+    setValidation("");
     setCurrent(previous => ({code: next, attempt: (previous?.attempt ?? 0) + 1}));
   }
 
   const index = order ? progressIndex(order.status) : -1;
-  const statusText = order?.status === "READY" ? "Listo para retirar" : order ? expressLabels[order.status] : "";
+  const statusText = order ? orderStatusText(order.status) : "";
   return <section className="rounded-card border border-border bg-surface p-5 sm:p-8" aria-labelledby="tracking-title">
     <header className="mb-5">
       <p className="express-kicker">LA ROSINELDA EXPRESS</p>
@@ -108,7 +51,7 @@ export function ExpressTracking() {
       </label>
       <button className="express-button express-primary" disabled={loading}>Consultar estado</button>
     </form>
-    {error && <p role="alert" className="mt-3 text-sm">{error}</p>}
+    {(validation || error) && <p role="alert" className="mt-3 text-sm">{validation || error}</p>}
     {loading && !order && <p role="status" className="mt-3 text-sm text-muted">Consultando…</p>}
     {order && <div className="mt-6 border-t border-dashed border-border pt-5">
       <div aria-live="polite" className="flex flex-wrap items-center gap-3">
