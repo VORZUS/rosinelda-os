@@ -391,7 +391,7 @@ describe("documented catalog import", () => {
         `,
       });
 
-      await expect(runMigrations(client)).resolves.toEqual([3, 4]);
+      await expect(runMigrations(client)).resolves.toEqual([3, 4, 5]);
 
       const product = await client.execute(
         "SELECT price_cents, catalog_state, source_kind, commercial_status FROM products WHERE id = 'legacy-product'",

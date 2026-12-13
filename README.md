@@ -45,6 +45,15 @@ tema, configurar campañas o volver a Cobre & Rosa. Se usa la migración aditiva
 mayor prioridad y después la fecha de inicio más reciente. La preferencia del
 visitante afecta únicamente a su navegador.
 
+**Rosinelda Express** aplica la migración aditiva `0005` y arranca apagado.
+ADMIN controla la activación y el vencimiento desde Configuración comercial.
+En el catálogo se genera un pedido y un QR con su código. El cliente puede
+consultarlo en `/pedido`. En POS, recupera el código de forma manual o mediante
+un lector QR que funcione como teclado. El cobro simulado usa la venta existente.
+Un pago rechazado queda vinculado a la misma venta para reintentar. Una factura
+aprobada habilita el turno, que caja puede avanzar hasta entregado. Anular la
+factura cancela el turno. Crear el pedido web no reserva stock.
+
 [Producción](https://rosinelda-os.vercel.app/) identifica los precios, recetas,
 existencias y cobros de demostración. Los datos de contacto publicados citan
 el directorio turístico municipal.
