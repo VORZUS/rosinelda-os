@@ -8,39 +8,66 @@ export function ProductPreview({ children, source, title, className }: { childre
   const [visible, setVisible] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLVideoElement>(null);
+  const requested = useRef(false);
 
-  useEffect(() => {
-    function stop() { setActive(false); setVisible(false); }
-    window.addEventListener("rosinelda-preview-start", stop);
-    return () => window.removeEventListener("rosinelda-preview-start", stop);
-  }, []);
-
-  function start(manual: boolean) {
-    if (!source || (!manual && (matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData))) return;
-    window.dispatchEvent(new Event("rosinelda-preview-start"));
-    setFailed(false);
-    setActive(true);
+  function stop() {
+    const video = player.current;
+    requested.current = false;
+    if (video?.hasAttribute("src")) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+    setActive(false);
+    setVisible(false);
   }
 
   useEffect(() => {
-    if (active && player.current) void player.current.play().catch(() => setVisible(false));
-  }, [active]);
+    function stopOther(event: Event) {
+      if ((event as CustomEvent<HTMLVideoElement>).detail !== player.current) stop();
+    }
+    window.addEventListener("rosinelda-preview-start", stopOther);
+    return () => window.removeEventListener("rosinelda-preview-start", stopOther);
+  }, []);
+
+  function start(manual: boolean) {
+    const video = player.current;
+    if (!video || !source || requested.current || (!manual && (matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData))) return;
+    window.dispatchEvent(new CustomEvent("rosinelda-preview-start", { detail: video }));
+    requested.current = true;
+    setFailed(false);
+    setActive(true);
+    video.muted = true;
+    video.src = source;
+    void video.play().catch(error => {
+      if (!requested.current || (error instanceof DOMException && error.name === "AbortError")) return;
+      console.warn("Vista previa: no se pudo reproducir", error);
+      stop();
+      setFailed(true);
+    });
+  }
 
   return (
     <article className={className} onPointerEnter={event => { if (event.pointerType === "mouse") start(false); }}
-      onPointerLeave={event => { if (event.pointerType === "mouse") { setActive(false); setVisible(false); } }}>
+      onPointerLeave={event => { if (event.pointerType === "mouse") stop(); }}>
       <div className="relative">
       {children}
       {source && <button type="button"
         aria-label={active ? `Detener video de ${title}` : `Reproducir video de ${title}`}
         className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-focus"
-        onClick={() => active ? (setActive(false), setVisible(false)) : start(true)}>
+        onClick={() => active ? stop() : start(true)}>
         {active ? <Square size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
       </button>}
-      {active && source && <video ref={player} muted loop playsInline preload="none" src={source}
+      {source && <video ref={player} muted loop playsInline preload="none"
         aria-label={`Video de ${title}`} className={`product-preview-video ${visible && !failed ? "is-visible" : ""}`}
-        onPlaying={() => setVisible(true)} onError={() => { setFailed(true); setActive(false); setVisible(false); }} />}
+        onPlaying={() => { if (requested.current) setVisible(true); }}
+        onError={event => {
+          if (!requested.current) return;
+          console.warn("Vista previa: error multimedia", event.currentTarget.error?.code);
+          stop();
+          setFailed(true);
+        }} />}
       {failed && <p role="status" className="text-sm text-muted">Video no disponible.</p>}
       </div>
     </article>
