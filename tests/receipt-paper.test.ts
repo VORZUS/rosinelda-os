@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { invoicePaperRule } from "@/lib/invoices/receipt-paper";
+import { invoicePaperRule, receiptPickupLabel } from "@/lib/invoices/receipt-paper";
 
 describe("comprobante térmico", () => {
   it("requests 58 mm or 80 mm and sizes the roll to the actual receipt height", () => {
@@ -11,4 +11,9 @@ describe("comprobante térmico", () => {
     expect(invoicePaperRule("58", Number.NaN)).toBe("");
     expect(invoicePaperRule("80", 0)).toBe("");
   });
+});
+
+it("keeps physical pickup calls distinct from web pickup calls at the same number", () => {
+  expect(receiptPickupLabel({expressOrderNumber:58,sequenceNumber:13})).toBe("Orden #58");
+  expect(receiptPickupLabel({expressOrderNumber:null,sequenceNumber:58})).toBe("Caja #58");
 });
