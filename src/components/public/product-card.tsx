@@ -23,9 +23,8 @@ export function ProductCard({
   const officialPhoto = product.imageUrl === "/api/v1/media/vibe-" + product.id;
 
   const documentedVideo = official && "video" in official.assets && product.identificationStatus === "documentada";
-  const video = localContestPreview && (media?.videoId || documentedVideo)
-    ? "/api/contest-media/" + (media?.videoId ?? "video-" + product.id)
-    : documentedVideo ? contestProductMedia(product.id, "video") : undefined;
+  const video = documentedVideo ? contestProductMedia(product.id, "video")
+    : localContestPreview && media?.videoId ? "/api/contest-media/" + media.videoId : undefined;
 
   return (
     <ProductPreview source={video} title={product.name} className="editorial-product group min-w-0 rounded-card border border-border bg-surface p-3 transition-colors motion-reduce:transition-none sm:p-4">

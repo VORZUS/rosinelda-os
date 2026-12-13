@@ -21,17 +21,15 @@ el dominio canónico esté confirmado. En local, metadata y sitemap usan
 
 ### Identidad y medios
 
-El logotipo, las variantes WebP, los pósteres y los videos del Drive oficial
+El logotipo, las variantes WebP y los pósteres del Drive oficial
 se sirven desde Vercel Blob privado mediante rutas de la aplicación. Su uso
 está autorizado para VibeThon 2026. Los archivos de marca y originales se
 conservan fuera de Git. El menú lateral animado es la interacción confirmada.
-Open Sans se distribuye con su licencia OFL. PAILO es un personaje conceptual creado para el proyecto. Su clip promocional se generó con IA y se sirve desde Blob privado.
+Open Sans se distribuye con su licencia OFL. PAILO es un personaje conceptual creado para el proyecto con IA. Su clip y los videos públicos del catálogo son los MP4 autorizados del manifiesto, servidos directamente desde `public/media/contest`.
 
 Para comparar Cobre & Rosa en desarrollo, inicia Next en loopback con
 `ROSI_CONTEST_MEDIA_LOCAL_PREVIEW=1`. Las variantes de catálogo se leen del
-índice privado de `../recursos/media-optimized`. Si tienes la copia optimizada
-y aprobada del video, apunta `ROSI_LOCAL_PAILO_PATH` a ese MP4 antes de arrancar.
-El servidor verifica el tamaño y el SHA-256 del logotipo y de PAILO. Chrome
+índice privado de `../recursos/media-optimized`. Chrome
 permite la reproducción automática silenciada según sus preferencias de
 movimiento y ahorro de datos. El botón de reproducción manual sigue disponible.
 

@@ -49,8 +49,9 @@ export function ProductPreview({ children, source, title, className }: { childre
   }
 
   return (
-    <article className={className} onPointerEnter={event => { if (event.pointerType === "mouse") start(false); }}
-      onPointerLeave={event => { if (event.pointerType === "mouse") stop(); }}>
+    <article className={className} onMouseEnter={() => {
+      if (matchMedia("(any-hover: hover)").matches) start(false);
+    }} onMouseLeave={stop}>
       <div className="relative">
       {children}
       {source && <button type="button"
