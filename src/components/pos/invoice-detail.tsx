@@ -178,6 +178,7 @@ export function InvoiceDetail({ invoiceId, canVoid }: { invoiceId: string; canVo
             </tbody>
           </table>
         </div>
+        <p className="text-sm text-muted">Comprobante interno de demostración · sin validez tributaria.</p>
         <dl className="ml-auto max-w-sm space-y-2 text-sm">
           <div className="flex justify-between gap-4"><dt className="text-muted">Subtotal</dt><dd>{formatPrice(invoice.amounts.grossCents)}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-muted">Descuento</dt><dd>−{formatPrice(invoice.amounts.discountCents)}</dd></div>

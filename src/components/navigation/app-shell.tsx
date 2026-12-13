@@ -189,15 +189,11 @@ export function AppShell({ active, children, role = "ADMIN" }: AppShellProps) {
 
           </nav>
 
-          <p className="border-t border-border pt-4 text-xs leading-5 text-muted">
-            Datos persistentes locales
-            <br />
-            Sin datos comerciales conectados
-          </p>
+          <p className="border-t border-border pt-4 text-xs font-semibold text-muted">{role === "ADMIN" ? "Administración" : "Caja"}</p>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b-2 border-border bg-background px-4 sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 aria-controls="primary-navigation"
@@ -232,9 +228,7 @@ export function AppShell({ active, children, role = "ADMIN" }: AppShellProps) {
                     }[active]}
                   </span>
                 </p>
-                <p className="hidden text-xs text-muted sm:block">
-                  Gestión local · sin conexión a producción
-                </p>
+
               </div>
             </div>
             <div className="shrink-0"><LogoutButton /></div>

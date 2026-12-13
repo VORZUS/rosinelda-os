@@ -23,6 +23,7 @@ const serverReady = () => false;
 
 export function SignInForm() {
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -117,6 +118,7 @@ export function SignInForm() {
         >
           Contraseña
         </label>
+        <div className="relative">
         <input
           autoComplete="current-password"
           className="min-h-12 w-full rounded-control border border-border bg-background px-3 text-base text-foreground outline-none transition focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus/30"
@@ -124,8 +126,13 @@ export function SignInForm() {
           maxLength={128}
           name="password"
           required
-          type="password"
+          type={showPassword ? "text" : "password"}
+          style={{ paddingInlineEnd: "5.5rem" }}
         />
+        <button className="absolute inset-y-0 right-0 rounded-control px-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-focus"
+          type="button" aria-controls="password"
+          onClick={() => setShowPassword(value => !value)}>{showPassword ? "Ocultar" : "Mostrar"}</button>
+        </div>
       </div>
 
       <button
@@ -136,7 +143,7 @@ export function SignInForm() {
         {submitting ? "Verificando…" : "Entrar"}
       </button>
       <p aria-live="polite" className="min-h-5 text-xs text-muted">
-        Las credenciales se verifican de forma segura en el servidor.
+        {submitting ? "Iniciando sesión…" : ""}
       </p>
     </form>
   );

@@ -220,6 +220,7 @@ export function PosCatalog() {
   const [products, setProducts] = useState<PosProduct[]>([]);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [categoryFilter, setCategoryFilter] = useState("");
   const [query, setQuery] = useState("");
   const [discountPercent, setDiscountPercent] = useState("0");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
@@ -300,15 +301,17 @@ export function PosCatalog() {
     };
   }, [readAttempt]);
 
+  const fixtureSlug = "copa-ficticia-qa-jurado-2026";
+  const productCategories = [...new Map(products.filter(p => p.slug !== fixtureSlug).map(p => [p.categoryId, p.categoryName]))];
   const filteredProducts = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("es");
-    if (!normalized) return products;
     return products.filter((product) =>
+      (categoryFilter === "qa" ? product.slug === fixtureSlug : product.slug !== fixtureSlug && (!categoryFilter || product.categoryId === categoryFilter)) &&
       `${product.name} ${product.sku} ${product.categoryName}`
         .toLocaleLowerCase("es")
         .includes(normalized),
     );
-  }, [products, query]);
+  }, [products, query, categoryFilter]);
 
   const cartLines = useMemo(
     () =>
@@ -570,7 +573,7 @@ export function PosCatalog() {
           Hay una operación previa sin una identidad verificable. Se conserva bloqueada; no inicies otro cobro ni borres el estado de esta pestaña.
         </p>
       ) : null}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(21rem,0.65fr)]">
         <Card className="overflow-hidden border-t-4 border-t-primary">
           <CardHeader className="gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -580,6 +583,12 @@ export function PosCatalog() {
               </p>
             </div>
             <div className="w-full sm:max-w-xs">
+              <label className="mb-2 block text-xs font-semibold text-muted" htmlFor="pos-category">Categoría</label>
+              <select id="pos-category" className="mb-2 min-h-11 w-full rounded-control border border-border bg-surface px-3 text-sm" value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)}>
+                <option value="">Todo el catálogo</option>
+                {productCategories.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                {products.some(p => p.slug === fixtureSlug) && <option value="qa">Producto interno de prueba</option>}
+              </select>
               <Label className="sr-only" htmlFor="pos-product-search">Buscar productos</Label>
               <div className="relative">
                 <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={17} />
@@ -647,7 +656,7 @@ export function PosCatalog() {
           </CardContent>
         </Card>
 
-        <Card className="scroll-mt-24 overflow-hidden border-t-4 border-t-accent xl:sticky xl:top-24 xl:self-start" id="pos-order-panel">
+        <Card className="scroll-mt-24 overflow-hidden border-t-4 border-t-accent lg:sticky lg:top-24 lg:self-start" id="pos-order-panel">
           <CardHeader className="bg-caution-soft/60">
             <CardTitle className="text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" id="pos-order-title" tabIndex={-1}>Pedido <span className="text-muted">({activeCartCount})</span></CardTitle>
           </CardHeader>

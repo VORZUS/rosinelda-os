@@ -104,13 +104,13 @@ async function ProductPageContent({
             <ProductPhoto
               alt={frame ? `Fotograma del video de ${product.name}` : (officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
               assetId={media?.photoId}
-              className="aspect-[4/3] border border-border shadow-card"
+              className="aspect-[4/3] shadow-card"
               imageUrl={product.imageUrl}
               intrinsicHeight={media?.photoHeight}
               intrinsicWidth={media?.photoWidth}
               localContestPreview={isLocalContestMediaEnabled()}
               responsiveSource={frame ? poster : officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
-              fit={product.id === "copa-tropical" ? "contain" : "cover"}
+              fit="contain"
               responsiveWidths={frame ? [320, 640] : undefined}
               sizes="(max-width: 1024px) 100vw, 50vw"
             />

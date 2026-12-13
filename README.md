@@ -125,3 +125,22 @@ comercial ni almacenamiento remoto.
 1. Abre la portada y el catálogo públicos. Prueba el menú lateral y Foto/Video en la ficha de Copa Tropical.
 2. Entra al POS como `jurado-demo` con la contraseña entregada por el canal privado. Agrega dos Copas Rosinelda, aplica 16,67 % de descuento y prueba una tarjeta simulada rechazada. Reintenta en efectivo con $10,00. Comprueba el total de $5,75, el vuelto de $4,25 y la factura.
 3. El pitch muestra las vistas ADMIN, el historial y la restitución de existencias. Para probar ADMIN directamente, usa una base desechable con las credenciales locales de este README. El dashboard destaca el producto más vendido según facturas no anuladas y calcula cuánto falta para el mínimo de inventario.
+
+## Entidades y venta
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : autentica
+    categories ||--o{ products : agrupa
+    media_assets o|--o{ products : ilustra
+    products ||--o{ recipe_components : define
+    inventory_items ||--o{ recipe_components : aporta
+    inventory_items ||--o{ inventory_movements : registra
+    users ||--o{ sales : opera
+    sales ||--|{ sale_lines : conserva
+    sales ||--o{ payments : intenta
+    sales ||--o| invoices : documenta
+    invoices ||--o| invoice_voids : registra
+```
+
+El servidor valida sesión, precio, IVA, idempotencia y existencias. Un pago aprobado cierra la venta con factura y movimientos en una sola transacción. Un rechazo conserva el pedido para reintentar. Una anulación autorizada conserva el comprobante y repone el stock.

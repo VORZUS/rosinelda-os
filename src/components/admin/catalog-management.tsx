@@ -7,6 +7,10 @@ import { Plus, RefreshCw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/form";
+import { parseCashCents } from "@/lib/money/cash";
+import manifest from "@/lib/media/contest-release.json";
+import { ProductPhoto } from "@/components/public/product-photo";
+import { contestProductMedia } from "@/lib/media/contest-release";
 import { fetchCsrfToken } from "@/lib/auth/csrf";
 
 type Category = {
@@ -101,6 +105,16 @@ async function requestJson(
   return result;
 }
 
+const officialImages = Object.entries(manifest).filter(([, entry]) => "photo-640" in entry.assets);
+const usd = new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" });
+
+function readPrice(value: string) {
+  if (!value.trim()) return null;
+  const cents = parseCashCents(value);
+  if (cents === null || cents > 100000000) throw new Error("Ingresa un precio entre 0 y 1.000.000 USD, con hasta dos decimales.");
+  return cents;
+}
+
 function sourceLabel(sourceKind: string) {
   switch (sourceKind) {
     case "DOCUMENTED":
@@ -120,6 +134,9 @@ export function CatalogManagement() {
   const [products, setProducts] = useState<Product[]>([]);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [newImage, setNewImage] = useState("");
   const [saving, setSaving] = useState(false);
   const [pageError, setPageError] = useState("");
   const [notice, setNotice] = useState("");
@@ -172,6 +189,7 @@ export function CatalogManagement() {
       await requestJson(endpoint, method, buildBody(new FormData(form)), () => router.replace("/auth/login"));
       setNotice(successMessage);
       form.reset();
+      setNewImage("");
       await loadCatalog();
     } catch (error) {
       setPageError(
@@ -247,6 +265,10 @@ export function CatalogManagement() {
     }
   }
 
+  const visibleProducts = products.filter(product =>
+    (!categoryFilter || product.categoryId === categoryFilter) &&
+    (product.name + " " + product.sku).toLocaleLowerCase("es").includes(search.trim().toLocaleLowerCase("es")));
+
   return (
     <div className="mx-auto max-w-7xl space-y-7">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -278,10 +300,8 @@ export function CatalogManagement() {
       ) : null}
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Agregar categoría</CardTitle>
-          </CardHeader>
+        <Card><details>
+          <summary className="cursor-pointer p-4 font-semibold text-primary focus-visible:outline-2">Nueva categoría</summary>
           <CardContent>
             <form
               className="grid gap-4 sm:grid-cols-2"
@@ -319,12 +339,10 @@ export function CatalogManagement() {
               </div>
             </form>
           </CardContent>
-        </Card>
+        </details></Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Agregar producto</CardTitle>
-          </CardHeader>
+        <Card><details>
+          <summary className="cursor-pointer p-4 font-semibold text-primary focus-visible:outline-2">Nuevo producto</summary>
           <CardContent>
             <form
               className="grid gap-4 sm:grid-cols-2"
@@ -338,11 +356,8 @@ export function CatalogManagement() {
                     slug: data.get("slug"),
                     name: data.get("name"),
                     categoryId: data.get("categoryId"),
-                    imageAssetId: String(data.get("imageAssetId") ?? "").trim() || null,
-                    priceCents:
-                      String(data.get("priceCents") ?? "").trim() === ""
-                        ? null
-                        : Number(data.get("priceCents")),
+                    imageAssetId: String(data.get("customImageAssetId") ?? "").trim() || String(data.get("imageAssetId") ?? "") || null,
+                    priceCents: readPrice(String(data.get("priceUsd") ?? "")),
                   }),
                   "Producto creado como borrador.",
                 )
@@ -370,12 +385,21 @@ export function CatalogManagement() {
                 </Select>
               </div>
               <div>
-                <Label className="mb-1.5 block" htmlFor="product-price">Precio confirmado (centavos USD)</Label>
-                <Input id="product-price" max={100000000} min={0} name="priceCents" type="number" />
+                <Label className="mb-1.5 block" htmlFor="product-price">Precio (USD)</Label>
+                <Input id="product-price" inputMode="decimal" name="priceUsd" placeholder="3,50" />
               </div>
               <div>
-                <Label className="mb-1.5 block" htmlFor="product-image">ID de imagen aprobada (opcional)</Label>
-                <Input id="product-image" maxLength={128} name="imageAssetId" autoComplete="off" />
+                <Label className="mb-1.5 block" htmlFor="product-image">Imagen del catálogo (opcional)</Label>
+                <Select id="product-image" name="imageAssetId" onChange={event => setNewImage(event.target.value)}>
+                  <option value="">Sin imagen</option>
+                  {officialImages.map(([id]) => <option key={id} value={"vibe-" + id}>{products.find(product => product.id === id)?.name ?? id}</option>)}
+                </Select>
+                {newImage && <ProductPhoto alt="Vista de la imagen seleccionada" imageUrl={null}
+                  responsiveSource={contestProductMedia(newImage.slice(5), "photo-640")} responsiveWidths={[640]}
+                  fit="contain" className="mt-2 aspect-video w-32" />}
+                <details><summary className="mt-2 cursor-pointer text-xs text-muted">Otro medio aprobado</summary>
+                  <Input aria-label="Identificador de otro medio aprobado" maxLength={128} name="customImageAssetId" autoComplete="off" />
+                </details>
               </div>
               <div className="flex items-end">
                 <Button className="w-full" disabled={saving || categories.length === 0} type="submit">
@@ -385,9 +409,43 @@ export function CatalogManagement() {
               </div>
             </form>
           </CardContent>
-        </Card>
+        </details></Card>
       </div>
 
+      <section aria-labelledby="products-heading" className="space-y-4">
+        <div>
+          <h2 className="text-xl font-semibold text-foreground" id="products-heading">Productos</h2>
+          <p className="mt-1 text-sm text-muted">
+            {products.length} registros. Una venta solo se habilita con precio,
+            categoría activa, receta y stock suficiente.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><Label htmlFor="admin-product-search">Buscar por nombre o código</Label><Input id="admin-product-search" type="search" value={search} onChange={event => setSearch(event.target.value)} /></div>
+          <div><Label htmlFor="admin-product-category">Categoría</Label><Select id="admin-product-category" value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)}>
+            <option value="">Todas</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </Select></div>
+        </div>
+        {loading ? (
+          <p aria-live="polite" className="py-8 text-sm text-muted" role="status">Cargando productos…</p>
+        ) : visibleProducts.length === 0 ? (
+          <Card><CardContent className="py-10 text-sm text-muted">Ningún producto coincide con la búsqueda.</CardContent></Card>
+        ) : (
+          <div className="grid gap-4">
+            {visibleProducts.map((product) => (
+              <ProductEditor
+                categories={categories}
+                inventory={inventory}
+                key={`${product.id}-${catalogVersion}`}
+                onPatch={(changes) => patchProduct(product, changes)}
+                onSaveRecipe={(components) => patchRecipe(product, components)}
+                product={product}
+                saving={saving}
+              />
+            ))}
+          </div>
+        )}
+      </section>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3">
           <div>
@@ -416,34 +474,6 @@ export function CatalogManagement() {
         </CardContent>
       </Card>
 
-      <section aria-labelledby="products-heading" className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold text-foreground" id="products-heading">Productos</h2>
-          <p className="mt-1 text-sm text-muted">
-            {products.length} registros. Una venta solo se habilita con precio,
-            categoría activa, receta y stock suficiente.
-          </p>
-        </div>
-        {loading ? (
-          <p aria-live="polite" className="py-8 text-sm text-muted" role="status">Cargando productos…</p>
-        ) : products.length === 0 ? (
-          <Card><CardContent className="py-10 text-sm text-muted">No hay productos registrados.</CardContent></Card>
-        ) : (
-          <div className="grid gap-4">
-            {products.map((product) => (
-              <ProductEditor
-                categories={categories}
-                inventory={inventory}
-                key={`${product.id}-${catalogVersion}`}
-                onPatch={(changes) => patchProduct(product, changes)}
-                onSaveRecipe={(components) => patchRecipe(product, components)}
-                product={product}
-                saving={saving}
-              />
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 }
@@ -464,7 +494,7 @@ function ProductEditor({
   onSaveRecipe: (components: RecipeComponent[]) => void;
 }) {
   const [price, setPrice] = useState(
-    product.priceCents === null ? "" : String(product.priceCents),
+    product.priceCents === null ? "" : (product.priceCents / 100).toFixed(2),
   );
   const [description, setDescription] = useState(product.description ?? "");
   const [recipe, setRecipe] = useState(product.recipe);
@@ -484,11 +514,9 @@ function ProductEditor({
 
   function saveCommercialData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsedPrice = price.trim() === "" ? null : Number(price);
-    if (parsedPrice !== null && !Number.isSafeInteger(parsedPrice)) {
-      setFormError("El precio debe ser un número entero de centavos.");
-      return;
-    }
+    let parsedPrice: number | null;
+    try { parsedPrice = readPrice(price); }
+    catch (error) { setFormError((error as Error).message); return; }
     setFormError("");
     onPatch({
       priceCents: parsedPrice,
@@ -519,6 +547,7 @@ function ProductEditor({
       <CardHeader className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div className="min-w-0">
           <CardTitle>{product.name}</CardTitle>
+          {product.priceCents !== null && <p className="mt-1 text-sm font-bold text-primary">{usd.format(product.priceCents / 100)}</p>}
           <p className="mt-1 text-xs leading-5 text-muted">
             {product.sku} · {product.slug} · {sourceLabel(product.sourceKind)}
             {product.sourceIds.length ? ` · Fuentes ${product.sourceIds.join(", ")}` : ""}
@@ -534,6 +563,8 @@ function ProductEditor({
           </span>
         </div>
       </CardHeader>
+      <details>
+      <summary className="cursor-pointer px-5 pb-4 text-sm font-semibold text-primary focus-visible:outline-2">Editar producto y receta</summary>
       <CardContent className="space-y-5">
         <form className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" onSubmit={saveProductIdentity}>
           <div>
@@ -566,13 +597,11 @@ function ProductEditor({
 
         <form className="grid gap-3 sm:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_auto]" onSubmit={saveCommercialData}>
           <div>
-            <Label className="mb-1.5 block" htmlFor={`price-${product.id}`}>Precio en centavos USD</Label>
+            <Label className="mb-1.5 block" htmlFor={`price-${product.id}`}>Precio (USD)</Label>
             <Input
               id={`price-${product.id}`}
-              max={100000000}
-              min={0}
+              inputMode="decimal"
               onChange={(event) => setPrice(event.target.value)}
-              type="number"
               value={price}
             />
           </div>
@@ -678,6 +707,7 @@ function ProductEditor({
           </div>
         </section>
       </CardContent>
+      </details>
     </Card>
   );
 }
