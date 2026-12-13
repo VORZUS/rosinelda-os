@@ -67,3 +67,13 @@ it("labels the saved ticket with its own quantity instead of the cleared cart", 
   expect(expressTrigger(1, ticket)).toEqual({label: "Ver mi pedido", count: 1, ariaLabel: "Ver mi pedido · 1 unidad"});
   expect(expressTrigger(0, undefined).count).toBe(0);
 });
+
+it("retains multiple distinct tickets, migrates the last legacy ticket once and deduplicates retries", async () => {
+  const { mergeExpressHistory } = await import("@/lib/express-cart");
+  let tickets = mergeExpressHistory([], {code:"old"});
+  for (let i=1;i<=5;i++) tickets = mergeExpressHistory(tickets, {code:String(i)});
+  expect(tickets.map(ticket=>ticket.code)).toEqual(["5","4","3","2","1","old"]);
+  expect(mergeExpressHistory(tickets, {code:"3"}).map(ticket=>ticket.code)).toEqual(["3","5","4","2","1","old"]);
+  expect(mergeExpressHistory(tickets).length).toBe(6);
+  expect(mergeExpressHistory(Array.from({length:150},(_,i)=>({code:String(i)}))).length).toBe(30);
+});
