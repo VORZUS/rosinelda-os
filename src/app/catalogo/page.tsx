@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { CatalogBrowser } from "@/components/public/catalog-browser";
+import { AutoplayFilm } from "@/components/public/autoplay-film";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
 import { publicCatalogPageRepository } from "@/server/catalog/repository";
@@ -18,18 +19,16 @@ export const metadata: Metadata = {
 export default function CatalogPage() {
   return (
     <PublicFrame>
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <FadeIn>
-          <div className="editorial-masthead">
-            <p className="text-sm font-medium text-primary">
-              Nuestra vitrina
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              La carta en movimiento.
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-muted sm:text-base">
-              Encuentra tu próxima copa, bebida o antojo.
-            </p>
+          <div className="editorial-masthead catalog-masthead">
+            <div>
+              <p className="cinema-kicker">Nuestra vitrina</p>
+              <h1 className="mt-2 font-semibold tracking-tight">La carta en movimiento.</h1>
+              <p className="mt-3 text-sm leading-6 sm:text-base">Encuentra tu próxima copa, bebida o antojo.</p>
+            </div>
+            <AutoplayFilm presentation="catalog" title="PAILO mayordomo"
+              source="/media/contest/pailo-mayordomo.mp4" poster="/media/contest/pailo-mayordomo.webp" />
           </div>
         </FadeIn>
         <Suspense

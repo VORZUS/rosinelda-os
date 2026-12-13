@@ -3,7 +3,7 @@ import { contestProductMedia } from "@/lib/media/contest-release";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -79,8 +79,7 @@ async function ProductPageContent({
   const media = contestAssetsByProductId[product.id];
   const official = manifest[product.id as keyof typeof manifest];
   const officialPhoto = product.imageUrl === "/api/v1/media/vibe-" + product.id;
-  const officialVideo = process.env.ROSI_BLOB_PUBLIC_MEDIA === "1" &&
-    official && "video" in official.assets && product.identificationStatus === "documentada";
+  const officialVideo = official && "video" in official.assets && product.identificationStatus === "documentada";
 
   const local = isLocalContestMediaEnabled();
   const frame = officialVideo && !officialPhoto && ["mocaccino", "granizado-natural"].includes(product.id);
@@ -89,7 +88,7 @@ async function ProductPageContent({
 
   return (
     <PublicFrame>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         <Link
           className="inline-flex min-h-10 items-center gap-2 rounded-control px-2 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
           href="/catalogo"
@@ -98,64 +97,51 @@ async function ProductPageContent({
           Volver al catálogo
         </Link>
 
-        <div className="editorial-detail mt-7 grid items-start gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
-          <FadeIn>
+        <div className="editorial-detail product-detail mt-4">
+          <header className="product-detail-heading">
+            <p className="cinema-kicker">{category.name}</p>
+            <h1 className="mt-2 text-4xl leading-none font-semibold tracking-tight sm:text-5xl">{product.name}</h1>
+          </header>
+
+          <FadeIn className="product-detail-media">
             <ProductGallery title={product.name} video={video} poster={poster} description={officialVideo && "videoDescription" in official ? official.videoDescription : media?.videoDescription}>
-            <ProductPhoto
-              alt={frame ? `Fotograma del video de ${product.name}` : (officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
-              assetId={media?.photoId}
-              className="aspect-[4/3] shadow-card"
-              imageUrl={product.imageUrl}
-              intrinsicHeight={media?.photoHeight}
-              intrinsicWidth={media?.photoWidth}
-              localContestPreview={isLocalContestMediaEnabled()}
-              responsiveSource={frame ? poster : officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
-              fit="contain"
-              responsiveWidths={frame ? [320, 640] : undefined}
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
+              <ProductPhoto
+                alt={frame ? `Fotograma del video de ${product.name}` : (officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? product.name}
+                assetId={media?.photoId}
+                className={video ? "size-full !rounded-none" : "aspect-[4/3] shadow-card"}
+                imageUrl={product.imageUrl}
+                intrinsicHeight={media?.photoHeight}
+                intrinsicWidth={media?.photoWidth}
+                localContestPreview={local}
+                responsiveSource={frame ? poster : officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
+                fit={video ? "cover" : "contain"}
+                responsiveWidths={frame ? [320, 640] : undefined}
+                sizes="(max-width: 767px) 100vw, 56vw"
+              />
             </ProductGallery>
           </FadeIn>
-          <FadeIn className="space-y-6" delay={0.06}>
-            <div>
-              <p className="text-sm font-medium text-primary">
-                {category.name}
-              </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                {product.name}
-              </h1>
-            </div>
 
-            {product.description && <p className="text-base leading-7 text-muted">{product.description}</p>}
-
-            <dl className="grid gap-3 rounded-card border border-border bg-surface p-5 text-sm sm:grid-cols-2">
+          <div className="product-detail-info space-y-4">
+            <dl className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <div>
-                <dt className="font-medium text-muted">Precio</dt>
-                <dd className="mt-1 text-foreground">
-                  {product.priceCents === null
-                    ? "Pendiente de confirmación"
-                    : priceFormatter.format(product.priceCents / 100)}
+                <dt className="sr-only">Precio</dt>
+                <dd className="text-2xl font-bold text-primary">
+                  {product.priceCents === null ? "Precio por confirmar" : priceFormatter.format(product.priceCents / 100)}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-muted">Disponibilidad</dt>
-                <dd className="mt-1 text-foreground">
-                  {product.availability === null
-                    ? "Pendiente de confirmación"
-                    : product.availability
-                      ? "Disponible"
-                      : "No disponible"}
+                <dt className="sr-only">Disponibilidad</dt>
+                <dd className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted">
+                  <span aria-hidden="true" className={`size-1.5 rounded-full ${product.availability === true ? "bg-[#7DCBE3]" : "bg-current"}`} />
+                  {product.availability === null ? "Disponibilidad por confirmar" : product.availability ? "Disponible" : "No disponible"}
                 </dd>
               </div>
             </dl>
-
-            <Link
-              className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              href="/catalogo"
-            >
-              Volver al catálogo
+            {product.description && <p className="max-w-prose text-base leading-7 text-muted">{product.description}</p>}
+            <Link className="cinema-cta mt-0! w-fit" href="/catalogo">
+              Explorar más productos <ArrowUpRight aria-hidden="true" size={16} />
             </Link>
-          </FadeIn>
+          </div>
         </div>
       </div>
     </PublicFrame>
