@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 
-export function PailoHero({ children, source }: { children: ReactNode; source: string }) {
+export function AutoplayFilm({ children, source, title, caption }: {
+  children: ReactNode;
+  source: string;
+  title: string;
+  caption?: string;
+}) {
   const pausedByUser = useRef(false);
   const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
@@ -12,7 +17,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
 
   function reportPlayError(error: unknown) {
     if (error instanceof DOMException && error.name === "AbortError") return;
-    console.warn("PAILO: no se pudo iniciar la reproducción", error);
+    console.warn("No se pudo iniciar el video", error);
     setFailed(true);
   }
 
@@ -50,7 +55,7 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
   }
 
   return (
-    <figure className="cinema-screen">
+    <figure className={caption ? "cinema-screen" : "featured-film"}>
       <div className="relative aspect-[16/10]">
         {children}
         <video ref={video} src={source} aria-hidden="true" muted loop playsInline preload="none"
@@ -58,20 +63,20 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
           onPlaying={() => { setReady(true); setPlaying(true); setFailed(false); }}
           onPause={() => setPlaying(false)}
           onError={event => {
-            console.warn("PAILO: error multimedia", event.currentTarget.error?.code);
+            console.warn("Error multimedia", event.currentTarget.error?.code);
             setFailed(true);
             setPlaying(false);
           }} />
       </div>
-      <figcaption className="cinema-caption">
-        <span>El placer de saborear</span>
-        <button type="button" onClick={toggle} aria-label={playing ? "Pausar video de PAILO" : "Reproducir video de PAILO"}
+      <figcaption className={caption ? "cinema-caption" : "featured-film-controls"}>
+        {caption && <span>{caption}</span>}
+        <button type="button" onClick={toggle} aria-label={playing ? `Pausar video de ${title}` : `Reproducir video de ${title}`}
           className="grid size-11 shrink-0 place-items-center rounded-full border border-white/50 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
         </button>
         {failed && <span className="sr-only" role="status">El video no está disponible. Puedes volver a intentarlo.</span>}
       </figcaption>
-      <span className="cinema-stamp" aria-hidden="true">1988<small>Desde</small></span>
+      {caption && <span className="cinema-stamp" aria-hidden="true">1988<small>Desde</small></span>}
     </figure>
   );
 }
