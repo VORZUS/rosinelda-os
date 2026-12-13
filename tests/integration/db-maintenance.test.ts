@@ -8,11 +8,32 @@ import { createFirstAdmin } from "../../scripts/db/first-admin.mjs";
 import { openMaintenanceTarget } from "../../scripts/db/maintenance-target.mjs";
 import { inspectDatabase, runMigrations } from "../../scripts/db/migrator.mjs";
 import { verifyPassword } from "../../src/server/auth/password-hash.mjs";
+import { configureAndVerifyPragmas, withTransactionPragmas } from "../../src/server/db/libsql-pragmas.mjs";
 
 const options = { singleStreamForeignKeys: true };
 const fixturePassword = "Local-fixture-only-14!";
 
 describe("database maintenance", () => {
+  it("keeps local PRAGMAs and checks foreign keys on the actual transaction", async () => {
+    const client = createClient({ url: "file::memory:" });
+    const configured = withTransactionPragmas(client);
+    try {
+      await client.execute("PRAGMA recursive_triggers = OFF");
+      await configureAndVerifyPragmas(client);
+      expect((await client.execute("PRAGMA recursive_triggers")).rows[0]?.recursive_triggers).toBe(1);
+      const tx = await configured.transaction("write");
+      try {
+        expect((await tx.execute("PRAGMA foreign_keys")).rows[0]?.foreign_keys).toBe(1);
+        await tx.rollback();
+      } finally {
+        tx.close();
+      }
+      await client.execute("PRAGMA foreign_keys = OFF");
+      await expect(configured.transaction("write")).rejects.toThrow(/foreign key enforcement/);
+    } finally {
+      configured.close();
+    }
+  });
   it("requires confirmation before constructing a remote client", () => {
     const env = { NODE_ENV: "test" as const, TURSO_DATABASE_URL: "libsql://unit.example.test", TURSO_AUTH_TOKEN: "fixture" };
     expect(() => openMaintenanceTarget(["--remote"], env)).toThrow();

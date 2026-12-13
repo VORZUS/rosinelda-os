@@ -1,5 +1,6 @@
 import { createClient } from "@libsql/client";
 import { openDisposableDatabase } from "./local-database.mjs";
+import { withTransactionPragmas } from "../../src/server/db/libsql-pragmas.mjs";
 
 export function openMaintenanceTarget(args, env = process.env) {
   if (args.length === 2 && args[0] === "--database") {
@@ -20,7 +21,7 @@ export function openMaintenanceTarget(args, env = process.env) {
   }
 
   return {
-    client: createClient({ url, authToken: env.TURSO_AUTH_TOKEN, intMode: "number" }),
+    client: withTransactionPragmas(createClient({ url, authToken: env.TURSO_AUTH_TOKEN, intMode: "number" })),
     remote: true,
   };
 }

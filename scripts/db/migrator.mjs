@@ -2,25 +2,13 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { configureAndVerifyPragmas } from "../../src/server/db/libsql-pragmas.mjs";
+
+export { configureAndVerifyPragmas };
 
 const defaultMigrationsDirectory = fileURLToPath(
   new URL("../../db/migrations/", import.meta.url),
 );
-
-export async function configureAndVerifyPragmas(client) {
-  await client.execute("PRAGMA foreign_keys = ON");
-  await client.execute("PRAGMA recursive_triggers = ON");
-
-  const foreignKeys = await client.execute("PRAGMA foreign_keys");
-  const recursiveTriggers = await client.execute("PRAGMA recursive_triggers");
-
-  if (Number(foreignKeys.rows[0]?.foreign_keys) !== 1) {
-    throw new Error("SQLite foreign key enforcement is not enabled.");
-  }
-  if (Number(recursiveTriggers.rows[0]?.recursive_triggers) !== 1) {
-    throw new Error("SQLite recursive triggers are not enabled.");
-  }
-}
 
 async function loadMigrations(directory) {
   const files = (await readdir(directory))
