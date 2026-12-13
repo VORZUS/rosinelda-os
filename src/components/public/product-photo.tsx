@@ -15,6 +15,7 @@ interface ProductPhotoProps {
   intrinsicHeight?: number | null;
   localContestPreview?: boolean;
   responsiveSource?: string;
+  fit?: "contain" | "cover";
   responsiveWidths?: readonly number[];
 }
 
@@ -29,6 +30,7 @@ export function ProductPhoto({
   intrinsicHeight = null,
   localContestPreview = false,
   responsiveSource,
+  fit = "cover",
   responsiveWidths = [320, 640, 1280],
 }: ProductPhotoProps) {
   const localPreview = localContestPreview && assetId !== null;
@@ -69,7 +71,7 @@ export function ProductPhoto({
         </picture>
       ) : !imageFailed && responsiveSource && responsiveSet ? (
         // eslint-disable-next-line @next/next/no-img-element -- Blob already serves the three optimized variants.
-        <img alt={alt} className="absolute inset-0 size-full object-cover" decoding="async"
+        <img alt={alt} className={`absolute inset-0 size-full ${fit === "contain" ? "object-contain" : "object-cover"}`} decoding="async"
           fetchPriority={priority ? "high" : "auto"} loading={priority ? "eager" : "lazy"}
           onError={() => setFailedSource(responsiveSource)} sizes={sizes} src={responsiveSource} srcSet={responsiveSet} />
       ) : !imageFailed && imageUrl ? (

@@ -51,25 +51,25 @@
     }
   },
   "copa-tropical": {
-    "photoAlt": "Primer plano de una copa con trozos de fruta y dos barquillos levantados.",
+    "photoAlt": "Vista de la Copa Tropical entera, con tallo, mesa y dos barquillos.",
     "videoDescription": "Copa alta con barquillos; la cámara pasa de la copa entera a la vista superior.",
     "assets": {
       "photo-320": {
         "type": "image/webp",
-        "bytes": 7736,
-        "sha256": "58d8a4b996e7b0d09d4a5eef82de7522dd4d8022f5a61406298fb462997c033b",
+        "bytes": 8758,
+        "sha256": "d1feb2ad4e1edf9d73ce1241b1c08e9679706ea1545f79b616cf7402f634ceb4",
         "width": 320
       },
       "photo-640": {
         "type": "image/webp",
-        "bytes": 20506,
-        "sha256": "fbddcc94ab01f1f4437ce077bee0b7f844d3a1c16d398f5de53203cff479c6ca",
+        "bytes": 22516,
+        "sha256": "33f262300aa09a3010ab4b116512eb20d4fe0b0229ac37d94001470726d27127",
         "width": 640
       },
       "photo-1280": {
         "type": "image/webp",
-        "bytes": 56502,
-        "sha256": "9de4ec981d320dcd3118b545e945b3cb66c74e0ea1f114fb26b372e7398dea4e",
+        "bytes": 61376,
+        "sha256": "00c6574d63f16ebb7de0379ed0ff6e2d6b350488c79c609ceebdbd959cb81f97",
         "width": 1280
       },
       "video": {
