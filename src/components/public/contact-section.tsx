@@ -22,9 +22,9 @@ export function PublicContactSection({
   contact,
 }: PublicContactSectionProps) {
   const entries: ContactEntry[] = [
-    { icon: <MapPin aria-hidden="true" size={19} />, label: "Dirección publicada", value: "Bartolomé García 345 y Av. Teodoro Gómez · Ibarra" },
-    { icon: <Phone aria-hidden="true" size={19} />, label: "Teléfono fijo publicado", value: "+593 6 264 0108", href: "tel:+59362640108" },
-    { icon: <Phone aria-hidden="true" size={19} />, label: "Celular publicado", value: "099 257 9079", href: "tel:+593992579079" },
+    { icon: <MapPin aria-hidden="true" size={19} />, label: "Dirección", value: "Bartolomé García 345 y Av. Teodoro Gómez · Ibarra" },
+    { icon: <Phone aria-hidden="true" size={19} />, label: "Teléfono fijo", value: "+593 6 264 0108", href: "tel:+59362640108" },
+    { icon: <Phone aria-hidden="true" size={19} />, label: "Celular", value: "099 257 9079", href: "tel:+593992579079" },
     { icon: <MapPin aria-hidden="true" size={19} />, label: "Instagram", value: "@rosinelda_ec", href: "https://www.instagram.com/rosinelda_ec/" },
     { icon: <MapPin aria-hidden="true" size={19} />, label: "Facebook", value: "La Rosinelda", href: "https://www.facebook.com/rosineldaec" },
   ];
