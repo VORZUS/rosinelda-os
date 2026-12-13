@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { Printer } from "lucide-react";
+import { IceCreamBowl, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatInvoiceNumber } from "@/lib/invoices/format-invoice-number";
 import { invoicePaperRule, type InvoicePaper } from "@/lib/invoices/receipt-paper";
@@ -53,11 +53,12 @@ export function ReceiptPrinter({invoice, paper, onPaper, standard = false}: {
     {paper !== "standard" && <section data-print-invoice ref={receipt} aria-hidden="true"
       className="thermal-receipt" style={{width: paper === "58" ? "58mm" : "80mm"}}>
       <header>
+        <IceCreamBowl aria-hidden="true" strokeWidth={1.65} className="thermal-receipt-logo" />
         <h2>La Rosinelda</h2>
-        <p>{formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber)}</p>
-        <p>{new Date(invoice.issuedAt).toLocaleString("es-EC", {timeZone:"America/Guayaquil"})}</p>
-        <p>{invoice.customer.name}</p>
-        <p><strong>{invoice.status === "VOID" ? "ANULADO" : "COMPROBANTE"}</strong></p>
+        <p className="thermal-receipt-kicker">{invoice.status === "VOID" ? "COMPROBANTE ANULADO" : "COMPROBANTE DE CAJA"}</p>
+        <p className="thermal-receipt-reference">{formatInvoiceNumber(invoice.series, invoice.fiscalYear, invoice.sequenceNumber)}</p>
+        <p className="thermal-receipt-meta">{new Date(invoice.issuedAt).toLocaleString("es-EC", {timeZone:"America/Guayaquil"})}</p>
+        <p className="thermal-receipt-meta">{invoice.customer.name}</p>
       </header>
       <ul>{invoice.lines.map(line => <li key={line.lineNo}>
         <span>{line.name}<small>{line.quantity} × {price(line.unitPriceCents)}</small></span>

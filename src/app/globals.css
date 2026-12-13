@@ -540,3 +540,18 @@ dialog[open] {
     background: #fff !important;
   }
 }
+
+.pos-receipt-dialog::backdrop { background: rgb(36 23 15 / .55); }
+.thermal-receipt-logo { display: block; width: 10mm; height: 10mm; object-fit: contain; margin: 0 auto 1mm; }
+.thermal-receipt-kicker { font: bold 7pt/1.4 Arial, sans-serif; letter-spacing: .12em; margin-top: .6mm; }
+.thermal-receipt-reference { font: bold 9pt/1.4 ui-monospace, monospace; margin: .75mm 0; }
+.thermal-receipt-meta { font-size: 8pt; }
+.thermal-receipt [data-receipt-total] { font-size: 12pt; padding-block: 1.2mm; }
+.thermal-receipt footer { text-transform: none; padding-block: 1.2mm 0; }
+@media print {
+  body:has(.thermal-receipt) .pos-receipt-dialog:has(.thermal-receipt) {
+    width: auto !important;
+    max-height: none !important;
+  }
+  .pos-receipt-dialog::backdrop { background: transparent !important; }
+}
