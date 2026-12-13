@@ -1,151 +1,101 @@
-import { Mail, MapPin, Phone } from "lucide-react";
-import type { ReactNode } from "react";
-
-import type { CatalogContact } from "@/lib/catalog/schema";
 import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
+import type { CatalogContact } from "@/lib/catalog/schema";
+import "./approved-contact.css";
 
 const directions = "https://www.google.com/maps/dir/?api=1&destination=0.3428375%2C-78.120921875";
-const streets = "M100 -100V600 M215 -100V600 M340 -100V600 M480 -100V600 M595 -100V600 M-100 70H800 M-100 180H800 M-100 310H800 M-100 420H800";
+const maps = "https://www.google.com/maps/search/?api=1&query=Rosinelda%208VVH%2B4JP%20Ibarra%20Ecuador";
 
-interface PublicContactSectionProps {
-  contact: CatalogContact;
-}
-
-interface ContactEntry {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  href?: string;
-}
-
-export function PublicContactSection({
-  contact,
-}: PublicContactSectionProps) {
-  const entries: ContactEntry[] = [
-    { icon: <MapPin aria-hidden="true" size={19} />, label: "Dirección", value: "Bartolomé García 345 y Av. Teodoro Gómez · Ibarra" },
-    { icon: <Phone aria-hidden="true" size={19} />, label: "Teléfono fijo", value: "+593 6 264 0108", href: "tel:+59362640108" },
-    { icon: <Phone aria-hidden="true" size={19} />, label: "Celular", value: "099 257 9079", href: "tel:+593992579079" },
-    { icon: <MapPin aria-hidden="true" size={19} />, label: "Instagram", value: "@rosinelda_ec", href: "https://www.instagram.com/rosinelda_ec/" },
-    { icon: <MapPin aria-hidden="true" size={19} />, label: "Facebook", value: "La Rosinelda", href: "https://www.facebook.com/rosineldaec" },
-  ];
-  const authorized = contact.publicationAuthorized === true;
-
-  if (
-    authorized &&
-    contact.location.address &&
-    contact.location.operationalStatus === "confirmada"
-  ) {
-    entries.push({
-      icon: <MapPin aria-hidden="true" size={19} />,
-      label: "Ubicación",
-      value: contact.location.address,
-    });
-  }
-
-  if (authorized) {
-    for (const channel of contact.channels) {
-      if (
-        !channel.value ||
-        channel.operationalValidity !== "confirmada"
-      ) {
-        continue;
-      }
-
-      const isPhone = channel.type.startsWith("telefono");
-      const isEmail = channel.type === "correo";
-
-      entries.push({
-        icon: isPhone ? (
-          <Phone aria-hidden="true" size={19} />
-        ) : isEmail ? (
-          <Mail aria-hidden="true" size={19} />
-        ) : (
-          <MapPin aria-hidden="true" size={19} />
-        ),
-        label: channel.type.replaceAll("_", " "),
-        value: channel.value,
-        href: isPhone
-          ? `tel:${channel.value}`
-          : isEmail
-            ? `mailto:${channel.value}`
-            : undefined,
-      });
-    }
-  }
+export function PublicContactSection({ contact }: { contact: CatalogContact }) {
+  const confirmedLocation = contact.publicationAuthorized && contact.location.operationalStatus === "confirmada";
+  const channels = contact.publicationAuthorized
+    ? contact.channels.filter(channel => channel.value && channel.operationalValidity === "confirmada")
+    : [];
 
   return (
-    <section
-      aria-labelledby="public-contact-title"
-      className="evo-contact scroll-mt-28"
-      id="contacto"
-    >
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:px-8 lg:py-24">
-        <div>
-          <p className="cinema-kicker">Visítanos · Ibarra, Ecuador</p>
-          <h2
-            className="mt-2 text-4xl font-semibold tracking-tight sm:text-6xl"
-            id="public-contact-title"
-          >
-            Un rincón dulce en Ibarra.
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-6">
-            Consulta el <a className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-focus"
-              href="https://visitibarra.ec/servicios_detalle.php?id=148">directorio turístico de Ibarra</a> antes de tu visita.
-            Consulta el horario de atención antes de tu visita.
-          </p>
-          <ul className="mt-5 divide-y divide-[#875c38]/55">
-              {entries.map((entry) => (
-                <li
-                  className="flex items-start gap-4 py-4 first:pt-2 last:pb-2"
-                  key={entry.label}
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#D9C090]">
-                    {entry.icon}
-                  </span>
-                  <span>
-                    <span className="block text-xs font-medium uppercase tracking-wide text-[#D9C090]">
-                      {entry.label}
-                    </span>
-                    {entry.href ? (
-                      <a
-                        className="mt-1 block w-fit text-sm font-medium underline underline-offset-4 hover:text-[#FBD356] focus-visible:outline-2 focus-visible:outline-focus"
-                        href={entry.href}
-                        rel={entry.label === "Mapa" ? "noreferrer" : undefined}
-                        target={entry.label === "Mapa" ? "_blank" : undefined}
-                      >
-                        {entry.value}
-                      </a>
-                    ) : (
-                      <span className="mt-1 block text-sm font-medium">
-                        {entry.value}
-                      </span>
-                    )}
-                  </span>
-                </li>
-              ))}
-          </ul>
-          <a className="cinema-cta" href={directions} target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a>
-        </div>
-        <figure className="evo-map self-center overflow-hidden rounded-2xl border border-[#875C38]">
-          <div className="flex items-center justify-between gap-3 p-4">
-            <span className="flex items-center gap-3 font-bold"><RosineldaLogo alt="" className="size-14 object-contain" /> La Rosinelda</span>
-            <a className="text-sm underline underline-offset-4" href={directions} target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+    <section id="contacto" aria-labelledby="public-contact-title" className="evo-contact scroll-mt-28">
+      <div className="visit-refined">
+        <div className="visit-content">
+          <span className="visit-eyebrow">Visítanos · Ibarra, Ecuador</span>
+          <h2 id="public-contact-title">Un rincón dulce <em>en Ibarra.</em></h2>
+          <p className="visit-intro">Haz una pausa, comparte una copa y disfruta de los sabores de La Rosinelda.</p>
+          <dl className="visit-details">
+            <div className="visit-line">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.6" /></svg>
+              <div><dt>Dirección</dt><dd>{confirmedLocation && contact.location.address ? contact.location.address : <>Bartolomé García 345 y Av. Teodoro Gómez.<br />Sector Yacucalle, Ibarra.</>}</dd></div>
+            </div>
+            <div className="visit-line">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <div><dt>Horario</dt><dd>{confirmedLocation && contact.location.hours ? contact.location.hours : "Consulta el horario de atención antes de tu visita."}</dd></div>
+            </div>
+            <div className="visit-line">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2-2-5Z" /></svg>
+              <div>
+                <dt>Contacto</dt>
+                <dd><a href="tel:+59362640108">(06) 264 0108</a> · <a href="tel:+593992579079">099 257 9079</a></dd>
+                {channels.map(channel => (
+                  <dd key={channel.id}>
+                    {channel.type.startsWith("telefono") || channel.type === "correo"
+                      ? <a href={`${channel.type === "correo" ? "mailto" : "tel"}:${channel.value}`}>{channel.value}</a>
+                      : channel.value}
+                  </dd>
+                ))}
+              </div>
+            </div>
+          </dl>
+          <div className="visit-buttons">
+            <a className="cinema-cta" href={directions} rel="noopener noreferrer" target="_blank">Cómo llegar ↗</a>
+            <a className="cinema-cta cinema-cta-outline" href="tel:+59362640108">Llamar al local</a>
           </div>
-          <svg className="block w-full bg-[#251710]" role="img" aria-label="Plano orientativo de Yacucalle" viewBox="0 0 680 460">
-            <g transform="rotate(-10 340 230)" fill="none">
-              <path d={streets} stroke="#493025" strokeWidth="35" />
-              <path d={streets} stroke="#875C38" strokeWidth="8" />
-              <path d="M-100 310H800" stroke="#D9C090" strokeWidth="14" />
-              <circle cx="340" cy="270" r="35" fill="#E81F76" opacity=".3" />
-              <circle cx="340" cy="270" r="13" fill="#E81F76" stroke="#FFFFFF" strokeWidth="2" />
-              <g fill="#D9C090" fontSize="13" fontWeight="600">
-                <text transform="rotate(90 351 88)" x="351" y="88">Bartolomé García</text>
-                <text x="239" y="172">Luis Toro Moreno</text>
-                <text x="80" y="300">Av. Teodoro Gómez de la Torre</text>
-              </g>
+          <div className="social-row">
+            <a href="https://www.instagram.com/rosinelda_ec/" rel="noopener noreferrer" target="_blank">Instagram ↗</a>
+            <a href="https://www.facebook.com/rosineldaec" rel="noopener noreferrer" target="_blank">Facebook ↗</a>
+            <a href="https://visitibarra.ec/servicios_detalle.php?id=148" rel="noopener noreferrer" target="_blank">Visit Ibarra ↗</a>
+          </div>
+        </div>
+
+        <figure className="map-boutique">
+          <div className="map-boutique-head">
+            <div className="map-brand">
+              <RosineldaLogo alt="" />
+              <div><small>Encuéntranos</small><strong>La Rosinelda</strong></div>
+            </div>
+            <a className="map-head-link" href={maps} rel="noopener noreferrer" target="_blank">Google Maps ↗</a>
+          </div>
+          <div className="map-stage static-plan">
+            <svg aria-label="Plano orientativo del sector Yacucalle, no a escala" className="visit-plan" role="img" viewBox="0 0 680 460" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern height="34" id="blocktexture" patternUnits="userSpaceOnUse" width="34"><path d="M2 2H30V30H2Z" fill="#493025" fillOpacity=".35" stroke="#875C38" strokeOpacity=".12"></path></pattern><radialGradient id="mapglow"><stop stopColor="#493024"></stop><stop offset="1" stopColor="#20150F"></stop></radialGradient></defs>
+            <rect fill="url(#mapglow)" height="460" width="680"></rect>
+            <g transform="rotate(-10 340 230)">
+            <rect fill="url(#blocktexture)" height="700" width="900" x="-100" y="-100"></rect>
+            <g fill="none" stroke="#20150F" strokeWidth="18">
+            <path d="M100 -100V600 M215 -100V600 M340 -100V600 M480 -100V600 M595 -100V600 M-100 70H800 M-100 180H800 M-100 310H800 M-100 420H800"></path>
+            </g><g fill="none" stroke="#875C38" strokeWidth="8">
+            <path d="M100 -100V600 M215 -100V600 M340 -100V600 M480 -100V600 M595 -100V600 M-100 70H800 M-100 180H800 M-100 420H800"></path>
+            </g><path d="M-100 310H800" fill="none" stroke="#D9C090" strokeWidth="14"></path>
+            <path d="M-100 310H800" stroke="#61340E" strokeDasharray="9 8" strokeWidth="1"></path>
+            <g fill="#D9C090" fontSize="13" fontWeight="600">
+            <text transform="rotate(90 351 88)" x="351" y="88">Bartolomé García</text>
+            <text transform="rotate(90 491 87)" x="491" y="87">Calixto Suárez</text>
+            <text transform="rotate(-90 111 250)" x="111" y="250">Sector Yacucalle</text>
+            <text x="239" y="172">Luis Toro Moreno</text>
+            <text fontSize="14" x="80" y="300">Av. Teodoro Gómez de la Torre</text>
             </g>
-          </svg>
-          <figcaption className="p-4 text-xs text-[#D9C090]">Plano orientativo · no a escala</figcaption>
+            <circle cx="340" cy="270" fill="#E81F76" opacity=".13" r="35"></circle><circle cx="340" cy="270" fill="#E81F76" r="13" stroke="#FFFFFF" strokeWidth="2"></circle>
+            </g>
+            <g fill="none" stroke="#D9C090" strokeWidth="1.5" transform="translate(615 37)"><circle cx="0" cy="0" r="21"></circle><path d="M0 -13L-6 7L0 3L6 7Z" fill="#D9C090"></path><text fill="#D9C090" fontSize="10" stroke="none" textAnchor="middle" x="0" y="-27">N</text></g>
+            <text fill="#D9C090" fontSize="11" x="20" y="434">IBARRA · IMBABURA</text>
+            </svg>
+
+            <a className="static-marker" href={maps} aria-label="Abrir ubicación de La Rosinelda en Google Maps" rel="noopener noreferrer" target="_blank">
+              <span className="static-marker-label">La Rosinelda</span>
+              <span className="static-logo"><RosineldaLogo alt="" /></span>
+            </a>
+            <span className="map-disclosure">Plano orientativo · no a escala</span>
+          </div>
+          <figcaption>
+            <span>8VVH+4JP · Ibarra, Imbabura</span>
+            <a href={directions} rel="noopener noreferrer" target="_blank">Planificar mi visita ↗</a>
+          </figcaption>
         </figure>
       </div>
     </section>

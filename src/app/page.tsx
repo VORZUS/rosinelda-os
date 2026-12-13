@@ -1,4 +1,4 @@
-import { PailoHero } from "@/components/public/pailo-hero";
+import { AutoplayFilm } from "@/components/public/autoplay-film";
 import { SeasonHeadline } from "@/components/public/season-surface";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { contestProductMedia } from "@/lib/media/contest-release";
@@ -83,18 +83,18 @@ async function PublicHomeContent() {
               <Link className="cinema-cta cinema-cta-outline" href="#historia">Nuestra historia</Link>
             </div>
           </div>
-          <PailoHero source={contestProductMedia("brand", "pailo")}>
+          <AutoplayFilm title="PAILO" caption="El placer de saborear" source={contestProductMedia("brand", "pailo")}>
             {cover ? (
               <ProductPhoto alt={cover.name} priority fit="cover"
                 className="size-full !rounded-none !bg-[#2b170e]" sizes="(max-width: 960px) 100vw, 64vw"
                 assetId={"product-photo-" + cover.id} localContestPreview={localMedia}
                 imageUrl={cover.imageUrl} responsiveSource={cover.imageUrl === "/api/v1/media/vibe-" + cover.id ? contestProductMedia(cover.id, "photo-640") : undefined} />
             ) : <div className="grid size-full place-items-center bg-primary"><IceCreamBowl aria-hidden="true" size={84} /></div>}
-          </PailoHero>
+          </AutoplayFilm>
         </div>
       </section>
       <div className="evo-strip"><span>Hecho en Ibarra</span><span>✦ El placer de saborear ✦</span><span>Desde 1988</span></div>
-      {hero && <section className="mx-auto max-w-[1240px] px-6 py-12" aria-labelledby="featured-copa-title">
+      {hero && <section id="destacado" className="evo-featured-section" aria-labelledby="featured-copa-title">
         <div className="evo-featured">
           <div>
             <p className="cinema-kicker">La copa de la casa</p>
@@ -102,9 +102,11 @@ async function PublicHomeContent() {
             {hero.description && <p className="mt-3 text-muted">{hero.description}</p>}
             <Link className="cinema-cta cinema-cta-outline" href={`/catalogo/${hero.slug}`}>Descubrir más <ArrowRight aria-hidden="true" size={18} /></Link>
           </div>
-          <ProductPhoto alt={hero.name} assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
-            imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")}
-            className="aspect-[16/10] !rounded-none" fit="cover" />
+          <AutoplayFilm title={hero.name} source={contestProductMedia(hero.id, "video")}>
+            <ProductPhoto alt={hero.name} assetId={"product-photo-" + hero.id} localContestPreview={localMedia}
+              imageUrl={hero.imageUrl} responsiveSource={contestProductMedia(hero.id, "photo-640")}
+              className="size-full !rounded-none" fit="cover" />
+          </AutoplayFilm>
         </div>
       </section>}
 

@@ -1,0 +1,89 @@
+/* Location layout from the approved Cobre & Rosa prototype. */
+#contacto { padding: 88px 0 90px; background: radial-gradient(ellipse at 88% 30%,#43291d60,transparent 65%),var(--background); }
+#contacto .visit-refined { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); gap: 64px; align-items: center; }
+#contacto .visit-content { min-width: 0; padding: 8px 0; }
+#contacto .visit-content h2 { font-size: clamp(43px,4.8vw,69px); line-height: 1.02; margin: 19px 0 18px; letter-spacing: -.055em; font-family: "Open Sans", Arial, sans-serif; font-weight: 650; }
+#contacto .visit-intro { color: var(--muted); font-size: 16px; max-width: 400px; margin: 0 0 25px; }
+#contacto .visit-details { margin: 0 0 24px; border-top: 1px solid #5c4031; }
+#contacto .visit-line { display: grid; grid-template-columns: 24px 1fr; gap: 15px; padding: 17px 0; border-bottom: 1px solid #5c4031; }
+#contacto .visit-line svg { width: 21px; height: 21px; color: #e9b780; stroke: currentColor; fill: none; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; margin-top: 3px; }
+#contacto .visit-line dt { font-size: 10px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; color: #e9b780; margin-bottom: 5px; }
+#contacto .visit-line dd { margin: 0; color: var(--foreground); font-size: 15px; line-height: 1.55; }
+#contacto .visit-line dd a:hover, #contacto .social-row a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#contacto .visit-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+#contacto .visit-buttons a { min-height: 46px; padding: 12px 19px; border-radius: 7px; }
+#contacto .social-row { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); margin-top: 20px; }
+#contacto .map-boutique { margin: 0; min-width: 0; position: relative; background: #f3ede2; border: 1px solid #ad785680; border-radius: 22px; overflow: hidden; box-shadow: 0 26px 65px #0004; color: #61340e; }
+#contacto .map-boutique-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; background: #f9f1e3; padding: 19px 23px; border-bottom: 1px solid #d6c5ad; }
+#contacto .map-boutique-head strong { display: block; font: 26px/1.1 Georgia,serif; letter-spacing: -.04em; }
+#contacto .map-boutique-head small { display: block; color: #875c38; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 750; margin-bottom: 5px; }
+#contacto .map-boutique-head .map-head-link { font-size: 12px; font-weight: 700; color: #61340e; white-space: nowrap; border: 1px solid #cfbaa0; border-radius: 6px; padding: 8px 11px; }
+#contacto .map-boutique-head .map-head-link:hover { background: #e9dbc5; }
+#contacto .map-stage { position: relative; height: clamp(320px,31vw,440px); isolation: isolate; background: #eae3d8; }
+#contacto .map-boutique figcaption { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 23px; background: #f9f1e3; border-top: 1px solid #d6c5ad; font-size: 12px; color: #875c38; }
+#contacto .map-boutique figcaption strong { color: #61340e; font-weight: 750; }
+#contacto .map-boutique figcaption a { font-weight: 750; color: #61340e; }
+@media (max-width:980px) {
+  #contacto .visit-refined { gap: 35px; grid-template-columns: 1fr 1.2fr; }
+}
+@media (max-width:800px) {
+  #contacto { padding: 52px 0; }
+  #contacto .visit-refined { grid-template-columns: 1fr; gap: 30px; }
+  #contacto .visit-content { padding: 0; }
+  #contacto .map-stage { height: 350px; }
+}
+@media (max-width:450px) {
+  #contacto .map-boutique-head, #contacto .map-boutique figcaption { padding: 15px; }
+  #contacto .map-boutique-head strong { font-size: 22px; }
+  #contacto .map-stage { height: 320px; }
+  #contacto .map-boutique { border-radius: 14px; }
+  #contacto .map-boutique-head .map-head-link { padding: 7px; font-size: 11px; }
+}
+#contacto .map-boutique { background: #231810; border-color: #73503a; color: #f8e9d4; }
+#contacto .map-boutique-head, #contacto .map-boutique figcaption { background: #2a1b13; color: #d9bda0; border-color: #614331; }
+#contacto .map-boutique-head small, #contacto .map-boutique figcaption strong, #contacto .map-boutique figcaption a { color: #f1c99b; }
+#contacto .map-boutique-head .map-head-link { color: #f1c99b; border-color: #73503a; }
+#contacto .map-boutique-head .map-head-link:hover { background: #503522; }
+#contacto .map-stage { background: #201710; }
+#contacto .map-brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+#contacto .map-brand img { width: 55px; height: 55px; padding: 4px; border-radius: 11px; background: #fff4e4; object-fit: contain; flex: none; }
+#contacto .map-brand strong { font-size: 25px; }
+@media (max-width:620px) {
+  #contacto .map-brand { gap: 9px; }
+  #contacto .map-brand img { width: 43px; height: 43px; }
+  #contacto .map-brand strong { font-size: 21px; }
+}
+#contacto .map-brand small { color: #ff94b8; }
+#contacto .visit-buttons .cinema-cta:not(.cinema-cta-outline) { background: var(--official-red); color: var(--official-white); border-radius: 999px; }
+#contacto .visit-buttons .cinema-cta-outline { border-radius: 999px; }
+#contacto .map-boutique-head strong { font-family: "Open Sans", Arial, sans-serif !important; }
+#contacto .static-plan { background: #20150F; position: relative; height: auto; aspect-ratio: 680/460; min-height: 0; }
+#contacto .visit-plan { display: block; width: 100%; height: 100%; }
+#contacto .static-marker { position: absolute; left: 51%; top: 58%; transform: translate(-50%,-100%); display: flex; flex-direction: column; align-items: center; gap: 5px; z-index: 2; }
+#contacto .static-marker-label { font-size: 12px; background: #61340E; color: #FFFFFF; border: 1px solid #D9C090; padding: 6px 11px; border-radius: 7px; white-space: nowrap; box-shadow: 0 8px 22px #0006; }
+#contacto .static-logo { display: block; width: 51px; height: 51px; background: #FFFFFF; border: 2px solid #E81F76; padding: 4px; border-radius: 50%; position: relative; box-shadow: 0 0 0 5px #E81F7626,0 7px 15px #0007; }
+#contacto .static-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+#contacto .static-logo:after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 7px solid transparent; border-top: 10px solid #E81F76; }
+#contacto .static-marker:hover .static-marker-label { background: #BB1F34; }
+#contacto .map-disclosure { position: absolute; right: 12px; bottom: 12px; font-size: 10px; color: #D9C090; background: #20150Fdd; padding: 5px 9px; border-radius: 5px; }
+@media (max-width:450px) {
+  #contacto .map-disclosure { font-size: 9px; }
+  #contacto .static-logo { width: 42px; height: 42px; }
+  #contacto .static-marker-label { font-size: 10px; }
+}
+#contacto .visit-line svg, #contacto .visit-line dt { color: #ffb5d1; }
+#contacto .static-marker-label { border-color: #E81F76; background: #68243b; }
+#contacto .visit-buttons .cinema-cta:not(.cinema-cta-outline) { background: #ad174e; color: #fff; }
+#contacto .map-boutique { border-color: #e81f7650; }
+#contacto .map-brand img { width: 66px; height: 66px; padding: 0; background: transparent; border-radius: 0; }
+#contacto .static-logo { background: #301e17; padding: 3px; }
+
+#contacto .visit-refined { width: min(1200px, calc(100% - 64px)); margin-inline: auto; }
+#contacto .visit-eyebrow { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .19em; color: #ffb5d1; display: inline-flex; align-items: center; gap: 9px; }
+#contacto .visit-eyebrow::before { content: ""; width: 20px; height: 1px; background: currentColor; }
+#contacto .visit-content h2 em { color: #ffb5d1; font-weight: 450; letter-spacing: -.07em; }
+#contacto .visit-buttons a { margin-top: 0; }
+#contacto a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 960px) {
+  #contacto .visit-refined { width: calc(100% - 36px); }
+}
