@@ -280,5 +280,5 @@ dialog[open] {
 .evo-strip { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; padding: 15px; background: linear-gradient(90deg,#a81450,#75183e); color: #fff1db; font-size: .78rem; font-weight: 700; }
 .evo-promotions { background: radial-gradient(ellipse at 50% 0%,#56352255,transparent 60%),linear-gradient(180deg,#251810,#20150f); color: #f8e9d4; }
 .evo-promotions h2 { color: #fff1db; }
-@media (min-width: 1024px) { .evo-nav-left,.evo-nav-right { display: flex; } .evo-brand { position: absolute; left: 50%; transform: translateX(-50%); } .cinema-layout { grid-template-columns: .9fr 1.1fr; } }
+@media (min-width: 1024px) { .evo-nav { display: grid; grid-template-columns: 1fr auto 1fr auto; } .evo-nav-left,.evo-nav-right { display: flex; } .evo-nav-right { justify-content: flex-end; } .evo-brand { justify-self: center; } .cinema-layout { grid-template-columns: .9fr 1.1fr; } }
 @media (max-width: 640px) { .evo-nav { min-height: 78px; padding: 8px 16px; } .evo-logo { width: 56px; height: 56px; } .cinema-layout { padding: 40px 16px; gap: 28px; } }

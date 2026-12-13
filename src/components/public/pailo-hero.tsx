@@ -16,21 +16,20 @@ export function PailoHero({ children, source }: { children: ReactNode; source: s
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     function applyPreference() {
-      if (motion.matches) player?.pause();
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) player.pause();
-      else if (!motion.matches && !connection?.saveData && !pausedByUser.current) {
+      if (!player) return;
+      if (motion.matches || document.hidden) player.pause();
+      else if (!connection?.saveData && !pausedByUser.current) {
         player.muted = true;
         if (!player.getAttribute("src")) player.src = source;
         void player.play().catch(() => {});
       }
-    }, { threshold: 0.15 });
-    observer.observe(player);
+    }
+    applyPreference();
     motion.addEventListener("change", applyPreference);
+    document.addEventListener("visibilitychange", applyPreference);
     return () => {
-      observer.disconnect();
       motion.removeEventListener("change", applyPreference);
+      document.removeEventListener("visibilitychange", applyPreference);
     };
   }, [source]);
 
