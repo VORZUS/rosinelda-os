@@ -4,11 +4,14 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 const { getDatabase } = vi.hoisted(() => ({getDatabase: vi.fn()}));
 vi.mock("@/server/db/client", () => ({createServerDatabaseClient: getDatabase}));
-// Only the auth and database connection boundaries are replaced by this isolated fixture.
-vi.mock("@/server/catalog/http", () => ({
-  authorizePosUser: async () => ({ok: true}),
-  authorizeCatalogAdmin: async () => ({ok: false}),
-  readCatalogBody: vi.fn(),
+// Real route, role allowlist and database queries; replace only session verification.
+vi.mock("@/server/auth/next", () => ({
+  requireRequestRole: async (request: Request, roles: string[]) => {
+    const role = request.headers.get("x-fixture-role");
+    return role && roles.includes(role)
+      ? {ok: true}
+      : {ok: false, response: new Response(null, {status: role ? 403 : 401})};
+  },
 }));
 vi.mock("@/server/auth/http", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/server/auth/http")>(),
@@ -63,7 +66,7 @@ it("creates a scannable-server QR once, with authoritative totals, no inventory 
   expect((await db.execute("SELECT count(*) AS total FROM express_orders")).rows[0].total).toBe(1);
   expect((await db.execute("SELECT on_hand_milli FROM inventory_items")).rows[0].on_hand_milli).toBe(5000);
   const headers = {"x-express-code":ticket.code};
-  expect(await (await GET(new Request(endpoint+"?mode=pos",{headers}))).json())
+  expect(await (await GET(new Request(endpoint+"?mode=pos",{headers:{...headers,"x-fixture-role":"CASHIER"}}))).json())
     .toMatchObject({data:{code:ticket.code,orderNumber:1,quote:{totalCents:690}}});
   expect(await (await GET(new Request(endpoint,{headers}))).json())
     .toEqual({data:{code:ticket.code,status:"PENDING",turn:null,orderNumber:1,expiresAt:ticket.expiresAt}});
@@ -77,4 +80,31 @@ it("retains the order number after payment and does not authorize lookup by seri
   await db.execute("UPDATE express_orders SET status='PAID' WHERE code=?", [code]);
   const status = await GET(new Request(endpoint,{headers:{"x-express-code":code}}));
   expect(await status.json()).toMatchObject({data:{orderNumber:2,turn:2,status:"PAID"}});
+});
+
+it("recovers an active order by number only in authenticated POS, using the canonical checkout code", async () => {
+  await db.execute("UPDATE express_settings SET enabled=1");
+  const created = await submit(1, "87242096-2914-4aeb-afa7-07c9294bc8d5");
+  const {data: ticket} = await created.json();
+  const serial = String(ticket.orderNumber);
+  const lookup = (value: string, role?: string, mode = "?mode=pos") => GET(new Request(endpoint + mode, {
+    headers: {"x-express-code": value, ...(role ? {"x-fixture-role": role} : {})},
+  }));
+  expect((await lookup(serial)).status).toBe(401);
+  expect((await lookup(serial, "STUDENT")).status).toBe(403);
+  expect((await lookup(serial, undefined, "")).status).toBe(404);
+  for (const role of ["CASHIER", "ADMIN"]) {
+    const response = await lookup(serial, role);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({data:{code:ticket.code,orderNumber:ticket.orderNumber,status:"PENDING",quote:{
+      lines:[{name:"Copa Rosinelda",quantity:1}],totalCents:345,
+    }}});
+  }
+  for (const value of ["0", "9007199254740992", "7.1", "99999999"]) {
+    expect((await lookup(value, "CASHIER")).status).toBe(404);
+  }
+  await db.execute({sql:"UPDATE express_orders SET expires_at=0 WHERE code=?",args:[ticket.code]});
+  expect((await lookup(serial, "CASHIER")).status).toBe(404);
+  await db.execute({sql:"UPDATE express_orders SET expires_at=?,status='PAID' WHERE code=?",args:[ticket.expiresAt,ticket.code]});
+  expect((await lookup(serial, "CASHIER")).status).toBe(404);
 });

@@ -6,7 +6,7 @@ import { AuthError } from "@/server/auth/service";
 import { assertCurrentTransactionRole } from "@/server/auth/transaction-authorization";
 import { authorizeCatalogAdmin, authorizePosUser, readCatalogBody } from "@/server/catalog/http";
 import { createServerDatabaseClient } from "@/server/db/client";
-import { createExpressOrder, findExpressOrder, getExpressSettings, publicOrder } from "@/server/express/service";
+import { createExpressOrder, findExpressOrder, findExpressOrderByNumber, getExpressSettings, publicOrder } from "@/server/express/service";
 import { transactionHttpError } from "@/server/transactions/http";
 
 const settingsSchema = z.object({ enabled: z.boolean(), ttlMinutes: z.number().int().min(5).max(120) }).strict();
@@ -42,7 +42,11 @@ export async function GET(request: Request) {
       const orders = await db.execute("SELECT * FROM express_orders WHERE status IN ('PAID','PREPARING','READY') ORDER BY turn LIMIT 50");
       return jsonResponse({ data: orders.rows.map(row => publicOrder(row, Date.now(), true)) });
     }
-    const row = await findExpressOrder(db, request.headers.get("x-express-code") ?? "");
+    const lookup = request.headers.get("x-express-code") ?? "";
+    // Sequential order numbers are accepted only behind the POS role check above.
+    const row = mode === "pos" && /^[1-9][0-9]{0,15}$/.test(lookup)
+      ? await findExpressOrderByNumber(db, Number(lookup))
+      : await findExpressOrder(db, lookup);
     if (!row) return missing();
     const result = publicOrder(row, Date.now(), mode === "pos");
     if (mode === "pos" && (!((await getExpressSettings(db)).enabled) || row.sale_id != null || result.status !== "PENDING")) return missing();
