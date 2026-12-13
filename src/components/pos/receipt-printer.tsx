@@ -68,6 +68,7 @@ export function ReceiptPrinter({invoice, paper, onPaper, standard = false}: {
         <p className="thermal-receipt-meta">{new Date(invoice.issuedAt).toLocaleString("es-EC", {timeZone:"America/Guayaquil"})}</p>
         <p className="thermal-receipt-meta">{invoice.customer.name}</p>
         <p className="thermal-receipt-order">{receiptPickupLabel(invoice)}</p>
+        {invoice.expressOrderNumber == null && <p className="thermal-receipt-kicker">Compra en mostrador</p>}
       </header>
       <ul>{invoice.lines.map(line => <li key={line.lineNo}>
         <span>{line.name}<small>{line.quantity} × {price(line.unitPriceCents)}</small></span>

@@ -8,6 +8,6 @@ export function invoicePaperRule(paper: InvoicePaper, heightPx: number) {
 
 export function receiptPickupLabel(invoice: {expressOrderNumber?: number | null; sequenceNumber: number}) {
   return invoice.expressOrderNumber == null
-    ? `Caja #${invoice.sequenceNumber}`
+    ? `Turno #${invoice.sequenceNumber}`
     : `Orden #${invoice.expressOrderNumber}`;
 }
