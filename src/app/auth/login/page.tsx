@@ -36,11 +36,11 @@ export default function SignInPage() {
 
         <aside
           aria-label="Información de acceso"
-          className="hidden min-h-80 rounded-card border-2 border-primary bg-primary p-8 text-primary-foreground lg:flex lg:flex-col lg:justify-end"
+          className="hidden min-h-80 rounded-card border-2 border-primary bg-[#2b170e] p-8 text-primary-foreground lg:flex lg:flex-col lg:justify-end"
         >
           <RosineldaLogo alt="" className="mb-auto h-20 w-20 object-contain" priority />
           <p className="w-fit rounded-full bg-caution-soft px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-primary">La Rosinelda</p>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-primary-foreground">
+          <h2 className="mt-4 font-serif text-5xl font-normal tracking-tight text-primary-foreground">
             De la paila a la copa
           </h2>
           <p className="mt-3 text-sm leading-6 text-primary-foreground/85">

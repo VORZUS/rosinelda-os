@@ -22,7 +22,7 @@ export function ProductCard({
   const officialPhoto = product.imageUrl === "/api/v1/media/vibe-" + product.id;
 
   return (
-    <article className="group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
+    <article className="editorial-product group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
       <Link
         aria-label={`Ver ficha de ${product.name}`}
           className="block rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
@@ -31,7 +31,7 @@ export function ProductCard({
         <ProductPhoto
           alt={frame ? `Fotograma del video de ${product.name}` : (officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
           assetId={media?.photoId}
-          className="aspect-[4/3] bg-background"
+          className="aspect-[4/3] bg-[#eee0cb]"
           imageUrl={product.imageUrl}
           intrinsicHeight={media?.photoHeight}
           intrinsicWidth={media?.photoWidth}
@@ -46,7 +46,7 @@ export function ProductCard({
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
               {category.name}
             </p>
-            <h3 className="mt-1.5 truncate text-lg font-bold tracking-tight text-primary transition-colors group-hover:text-accent">
+            <h3 className="mt-1.5 truncate text-2xl font-bold tracking-tight text-primary transition-colors group-hover:text-accent">
               {product.name}
             </h3>
             {product.priceCents !== null && <p className="mt-1 font-bold tabular-nums text-primary">{new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(product.priceCents / 100)}</p>}
