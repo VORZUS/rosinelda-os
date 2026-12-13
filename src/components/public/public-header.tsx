@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, MapPin, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { publicSiteConfig } from "@/config/public-site";
 import { RosineldaLogo } from "@/components/brand/rosinelda-logo";
 
 const navigation = [
@@ -75,56 +74,24 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-primary bg-surface">
-      <div className="mx-auto flex min-h-[4.75rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link
-          aria-label={`${publicSiteConfig.businessName}, inicio`}
-          className="group flex items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-          href="/"
-          onClick={() => setMenuOpen(false)}
-        >
-          <RosineldaLogo alt="" className="h-12 w-12 shrink-0 object-contain" priority />
-          <span className="flex flex-col leading-tight">
-            <span className="text-xl font-extrabold tracking-[-0.04em] text-primary sm:text-2xl">
-              La Rosinelda
-            </span>
-            <span className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">
-              Ibarra · desde 1988
-            </span>
-          </span>
-        </Link>
-
-        <nav
-          aria-label="Navegación principal"
-          className="hidden items-center gap-1 lg:flex"
-        >
-          {navigation.map(({ href, label }) => (
-            <Link
-              className="flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
-              href={href}
-              key={label}
-            >
-              {label}
-            </Link>
-          ))}
-          <Link
-            className="ml-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
-            href="/catalogo"
-          >
-            Explorar catálogo
-            <ArrowUpRight aria-hidden="true" size={16} />
-          </Link>
+      <div className="evo-nav">
+        <nav aria-label="Navegación principal" className="evo-nav-left">
+          <Link href="/">Inicio</Link>
+          <Link href="/catalogo">La carta</Link>
+          <Link href="/#promociones">Promociones</Link>
         </nav>
-
-        <Button
-          aria-controls="public-navigation-dialog"
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-          className="shrink-0"
-          onClick={() => setMenuOpen((open) => !open)}
-          ref={menuButtonRef}
-          size="icon"
-          variant="outline"
-        >
+        <Link aria-label="La Rosinelda, inicio" className="evo-brand"
+          href="/" onClick={() => setMenuOpen(false)}>
+          <RosineldaLogo alt="" className="evo-logo" priority />
+          <span>La Rosinelda<small>Ibarra · desde 1988</small></span>
+        </Link>
+        <nav aria-label="Explorar" className="evo-nav-right">
+          <Link href="/#historia">Nosotros</Link>
+          <Link className="evo-locate" href="/#contacto"><span><MapPin aria-hidden="true" size={18} /></span>Ubícanos</Link>
+        </nav>
+        <Button aria-controls="public-navigation-dialog" aria-expanded={menuOpen}
+          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} className="evo-menu"
+          onClick={() => setMenuOpen(open => !open)} ref={menuButtonRef} size="icon" variant="outline">
           {menuOpen ? <X aria-hidden="true" size={19} /> : <Menu aria-hidden="true" size={19} />}
         </Button>
       </div>

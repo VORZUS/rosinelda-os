@@ -65,10 +65,10 @@ async function PublicHomeContent() {
       <section className="cinema-hero">
         <div className="cinema-layout">
           <div className="cinema-copy">
-            <p className="cinema-kicker">Ibarra <span aria-hidden="true">·</span> Desde 1988</p>
-            <h1>De la paila <br /><em>a la copa</em></h1>
-            <p className="cinema-intro">Tradición artesanal, experiencia inteligente.</p>
-            <Link className="cinema-cta" href="/catalogo">Explorar el catálogo <ArrowRight aria-hidden="true" size={19} /></Link>
+            <p className="cinema-kicker">Ibarra, Ecuador <span aria-hidden="true">·</span> Desde 1988</p>
+            <h1>Sabores que <br /><em>dejan huella.</em></h1>
+            <p className="cinema-intro">Una tradición de Ibarra, servida copa a copa. Descubre nuestra carta.</p>
+            <Link className="cinema-cta" href="/catalogo">Ver la carta <ArrowRight aria-hidden="true" size={19} /></Link>
           </div>
           <PailoHero source={contestProductMedia("brand", "pailo")}>
             {hero ? (
@@ -79,6 +79,7 @@ async function PublicHomeContent() {
           </PailoHero>
         </div>
       </section>
+      <div className="evo-strip"><span>Hecho en Ibarra</span><span>✦ El placer de saborear ✦</span><span>Desde 1988</span></div>
 
       {publicContent.announcement && publicContent.announcement.title !== "Demostración del concurso" ? (
         <section aria-labelledby="announcement-title" className="border-b border-border bg-surface">
@@ -91,7 +92,7 @@ async function PublicHomeContent() {
       ) : null}
 
       {publicContent.promotions.length ? (
-        <section aria-labelledby="promotions-title" className="border-b border-border bg-background">
+        <section id="promociones" aria-labelledby="promotions-title" className="evo-promotions border-b border-border bg-background">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">VibeThon</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight" id="promotions-title">Promociones</h2>
