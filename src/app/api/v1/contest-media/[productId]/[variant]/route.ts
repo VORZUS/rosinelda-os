@@ -35,7 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{produ
     }
     const extension = asset.type === "image/webp" ? "webp" : asset.type === "video/mp4" ? "mp4" : "svg";
     const pathname = `rosinelda/vibethon-2026/${productId}/${variant}-${asset.sha256.slice(0, 16)}.${extension}`;
-    const headers = new Headers({ Authorization: "Bearer " + token });
+    const headers = new Headers({ Authorization: "Bearer " + token, "Accept-Encoding": "identity" });
     const range = request.headers.get("range");
     if (asset.type === "video/mp4" && range !== null) {
       if (!/^bytes=(?:[0-9]{1,10}-[0-9]{0,10}|-[0-9]{1,10})$/.test(range)) {
@@ -61,7 +61,7 @@ export async function GET(request: Request, { params }: { params: Promise<{produ
     const partial = fromBlob.status === 206 && headers.has("Range") && interval &&
       Number(interval[3]) === asset.bytes && Number(interval[2]) < asset.bytes &&
       Number(interval[2]) - Number(interval[1]) + 1 === length;
-    if ((headers.has("Range") && !partial) || fromBlob.headers.get("content-type") !== asset.type ||
+    if ((headers.has("Range") && !partial) || fromBlob.headers.get("content-type")?.split(";")[0].trim() !== asset.type ||
         !Number.isSafeInteger(length) || length < 1 ||
         !(partial || (fromBlob.status === 200 && length === asset.bytes))) {
       await fromBlob.body?.cancel();
