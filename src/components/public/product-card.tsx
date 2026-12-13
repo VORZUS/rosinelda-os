@@ -1,3 +1,4 @@
+import { ProductPreview } from "./product-preview";
 import manifest from "@/lib/media/contest-release.json";
 import { contestProductMedia } from "@/lib/media/contest-release";
 import Link from "next/link";
@@ -21,8 +22,12 @@ export function ProductCard({
   const frame = ["mocaccino", "granizado-natural"].includes(product.id) && product.identificationStatus === "documentada";
   const officialPhoto = product.imageUrl === "/api/v1/media/vibe-" + product.id;
 
+  const video = official && "video" in official.assets && product.identificationStatus === "documentada"
+    ? contestProductMedia(product.id, "video") : undefined;
+
   return (
     <article className="editorial-product group min-w-0 rounded-card border border-border bg-surface p-3 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-4">
+      <ProductPreview source={video} title={product.name}>
       <Link
         aria-label={`Ver ficha de ${product.name}`}
           className="block rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
@@ -54,6 +59,7 @@ export function ProductCard({
           </div>
         </div>
       </Link>
+      </ProductPreview>
     </article>
   );
 }
