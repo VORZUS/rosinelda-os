@@ -130,7 +130,7 @@ async function PublicHomeContent() {
             <p className="max-w-xs text-sm text-muted">Descubre nuestras propuestas para compartir.</p>
             </div>
             {demoCampaign && <>
-              <div className="evo-campaign-grid">
+              <div className="evo-campaign-grid evo-campaign-demo">
                 {campaignProducts.map((offer, index) => {
                   const product = catalog.products.find(item => item.id === offer.id);
                   if (!product) return null;
@@ -139,7 +139,7 @@ async function PublicHomeContent() {
                       <span className="evo-campaign-day">{offer.day}</span>
                       <h3>{offer.title}</h3>
                       <p>{offer.description}</p>
-                      <Link className="mt-3 inline-block font-semibold underline underline-offset-4" href={`/catalogo/${product.slug}`}>Descubrir ↗</Link>
+                      <Link className="mt-3 inline-block whitespace-nowrap font-semibold underline underline-offset-4" href={`/catalogo/${product.slug}`}>Descubrir ↗</Link>
                     </div>
                     <ProductPhoto alt={product.name} imageUrl={product.imageUrl} assetId={"product-photo-" + product.id}
                       localContestPreview={localMedia} className="evo-campaign-image !rounded-none" fit="cover" />
