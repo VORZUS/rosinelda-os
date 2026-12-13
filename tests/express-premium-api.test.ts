@@ -31,8 +31,8 @@ beforeAll(async () => {
   await db.executeMultiple(`
     CREATE TABLE express_settings (id INTEGER PRIMARY KEY,enabled INTEGER,ttl_minutes INTEGER);
     CREATE TABLE store_settings (id INTEGER PRIMARY KEY,vat_bps INTEGER);
-    CREATE TABLE express_orders (code TEXT PRIMARY KEY,request_key TEXT UNIQUE,items_json TEXT,quote_json TEXT,
-       created_at INTEGER,expires_at INTEGER,updated_at INTEGER,status TEXT DEFAULT 'PENDING',sale_id TEXT,turn INTEGER);
+    CREATE TABLE express_orders (turn INTEGER PRIMARY KEY AUTOINCREMENT,code TEXT UNIQUE,request_key TEXT UNIQUE,items_json TEXT,quote_json TEXT,
+       created_at INTEGER,expires_at INTEGER,updated_at INTEGER,status TEXT DEFAULT 'PENDING',sale_id TEXT);
     CREATE TABLE categories (id TEXT PRIMARY KEY,status TEXT);
     CREATE TABLE products (id TEXT PRIMARY KEY,category_id TEXT,slug TEXT,name TEXT,price_cents INTEGER,catalog_state TEXT,sellable INTEGER,source_kind TEXT);
     CREATE TABLE inventory_items (id TEXT PRIMARY KEY,active INTEGER,on_hand_milli INTEGER);
@@ -56,7 +56,7 @@ it("creates a scannable-server QR once, with authoritative totals, no inventory 
   const created = await submit(2);
   expect(created.status).toBe(201);
   const {data: ticket} = await created.json();
-  expect(ticket).toMatchObject({status:"PENDING",turn:null,quote:{subtotalCents:600,vatCents:90,totalCents:690}});
+  expect(ticket).toMatchObject({status:"PENDING",turn:null,orderNumber:1,quote:{subtotalCents:600,vatCents:90,totalCents:690}});
   expect(ticket.qr).toBe(await QRCode.toDataURL(ticket.code, {errorCorrectionLevel:"M",width:224,margin:4}));
   expect(await (await submit(2)).json()).toMatchObject({data:{code:ticket.code}});
   expect((await submit(1)).status).toBe(409);
@@ -64,7 +64,17 @@ it("creates a scannable-server QR once, with authoritative totals, no inventory 
   expect((await db.execute("SELECT on_hand_milli FROM inventory_items")).rows[0].on_hand_milli).toBe(5000);
   const headers = {"x-express-code":ticket.code};
   expect(await (await GET(new Request(endpoint+"?mode=pos",{headers}))).json())
-    .toMatchObject({data:{code:ticket.code,quote:{totalCents:690}}});
+    .toMatchObject({data:{code:ticket.code,orderNumber:1,quote:{totalCents:690}}});
   expect(await (await GET(new Request(endpoint,{headers}))).json())
-    .toEqual({data:{code:ticket.code,status:"PENDING",turn:null,expiresAt:ticket.expiresAt}});
+    .toEqual({data:{code:ticket.code,status:"PENDING",turn:null,orderNumber:1,expiresAt:ticket.expiresAt}});
+});
+
+it("retains the order number after payment and does not authorize lookup by serial", async () => {
+  const created = await submit(1, "13776d11-2186-4965-8093-40a72cf74027");
+  const {data:{code,orderNumber}} = await created.json();
+  expect(orderNumber).toBe(2);
+  expect((await GET(new Request(endpoint,{headers:{"x-express-code":"2"}}))).status).toBe(404);
+  await db.execute("UPDATE express_orders SET status='PAID' WHERE code=?", [code]);
+  const status = await GET(new Request(endpoint,{headers:{"x-express-code":code}}));
+  expect(await status.json()).toMatchObject({data:{orderNumber:2,turn:2,status:"PAID"}});
 });

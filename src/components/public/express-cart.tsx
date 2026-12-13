@@ -168,7 +168,7 @@ export function ExpressProvider({children}: {children: ReactNode}) {
       <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
       {(count > 0 || visibleTicket) && <div className="express-mobile-wrap">
         <div className="express-mobile-bar">
-          <div className="min-w-0"><strong>{`${trigger.count} ${trigger.count === 1 ? "producto" : "productos"}`}</strong>
+          <div className="min-w-0"><strong>{`${trigger.count} ${trigger.count === 1 ? "unidad" : "unidades"}`}</strong>
             {estimate && <small className="block text-muted">{usd(estimate.totalCents)} estimado</small>}</div>
           <button type="button" className="express-button express-primary" aria-haspopup="dialog" onClick={open}>{trigger.label}</button>
         </div>
@@ -264,6 +264,8 @@ function PriceBreakdown({totals, estimated}: {totals: Totals; estimated?: boolea
 function DigitalTicket({order, active, onNew}: {order: Ticket; active: boolean; onNew: () => void}) {
   const {order: live, loading, error} = useExpressStatus(active ? order.code : undefined);
   const current = live ?? order;
+  const orderNumber = live?.orderNumber ?? order.orderNumber;
+  const units = order.quote.lines.reduce((total, line) => total + line.quantity, 0);
   const pending = current.status === "PENDING";
   const [now, setNow] = useState(() => Date.now());
   const [copy, setCopy] = useState("");
@@ -280,15 +282,20 @@ function DigitalTicket({order, active, onNew}: {order: Ticket; active: boolean; 
       <RosineldaLogo className="size-10 shrink-0 object-contain"/>
       <div className="min-w-0">
         <p className="express-kicker">TICKET DIGITAL · ROSINELDA EXPRESS</p>
-        <h3 className="text-xl font-bold">Tu pedido</h3>
+        <h3 className="text-xl font-bold">{orderNumber ? `Orden #${orderNumber}` : "Tu pedido"}</h3>
       </div>
     </header>
     <div className="mt-3 rounded-control border border-border bg-surface-muted px-3 py-2" aria-live="polite">
-      <p className="font-bold">{status}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <p className="font-bold">{status}</p>
+        <p className="text-sm tabular-nums">{units} {units === 1 ? "unidad" : "unidades"} · <strong>{usd(order.quote.totalCents)}</strong></p>
+      </div>
       {current.turn != null && <p className="text-lg font-bold">Turno {current.turn}</p>}
-      {error ? <p className="text-xs text-muted">No pude actualizar el estado. Mostrando el último conocido.</p>
+      {error ? <p className="text-xs text-muted">No se pudo actualizar el estado. Mostrando el último conocido.</p>
         : loading && !live ? <p className="text-xs text-muted">Actualizando estado…</p> : null}
     </div>
+    <details className="express-ticket-details mt-3">
+      <summary className="express-button w-full list-none [&::-webkit-details-marker]:hidden"><span className="express-show-details">Ver detalle{showPayment ? " y QR" : ""}</span><span className="express-hide-details">Ocultar detalle</span></summary>
     <div className="my-3 space-y-1 border-y border-dashed border-border py-3">
       <p className="text-xs text-muted">{showPayment ? "Código para caja" : "Código del pedido"}</p>
       <p className="break-all font-mono text-sm font-bold tracking-wide">{order.code}</p>
@@ -307,7 +314,7 @@ function DigitalTicket({order, active, onNew}: {order: Ticket; active: boolean; 
     <div className="express-ticket-actions mt-4 flex flex-wrap gap-2 border-t border-dashed border-border pt-4">
       <button type="button" className="express-button" title="Descargar una copia para guardar o imprimir" onClick={() => {
         const html = makeTicketDocument({
-          code: order.code, status, turn: current.turn, payable: showPayment, qr: showPayment ? order.qr : "", lines: order.quote.lines,
+          code: order.code, status, turn: current.turn, orderNumber, payable: showPayment, qr: showPayment ? order.qr : "", lines: order.quote.lines,
           expires: new Intl.DateTimeFormat("es-EC", {dateStyle: "short", timeStyle: "short", timeZone: "America/Guayaquil"}).format(order.expiresAt),
           totals: [usd(order.quote.subtotalCents), usd(order.quote.vatCents), usd(order.quote.totalCents)],
         });
@@ -327,5 +334,6 @@ function DigitalTicket({order, active, onNew}: {order: Ticket; active: boolean; 
       <button type="button" className="express-button" onClick={onNew}>Nuevo pedido</button>
       <span className="w-full text-xs text-muted" role="status">{copy}</span>
     </div>
+    </details>
   </section>;
 }
