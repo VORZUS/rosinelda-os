@@ -119,3 +119,9 @@ Las fotografías originales, manuales privados y fuentes no autorizadas no deben
 versionarse. Los derivados generados para el preview autorizado del concurso
 residen localmente fuera del repositorio; su autorización no cubre publicación
 comercial ni almacenamiento remoto.
+
+## Recorrido del jurado
+
+1. Abre la portada y el catálogo públicos. Prueba el menú lateral y Foto/Video en la ficha de Copa Tropical.
+2. Entra al POS como `jurado-demo` con la contraseña entregada por el canal privado. Agrega dos Copas Rosinelda, aplica 16,67 % de descuento y prueba una tarjeta simulada rechazada. Reintenta en efectivo con $10,00. Comprueba el total de $5,75, el vuelto de $4,25 y la factura.
+3. El pitch muestra las vistas ADMIN, el historial y la restitución de existencias. Para probar ADMIN directamente, usa una base desechable con las credenciales locales de este README. El dashboard destaca el producto más vendido según facturas no anuladas y calcula cuánto falta para el mínimo de inventario.

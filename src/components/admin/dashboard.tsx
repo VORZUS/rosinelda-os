@@ -115,6 +115,13 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
       {loading && !data ? <div aria-busy="true" className="rounded-card border border-border bg-surface p-8 text-sm text-muted">Cargando datos persistidos…</div> : null}
 
       {data ? <>
+        {data.topProducts[0] && (
+          <section aria-label="Producto más vendido del periodo" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-caution-soft px-5 py-4">
+            <div><p className="text-xs font-semibold uppercase tracking-wide text-primary">Producto más vendido del periodo</p>
+              <p className="mt-1 text-lg font-bold text-primary">{data.topProducts[0].name}</p></div>
+            <p className="font-semibold tabular-nums text-primary">{data.topProducts[0].quantity} u.</p>
+          </section>
+        )}
         <section aria-label="Indicadores del periodo" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Metric tone="yellow" icon={<ShoppingBag aria-hidden="true" size={19} />} label="Ventas del periodo" value={String(data.salesCount)} detail={`${data.voidCount} factura${data.voidCount === 1 ? "" : "s"} anulada${data.voidCount === 1 ? "" : "s"}`} />
           <Metric tone="sky" icon={<Banknote aria-hidden="true" size={19} />} label="Ingresos netos" value={money(data.revenueCents)} detail="Excluye facturas anuladas y pagos rechazados" />
@@ -153,10 +160,14 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
           <Card>
             <CardHeader><CardTitle>Inventario prioritario</CardTitle><CardDescription>Existencia actual frente al mínimo registrado.</CardDescription></CardHeader>
             <CardContent className="space-y-2">
-              {data.inventoryAlerts.length ? data.inventoryAlerts.map((item) => <div className="flex items-center justify-between gap-3 rounded-control border border-caution/25 bg-caution/5 p-3" key={item.id}>
-                <div className="min-w-0"><p className="truncate text-sm font-medium">{item.name}</p><p className="text-xs text-muted">Mínimo {quantity(item.lowStockMilli, item.unit)}</p></div>
+              {data.inventoryAlerts.length ? data.inventoryAlerts.map((item) => {
+                const shortfall = item.lowStockMilli - item.onHandMilli;
+                return <div className="flex items-center justify-between gap-3 rounded-control border border-caution/25 bg-caution/5 p-3" key={item.id}>
+                <div className="min-w-0"><p className="truncate text-sm font-medium">{item.name}</p><p className="text-xs text-muted">Mínimo {quantity(item.lowStockMilli, item.unit)}</p>
+                  <p className="mt-1 text-xs font-semibold text-primary">{shortfall > 0 ? `Reponer al menos ${quantity(shortfall, item.unit)} para alcanzar el mínimo` : "En el mínimo configurado"}</p></div>
                 <span className="whitespace-nowrap text-sm font-semibold text-caution">{quantity(item.onHandMilli, item.unit)}</span>
-              </div>) : <QuietEmpty>Sin alertas de inventario registradas.</QuietEmpty>}
+              </div>;
+              }) : <QuietEmpty>Sin alertas de inventario registradas.</QuietEmpty>}
             </CardContent>
           </Card>
 
