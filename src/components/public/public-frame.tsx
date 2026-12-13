@@ -1,3 +1,4 @@
+import copy from "@/data/public-copy.json";
 import type { ReactNode } from "react";
 
 import { PublicFooter } from "./public-footer";
@@ -13,7 +14,10 @@ export function PublicFrame({ children }: { children: ReactNode }) {
         Saltar al contenido
       </a>
       <PublicHeader />
-      <main id="main-content">{children}</main>
+      <main id="main-content">
+        <p className="border-b border-border bg-background px-4 py-2 text-center text-xs text-muted">{copy.notice}</p>
+        {children}
+      </main>
       <PublicFooter />
     </>
   );

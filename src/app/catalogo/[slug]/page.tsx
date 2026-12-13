@@ -7,11 +7,10 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { StatusNotice } from "@/components/public/status-notice";
+import { ProductGallery } from "@/components/public/product-gallery";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
-import { ContestVideo } from "@/components/public/contest-video";
 import { contestAssetsByProductId } from "@/lib/media/contest-assets.generated";
 import { isLocalContestMediaEnabled } from "@/lib/media/local-contest-media";
 import { publicCatalogPageRepository } from "@/server/catalog/repository";
@@ -31,7 +30,7 @@ export async function generateMetadata({
     return { title: product.name, robots: { index: false, follow: false } };
   }
   const description = product.description ??
-    `Consulta la información disponible de ${product.name} en el catálogo de La Rosinelda. Los datos comerciales pendientes se identifican en la ficha.`;
+    `Consulta la información disponible de ${product.name} en el catálogo de La Rosinelda.`;
   return {
     title: `${product.name} · catálogo`,
     description,
@@ -83,10 +82,10 @@ async function ProductPageContent({
   const officialVideo = process.env.ROSI_BLOB_PUBLIC_MEDIA === "1" &&
     official && "video" in official.assets && product.identificationStatus === "documentada";
 
-  const commercialStatus =
-    product.commercialStatus === "demostracion" ? "de demostración" : product.commercialStatus === "pendiente_confirmacion"
-      ? "pendiente de confirmación"
-      : "confirmada";
+  const local = isLocalContestMediaEnabled();
+  const frame = officialVideo && !officialPhoto && ["mocaccino", "granizado-natural"].includes(product.id);
+  const video = officialVideo ? contestProductMedia(product.id, "video") : local && media?.videoId ? "/api/contest-media/" + media.videoId : undefined;
+  const poster = officialVideo ? contestProductMedia(product.id, "poster-640") : undefined;
 
   return (
     <PublicFrame>
@@ -101,33 +100,32 @@ async function ProductPageContent({
 
         <div className="mt-7 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
           <FadeIn>
+            <ProductGallery title={product.name} video={video} poster={poster} description={officialVideo && "videoDescription" in official ? official.videoDescription : media?.videoDescription}>
             <ProductPhoto
-              alt={(officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
+              alt={frame ? `Fotograma del video de ${product.name}` : (officialPhoto && official && "photoAlt" in official ? official.photoAlt : media?.photoAlt) ?? `Fotografía oficial pendiente para ${product.name}`}
               assetId={media?.photoId}
               className="aspect-[4/3] border border-border shadow-card"
               imageUrl={product.imageUrl}
               intrinsicHeight={media?.photoHeight}
               intrinsicWidth={media?.photoWidth}
               localContestPreview={isLocalContestMediaEnabled()}
-              responsiveSource={officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
+              responsiveSource={frame ? poster : officialPhoto ? contestProductMedia(product.id, "photo-640") : undefined}
+              responsiveWidths={frame ? [320, 640] : undefined}
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
+            </ProductGallery>
           </FadeIn>
           <FadeIn className="space-y-6" delay={0.06}>
             <div>
               <p className="text-sm font-medium text-primary">
-                {category.name} · categoría {category.status}
+                {category.name}
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 {product.name}
               </h1>
             </div>
 
-            <StatusNotice>
-              Identificación {product.identificationStatus}; categoría{" "}
-              {category.status}. La información comercial permanece{" "}
-              {commercialStatus}.
-            </StatusNotice>
+            {product.description && <p className="text-base leading-7 text-muted">{product.description}</p>}
 
             <dl className="grid gap-3 rounded-card border border-border bg-surface p-5 text-sm sm:grid-cols-2">
               <div>
@@ -148,53 +146,7 @@ async function ProductPageContent({
                       : "No disponible"}
                 </dd>
               </div>
-              <div className="sm:col-span-2">
-                <dt className="font-medium text-muted">Descripción</dt>
-                <dd className="mt-1 text-foreground">
-                  {product.description ??
-                    "Descripción vigente pendiente de confirmación."}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="font-medium text-muted">Ingredientes</dt>
-                <dd className="mt-1 text-foreground">
-                  {product.ingredients?.join(", ") ??
-                    "Información pendiente de confirmación."}
-                </dd>
-              </div>
             </dl>
-
-            {product.historicalReferences.length > 0 ? (
-              <section
-                aria-labelledby="historical-references-title"
-                className="rounded-card border border-border p-5"
-              >
-                <h2
-                  className="text-sm font-semibold text-foreground"
-                  id="historical-references-title"
-                >
-                  Referencias históricas · no vigentes
-                </h2>
-                <ul className="mt-3 space-y-3">
-                  {product.historicalReferences.map((reference) => (
-                    <li
-                      className="text-sm leading-6 text-muted"
-                      key={`${reference.date}-${reference.sourceIds.join("-")}`}
-                    >
-                      {reference.date}: {reference.summary}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            <ContestVideo
-              assetId={media?.videoId ?? null}
-              description={officialVideo && "videoDescription" in official ? official.videoDescription : media?.videoDescription ?? null}
-              releaseProductId={officialVideo ? product.id : undefined}
-              posterPhotoId={media?.videoPosterPhotoId ?? null}
-              title={product.name}
-            />
 
             <Link
               className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

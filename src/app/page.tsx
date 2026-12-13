@@ -7,7 +7,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { PublicContactSection } from "@/components/public/contact-section";
-import { StatusNotice } from "@/components/public/status-notice";
 import { ProductGrid } from "@/components/public/product-grid";
 import { PublicFrame } from "@/components/public/public-frame";
 import { FadeIn } from "@/components/ui/fade-in";
@@ -123,7 +122,7 @@ async function PublicHomeContent() {
         </div>
       </section>
 
-      {publicContent.announcement ? (
+      {publicContent.announcement && publicContent.announcement.title !== "Demostración del concurso" ? (
         <section aria-labelledby="announcement-title" className="border-b border-border bg-surface">
           <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Anuncio</p>
@@ -136,7 +135,7 @@ async function PublicHomeContent() {
       {publicContent.promotions.length ? (
         <section aria-labelledby="promotions-title" className="border-b border-border bg-background">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Vigentes</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">VibeThon</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight" id="promotions-title">Promociones</h2>
             <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {publicContent.promotions.map((promotion) => (
@@ -191,12 +190,11 @@ async function PublicHomeContent() {
                   className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
                   id="catalogo-title"
                 >
-                  Catálogo conectado
+                  Descubre el catálogo
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
                   {catalog.products.length} productos y{" "}
-                  {catalog.categories.length} categorías visibles en el catálogo
-                  persistido. La información pendiente se identifica en cada ficha.
+                  {catalog.categories.length} categorías para explorar.
                 </p>
               </div>
               <Link
@@ -207,11 +205,6 @@ async function PublicHomeContent() {
                 <ArrowUpRight aria-hidden="true" size={16} />
               </Link>
             </div>
-          </FadeIn>
-          <FadeIn delay={0.08}>
-            <StatusNotice>
-              Las fotografías disponibles acompañan a su producto. Cuando falta una foto, la ficha conserva su información y muestra ese estado.
-            </StatusNotice>
           </FadeIn>
           <FadeIn delay={0.12}>
             <ProductGrid

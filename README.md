@@ -1,22 +1,6 @@
 # ROSINELDA OS
 
-Aplicación web en construcción para La Rosinelda (Ibarra), dentro del VibeThon
-2026 de IEEE Computer Society UTN SBC. El alcance previsto reúne web pública,
-POS y administración. ROSINELDA OS es un nombre provisional.
-
-## Estado
-
-La aplicación cuenta con Foundation visual, autenticación, catálogo público,
-gestión local de catálogo e inventario, checkout y facturación simulados,
-dashboard persistente y gestión de anuncios/promociones. Las ventas son
-exclusivamente simuladas. La conexión a Turso de producción no forma parte de
-estas instrucciones.
-
-La interfaz usa la paleta oficial indicada por el organizador para la Misión
-11, el SVG original servido desde `public/brand/rosinelda-logo-color.svg` y
-Open Sans con fallback sans del sistema. El OTF comercial Myriad Pro no se
-distribuye porque no se confirmó licencia web. El concepto «De la paila a la
-copa» se conserva.
+Sitio público, POS y administración para La Rosinelda (Ibarra), presentado en VibeThon 2026. [Producción](https://rosinelda-os.vercel.app/) utiliza datos de demostración y pagos simulados.
 
 ## Stack y comandos
 
@@ -135,30 +119,3 @@ Las fotografías originales, manuales privados y fuentes no autorizadas no deben
 versionarse. Los derivados generados para el preview autorizado del concurso
 residen localmente fuera del repositorio; su autorización no cubre publicación
 comercial ni almacenamiento remoto.
-
-### Verificar propagación de precios en QA
-
-Con la SQLite desechable preparada, establece `ROSI_QA_PUBLIC_CATALOG=1` antes de iniciar `npm run dev -- --hostname 127.0.0.1`. En `/catalogo` abre la ficha desde el enlace de Copa QA Azul. La ficha muestra la etiqueta de demostración y el precio ficticio. El modo requiere desarrollo y ruta a la base desechable. Consulta el [procedimiento de mantenimiento e inicialización](docs/DEPLOYMENT_CHECKLIST.md) para migrar una base vacía y crear su primer administrador.
-
-### Candidato local de Misión 14
-
-Para QA usa una SQLite desechable y el seed descrito arriba. Las imágenes privadas aprobadas pueden asociarse por ID desde la administración. Cuando se habilita `ROSI_BLOB_PUBLIC_MEDIA=1`, catálogo y POS usan la ruta de la aplicación. El proveedor real y la publicación quedan sujetos al ensayo y permisos descritos en el [checklist](docs/DEPLOYMENT_CHECKLIST.md). La [matriz de aceptación](docs/ACCEPTANCE_MATRIX_M12.md) distingue evidencia de integración, HTTP y navegador.
-
-### Verificación y entrega
-
-El candidato local incluye la demostración simulada y una factura imprimible. La matriz registra 56 de 68 criterios aprobados, incluidos 42 de 50 P0. Consulta el [checklist único](docs/DEPLOYMENT_CHECKLIST.md) y la [evidencia de cierre](docs/RELEASE_HARDENING.md) para reproducir el escenario y gestionar la entrega autorizada.
-
-### Operación Omega
-
-La verificación local registró 56/68 criterios aprobados, incluidos 42/50 P0. El registro de vacíos y fallos recuperables se reproduce con el adaptador local descrito en [Release hardening](docs/RELEASE_HARDENING.md). El [checklist único](docs/DEPLOYMENT_CHECKLIST.md) contiene el orden de ejecución para autorizar publicación, migrar, registrar imágenes privadas y validar la entrega. El guion maestro de 3:45 se conserva en la documentación local del concurso.
-
-### Candidato público sin recursos privados
-
-La portada usa composición CSS e iconografía incluida en Lucide. Las fichas
-mantienen un estado legible sin foto. El mecanismo existente de Blob privado
-solo sirve imágenes aprobadas y asociadas a un producto activo. El índice
-local de fotos y videos queda vacío en esta rama. El logotipo y el catálogo
-comercial originales permanecen en el proyecto privado. Los ejemplos con
-prefijo demo del JSON se usan para validar contratos, no se cargan como oferta
-comercial. El seed QA local suministra POS, inventario, usuarios y catálogo
-ficticios para la demostración.

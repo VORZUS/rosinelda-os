@@ -9,7 +9,6 @@ import { Input, Label } from "@/components/ui/form";
 import { filterCatalogProducts } from "@/lib/catalog/search";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog/schema";
 
-import { StatusNotice } from "./status-notice";
 import { ProductGrid } from "./product-grid";
 
 interface CatalogBrowserProps {
@@ -28,28 +27,8 @@ export function CatalogBrowser({
   const filteredProducts = useMemo(() => {
     return filterCatalogProducts(products, { query, categoryId });
   }, [categoryId, products, query]);
-  const hasPendingCommercialData = products.some(
-    (product) => product.commercialStatus === "pendiente_confirmacion",
-  );
-  const hasProposedCategories = categories.some(
-    (category) => category.status === "propuesta",
-  );
-
   return (
     <div className="space-y-7">
-      <StatusNotice>
-        {hasProposedCategories
-          ? "Algunas categorías siguen como propuestas. "
-          : ""}
-        {hasPendingCommercialData
-          ? "Los datos comerciales marcados como pendientes aún requieren confirmación. "
-          : ""}
-        {localContestPreview
-          ? "Fotografías del Vibe Pack visibles en esta vista local del concurso. "
-          : "Las fotografías disponibles se utilizan con permiso para el concurso. "}
-        Los precios y existencias marcados como demostración son ficticios.
-      </StatusNotice>
-
       <div className="grid gap-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5 md:grid-cols-[minmax(16rem,1fr)_auto] md:items-end">
         <div>
           <Label className="mb-2 block" htmlFor="catalog-search">
@@ -75,7 +54,7 @@ export function CatalogBrowser({
 
         <div>
           <p className="mb-2 text-sm font-medium text-foreground">
-            {hasProposedCategories ? "Categorías propuestas" : "Categorías"}
+            Categorías
           </p>
           <div
             aria-label="Filtrar por categoría"

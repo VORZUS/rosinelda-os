@@ -1,5 +1,6 @@
 import "server-only";
 
+import publicCopy from "../../data/public-copy.json";
 import catalogData from "../../data/catalog.json";
 import { CatalogDataSchema } from "../../lib/catalog/schema";
 import type { CatalogCategory, CatalogData, CatalogProduct } from "../../lib/catalog/schema";
@@ -124,6 +125,7 @@ export class DatabaseCatalogRepository {
         JOIN categories c ON c.id = p.category_id
         LEFT JOIN media_assets m ON m.id = p.image_asset_id AND m.state = 'PUBLISHED'
         WHERE p.catalog_state = 'ACTIVE'
+          AND p.slug <> 'copa-ficticia-qa-jurado-2026'
           AND (p.source_kind <> 'SYNTHETIC' OR ? = 1)
           AND c.status IN ('ACTIVE', 'PROPOSED')
         ORDER BY p.sort_order, p.name, p.id
@@ -184,12 +186,11 @@ export class DatabaseCatalogRepository {
         identificationStatus: productIdentificationStatus(row.source_kind),
         categoryStatus: "propuesta",
         commercialStatus: commercialStatus(row.commercial_status),
-        description:
-          row.commercial_status === "PENDING_CONFIRMATION"
+        description: row.commercial_status === "PENDING_CONFIRMATION"
             ? typeof metadata.description === "string"
               ? metadata.description
               : null
-            : String(row.description) || null,
+            : ((publicCopy.descriptions as Record<string, string>)[id] ?? String(row.description)) || null,
         priceCents,
         ingredients: Array.isArray(metadata.ingredients)
           ? metadata.ingredients.map(String)
