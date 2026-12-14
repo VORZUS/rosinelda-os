@@ -1,10 +1,11 @@
 import { AutoplayFilm } from "@/components/public/autoplay-film";
 import { SeasonHeadline } from "@/components/public/season-surface";
+import { StoreHoursBadge } from "@/components/public/store-hours-badge";
 import { ProductPhoto } from "@/components/public/product-photo";
 import { contestProductMedia } from "@/lib/media/contest-release";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Clock3, IceCreamBowl } from "lucide-react";
+import { ArrowRight, ArrowUpRight, IceCreamBowl } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 
@@ -76,9 +77,7 @@ async function PublicHomeContent() {
         <div className="cinema-layout">
           <div className="cinema-copy">
             <p className="cinema-kicker">Ibarra, Ecuador <span aria-hidden="true">·</span> Desde 1988</p>
-            <p className="mb-3 mt-2 inline-flex items-center gap-2 rounded-full border border-[#f5ddb2]/35 bg-[#291a13] px-3 py-1.5 text-sm font-semibold text-[#fff5e8]">
-              <Clock3 aria-hidden="true" className="size-4 shrink-0" /> Horario por confirmar
-            </p>
+            <StoreHoursBadge renderedAt={new Date().toISOString()} />
             <SeasonHeadline />
             <p className="cinema-intro">Una tradición de Ibarra, servida copa a copa. Una vitrina cálida para descubrir nuestros sabores.</p>
             <div className="cinema-actions">
