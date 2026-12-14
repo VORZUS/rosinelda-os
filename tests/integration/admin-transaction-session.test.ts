@@ -1,8 +1,9 @@
 import { createClient } from "@libsql/client";
 import { describe, expect, it } from "vitest";
 import { createCategory } from "../../src/server/catalog/management";
-import { createManagedUser } from "../../src/server/auth/users";
-import type { AuthenticatedUser } from "../../src/server/auth/service";
+import { createManagedUser, listManagedUsers, updateManagedUser } from "../../src/server/auth/users";
+import { getAuthenticatedUser, hashSessionToken, type AuthenticatedUser } from "../../src/server/auth/service";
+import { checkout, getInvoice } from "../../src/server/transactions/engine";
 import { runMigrations } from "../../scripts/db/migrator.mjs";
 import { seedDemoData } from "../../scripts/db/seed.mjs";
 
@@ -18,6 +19,58 @@ async function fixture() {
 }
 
 describe("transactional administrative session revalidation", () => {
+  it("archives the user, revokes old sessions, preserves sales, and supports restoration", async () => {
+    const client = await fixture();
+    const token = "x".repeat(43);
+    const secret = new Uint8Array(32).fill(7);
+    const cashier: AuthenticatedUser = {
+      userId: "cajero-a",
+      loginIdentifier: "cajero-a@example.test",
+      role: "CASHIER",
+      sessionId: "archived-cashier-session",
+      expiresAt: Math.max(now, Date.now()) + 30_000,
+    };
+    try {
+      await client.execute("UPDATE sessions SET expires_at = ? WHERE id = ?", [cashier.expiresAt, actor.sessionId]);
+      await client.execute(
+        "INSERT INTO sessions (id, token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+        [cashier.sessionId, hashSessionToken(token, secret), cashier.userId, now - 1, cashier.expiresAt],
+      );
+      const sale = await checkout(client, cashier, {
+        items: [{ productId: "P-COPA", quantity: 1, expectedUnitPriceCents: 300 }],
+        discountBps: 0,
+        customer: { kind: "FINAL" },
+        payment: { method: "CASH", cashReceivedCents: 1000 },
+      }, "archive-user-sale-001", now);
+      const invoiceId = sale.invoice!.invoiceId;
+      const originalInvoice = await getInvoice(client, actor, invoiceId);
+      expect(await getAuthenticatedUser(client, token, secret, now)).toMatchObject({ userId: cashier.userId });
+      await expect(updateManagedUser(client, cashier, actor.userId, { active: false }, now + 1))
+        .rejects.toMatchObject({ status: 403 });
+      await expect(updateManagedUser(client, actor, actor.userId, { active: false }, now + 1))
+        .rejects.toMatchObject({ status: 409, code: "LAST_ADMIN_REQUIRED" });
+
+      expect(await updateManagedUser(client, actor, cashier.userId, { active: false }, now + 2))
+        .toMatchObject({ id: cashier.userId, active: false });
+      expect((await listManagedUsers(client, actor)).find((user) => user.id === cashier.userId)?.active)
+        .toBe(false);
+      expect((await client.execute("SELECT revoked_at FROM sessions WHERE id = ?", [cashier.sessionId])).rows[0].revoked_at)
+        .not.toBeNull();
+      expect(await getAuthenticatedUser(client, token, secret, now + 3)).toBeNull();
+
+      expect(await updateManagedUser(client, actor, cashier.userId, { active: true }, now + 4))
+        .toMatchObject({ id: cashier.userId, active: true });
+      expect(await getAuthenticatedUser(client, token, secret, now + 5)).toBeNull();
+      expect(await getInvoice(client, actor, invoiceId)).toEqual(originalInvoice);
+      const audit = await client.execute(
+        "SELECT action, detail_json FROM admin_audit WHERE entity_id = ? ORDER BY created_at",
+        [cashier.userId],
+      );
+      expect(audit.rows.map((entry) => [entry.action, JSON.parse(String(entry.detail_json))]))
+        .toEqual([["USER_CHANGE", { changed: ["active"] }], ["USER_CHANGE", { changed: ["active"] }]]);
+    } finally { client.close(); }
+  });
+
   it.each(["expired", "revoked", "disabled"] as const)("blocks catalog and user writes when the admin session is %s", async (state) => {
     const client = await fixture();
     try {

@@ -41,6 +41,8 @@ export function UserManagement() {
   const [saving, setSaving] = useState(false);
   const [pageError, setPageError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
+  const visibleUsers = users.filter((user) => user.active !== showArchived);
 
   useEffect(() => {
     let active = true;
@@ -104,7 +106,13 @@ export function UserManagement() {
       setUsers((current) =>
         current.map((user) => (user.id === userId ? updatedUser : user)),
       );
-      setNotice("Cambios guardados.");
+      setNotice(
+        changes.active === false
+          ? "Usuario archivado. Se cerraron sus sesiones y se conservó el historial."
+          : changes.active === true
+            ? "Usuario restaurado. Ya puede iniciar una nueva sesión."
+            : "Cambios guardados.",
+      );
       return true;
     } catch (error) {
       setPageError(
@@ -265,20 +273,38 @@ export function UserManagement() {
       </section>
 
       <section aria-labelledby="users-list-title" className="space-y-4">
-        <h2 className="text-xl font-semibold text-foreground" id="users-list-title">
-          Cuentas existentes
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold text-foreground" id="users-list-title">
+              {showArchived ? "Usuarios archivados" : "Usuarios activos"}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {showArchived
+                ? "Restaura un usuario para devolverle el acceso."
+                : "Archivar quita el acceso y conserva el historial de ventas."}
+            </p>
+          </div>
+          <button
+            aria-pressed={showArchived}
+            className="inline-flex min-h-11 items-center justify-center rounded-control border border-border px-3 text-sm font-medium text-foreground hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
+            disabled={loading || saving}
+            onClick={() => setShowArchived((current) => !current)}
+            type="button"
+          >
+            {showArchived ? "Ver usuarios activos" : "Ver usuarios archivados"}
+          </button>
+        </div>
         {loading ? (
           <p aria-live="polite" className="text-sm text-muted">
             Cargando usuarios…
           </p>
-        ) : users.length === 0 ? (
+        ) : visibleUsers.length === 0 ? (
           <p className="rounded-control border border-dashed border-border p-6 text-sm text-muted">
-            No hay cuentas para mostrar.
+            {showArchived ? "No hay usuarios archivados." : "No hay usuarios activos."}
           </p>
         ) : (
           <ul className="space-y-3">
-            {users.map((user) => (
+            {visibleUsers.map((user) => (
               <UserRow
                 key={user.id}
                 onChange={mutateUser}
@@ -316,16 +342,24 @@ function UserRow({
             {user.loginIdentifier}
           </p>
           <p className="mt-1 text-sm text-muted">
-            {user.role} · {user.active ? "Activa" : "Desactivada"}
+            {user.role} · {user.active ? "Activa" : "Archivada"}
           </p>
         </div>
         <button
           className="inline-flex min-h-11 items-center justify-center rounded-control border border-border px-3 text-sm font-medium text-foreground hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
           disabled={saving}
-          onClick={() => void onChange(user.id, { active: !user.active })}
+          onClick={() => {
+            if (
+              user.active &&
+              !window.confirm(
+                `¿Archivar a ${user.loginIdentifier}? Perderá el acceso, pero se conservará su historial. Podrás restaurar la cuenta después.`,
+              )
+            ) return;
+            void onChange(user.id, { active: !user.active });
+          }}
           type="button"
         >
-          {user.active ? "Desactivar" : "Activar"}
+          {user.active ? "Archivar usuario" : "Restaurar usuario"}
         </button>
       </div>
       <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
