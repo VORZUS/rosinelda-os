@@ -82,8 +82,10 @@ Al aprobarse el pago, el servidor cierra la venta, emite el comprobante y regist
 ## Acceso para el jurado
 
 - **Sin cuenta:** [portada](https://rosinelda-os.vercel.app/) y [catálogo](https://rosinelda-os.vercel.app/catalogo). Prueba el menú lateral y la opción Foto/Video en la ficha de Copa Tropical.
-- **Caja publicada:** [inicio de sesión](https://rosinelda-os.vercel.app/auth/login), usuario ficticio **`jurado-demo`**. La contraseña se comparte por el canal privado de la organización, no en GitHub. Esta cuenta es **CASHIER**.
-- **ADMIN:** el entorno local permite revisar catálogo, inventario, contenido, usuarios y panel con datos desechables.
+- **JURADO · Administración:** [entrar al panel administrativo](https://rosinelda-os.vercel.app/auth/login). Permite revisar catálogo, inventario, usuarios y panel con un acceso ADMIN habilitado para la evaluación.
+- **JURADO2 · Caja y consulta:** [entrar al punto de venta](https://rosinelda-os.vercel.app/pos). Permite probar cobros simulados, pedidos Express y comprobantes con un acceso CASHIER habilitado para la evaluación.
+
+Los accesos autenticados se comparten únicamente por el canal privado autorizado de la organización. El repositorio y el formulario no contienen contraseñas. Si no tienes acceso, puedes consultar el catálogo público y realizar el recorrido local descrito abajo.
 
 <details>
 <summary><strong>Instalación y pruebas locales</strong></summary>
