@@ -22,7 +22,6 @@ interface DashboardData {
   salesCount: number;
   invoiceCount: number;
   revenueCents: number;
-  voidCount: number;
   paymentMethods: { method: string; saleCount: number; revenueCents: number }[];
   topProducts: { productId: string; name: string; quantity: number }[];
   inventoryAlerts: { id: string; name: string; unit: string; onHandMilli: number; lowStockMilli: number }[];
@@ -137,9 +136,9 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
           </section>
         )}
         <section aria-label="Indicadores del periodo" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric tone="yellow" icon={<ShoppingBag aria-hidden="true" size={19} />} label="Ventas del periodo" value={String(data.salesCount)} detail={`${data.voidCount} factura${data.voidCount === 1 ? "" : "s"} anulada${data.voidCount === 1 ? "" : "s"}`} />
+          <Metric tone="yellow" icon={<ShoppingBag aria-hidden="true" size={19} />} label="Ventas del periodo" value={String(data.salesCount)} detail="Solo ventas vigentes" />
           <Metric tone="sky" icon={<Banknote aria-hidden="true" size={19} />} label="Ingresos netos" value={money(data.revenueCents)} detail="Excluye facturas anuladas y pagos rechazados" />
-          <Metric tone="beige" icon={<FileText aria-hidden="true" size={19} />} label="Facturas emitidas" value={String(data.invoiceCount)} detail="Conteo persistido en el periodo" />
+          <Metric tone="beige" icon={<FileText aria-hidden="true" size={19} />} label="Facturas vigentes" value={String(data.invoiceCount)} detail="No incluye comprobantes anulados" />
           <Metric tone="red" icon={<AlertTriangle aria-hidden="true" size={19} />} label="Alertas de inventario" value={String(data.inventoryAlerts.length)} detail="Existencia igual o inferior al mínimo configurado" />
         </section>
 
@@ -188,9 +187,9 @@ export function Dashboard({ initialFrom, initialTo }: { initialFrom: string; ini
           </Card>
 
           <Card>
-            <CardHeader className="flex-row items-end justify-between"><div><CardTitle>Historial de facturas</CardTitle><CardDescription>Incluye el estado de cada anulación.</CardDescription></div><Link className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href="/invoices">Ver todas<ArrowUpRight aria-hidden="true" size={15} /></Link></CardHeader>
-            <Table caption="Facturas del periodo"><TableHeader><TableRow><TableHead>Comprobante</TableHead><TableHead>Cliente</TableHead><TableHead>Método</TableHead><TableHead>Total</TableHead><TableHead>Estado</TableHead></TableRow></TableHeader><TableBody>
-              {data.invoices.length ? data.invoices.map((invoice) => <TableRow key={invoice.invoiceId}><TableCell><Link className="font-semibold text-primary hover:underline" href={`/invoices/${invoice.invoiceId}`}>{invoice.number}</Link><span className="mt-1 block text-xs text-muted">{shortDate(invoice.issuedAt)}</span></TableCell><TableCell>{invoice.customerName}</TableCell><TableCell>{methodLabels[invoice.method] ?? invoice.method}</TableCell><TableCell className="font-semibold tabular-nums">{money(invoice.totalCents)}</TableCell><TableCell><span className={invoice.status === "VOID" ? "rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger" : "rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success"}>{invoice.status === "VOID" ? "Anulada" : "Emitida"}</span></TableCell></TableRow>) : <TableEmpty colSpan={5}>No hay facturas en este periodo.</TableEmpty>}
+            <CardHeader className="flex-row items-end justify-between"><div><CardTitle>Facturas vigentes</CardTitle><CardDescription>Los comprobantes anulados siguen disponibles en el historial.</CardDescription></div><Link className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href="/invoices">Ver historial<ArrowUpRight aria-hidden="true" size={15} /></Link></CardHeader>
+            <Table caption="Facturas vigentes del periodo"><TableHeader><TableRow><TableHead>Comprobante</TableHead><TableHead>Cliente</TableHead><TableHead>Método</TableHead><TableHead>Total</TableHead><TableHead>Estado</TableHead></TableRow></TableHeader><TableBody>
+              {data.invoices.length ? data.invoices.map((invoice) => <TableRow key={invoice.invoiceId}><TableCell><Link className="font-semibold text-primary hover:underline" href={`/invoices/${invoice.invoiceId}`}>{invoice.number}</Link><span className="mt-1 block text-xs text-muted">{shortDate(invoice.issuedAt)}</span></TableCell><TableCell>{invoice.customerName}</TableCell><TableCell>{methodLabels[invoice.method] ?? invoice.method}</TableCell><TableCell className="font-semibold tabular-nums">{money(invoice.totalCents)}</TableCell><TableCell><span className={invoice.status === "VOID" ? "rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger" : "rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success"}>{invoice.status === "VOID" ? "Anulada" : "Emitida"}</span></TableCell></TableRow>) : <TableEmpty colSpan={5}>No hay facturas vigentes en este periodo.</TableEmpty>}
             </TableBody></Table>
           </Card>
         </div>
