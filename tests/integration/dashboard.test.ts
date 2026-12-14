@@ -68,7 +68,13 @@ describe("persistent dashboard", () => {
       expect(voided.revenueCents).toBe(0);
       expect(voided.paymentMethods).toHaveLength(0);
       expect(voided.topProducts).toHaveLength(0);
-      expect(voided.invoices[0].status).toBe("VOID");
+      expect(voided.invoiceCount).toBe(0);
+      expect(voided.invoices).toHaveLength(0);
+      const history = await client.execute({
+        sql: "SELECT i.id, v.reason FROM invoices i JOIN invoice_voids v ON v.invoice_id = i.id WHERE i.id = ?",
+        args: [paid.invoice!.invoiceId],
+      });
+      expect(history.rows).toMatchObject([{ id: paid.invoice!.invoiceId, reason: "Anulación dashboard QA" }]);
 
       await client.execute({
         sql: "INSERT INTO site_pages (id, slug, title, state, published_at, updated_by, updated_at) VALUES ('home-announcement', 'home-announcement', 'Mensaje de prueba', 'DRAFT', NULL, 'admin-qa', ?)",
