@@ -6,7 +6,7 @@
 
 Una demostración para **La Rosinelda**, heladería artesanal de Ibarra, preparada para **VibeThon 2026** por **VORZUS**.
 
-[**Ver el pitch y la demo de 4 minutos**](https://youtu.be/a3uvGOSEHf8) · [Abrir la demo web](https://rosinelda-os.vercel.app/) · [Explorar el catálogo](https://rosinelda-os.vercel.app/catalogo) · [Abrir caja](https://rosinelda-os.vercel.app/pos) · [Ver arquitectura](docs/architecture.md)
+[**Ver el pitch y la demo de 4 minutos**](https://youtu.be/w3tasxditBM) · [Abrir la demo web](https://rosinelda-os.vercel.app/) · [Explorar el catálogo](https://rosinelda-os.vercel.app/catalogo) · [Abrir caja](https://rosinelda-os.vercel.app/pos) · [Ver arquitectura](docs/architecture.md)
 
 <img src="https://rosinelda-os.vercel.app/api/v1/contest-media/copa-tropical/photo-1280" width="760" alt="Copa Tropical de La Rosinelda, con fruta y dos barquillos">
 
