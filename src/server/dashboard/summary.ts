@@ -34,7 +34,7 @@ export async function getDashboardSummary(client: Client, range: DashboardRange)
     const [totals, methods, products, alerts, invoices] = await Promise.all([
       tx.execute({
         sql: `
-          SELECT COUNT(*) AS invoice_count,
+          SELECT COUNT(CASE WHEN v.invoice_id IS NULL THEN 1 END) AS invoice_count,
                  COUNT(CASE WHEN v.invoice_id IS NULL THEN 1 END) AS sales_count,
                  COALESCE(SUM(CASE WHEN v.invoice_id IS NULL THEN i.total_cents ELSE 0 END), 0) AS revenue_cents,
                  COALESCE(SUM(CASE WHEN v.invoice_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS void_count
@@ -83,11 +83,11 @@ export async function getDashboardSummary(client: Client, range: DashboardRange)
         sql: `
           SELECT i.id AS invoice_id, i.series, i.fiscal_year, i.sequence_number,
                  i.issued_at, i.customer_name, i.total_cents, p.method,
-                 CASE WHEN v.invoice_id IS NULL THEN 'ISSUED' ELSE 'VOID' END AS status
+                 'ISSUED' AS status
           FROM invoices i
           JOIN payments p ON p.approved_invoice_id = i.id AND p.status = 'APPROVED'
           LEFT JOIN invoice_voids v ON v.invoice_id = i.id
-          WHERE i.issued_at >= ? AND i.issued_at < ?
+          WHERE i.issued_at >= ? AND i.issued_at < ? AND v.invoice_id IS NULL
           ORDER BY i.issued_at DESC, i.id DESC LIMIT 50
         `,
         args,
